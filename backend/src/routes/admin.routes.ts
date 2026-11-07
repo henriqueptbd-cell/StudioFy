@@ -147,7 +147,7 @@ adminRoutes.post(
   authorizeRole(['ADMIN']),
   async (req, res, next) => {
     try {
-      const expiredCount = await expirePendingAppointments();
+      const expiredCount = await expirePendingAppointments(req.user!.tenantId);
       return res.json({ success: true, data: { expiredCount } });
     } catch (error) {
       next(error);

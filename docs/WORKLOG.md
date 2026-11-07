@@ -5,6 +5,17 @@
 > permite que uma nova sessão entenda o que foi pedido, o que foi decidido e por quê,
 > sem depender do histórico do chat.
 
+## 2026-11-07 — Agendador de expiração de agendamentos
+
+- **Status:** Implementado, validado localmente e publicado diretamente na `main`.
+- **Pedido:** Automatizar a expiração de solicitações pendentes e publicar o commit diretamente na `main`.
+- **Contexto:** A rotina já existia no backend, mas não tinha agendador externo. A expiração deve ocorrer em até 12 horas ou 1 hora antes do início, e a ação manual do ADMIN não pode atravessar tenants.
+- **Decisão:** Usar GitHub Actions nos minutos 7, 22, 37 e 52 de cada hora (UTC), chamando endpoint interno com `CRON_SECRET` independente de JWT. O workflow fica desativado até a configuração explícita de URL, secret e flag de habilitação.
+- **Mudanças:** Registrada a rota `/api/v1/internal/jobs/expire-pending-appointments`; criada autenticação Bearer dedicada com comparação segura; ajustado o job para varredura global ou escopo opcional por tenant; rota manual ADMIN passa o `tenantId` autenticado; workflow com HTTPS, timeout, retentativas e concorrência serializada. Atualizados API Spec, CI, segurança, testes, exemplos de ambiente e roadmap.
+- **Validação:** `npm test`: 14 arquivos e 91 testes aprovados; typecheck e lint do backend aprovados; `npm run lint` sem erros (dois avisos preexistentes de Fast Refresh); `npm run build` aprovado (mantido aviso preexistente de bundle frontend acima de 500 kB); Prettier e `git diff --check` aprovados. A integração de expiração rodou em clone local descartável `_e2e` com role sem `BYPASSRLS`; grants temporários para tabelas da console foram aplicados somente nesse clone porque a cópia local original não os tinha. Banco e role temporários foram removidos. Nenhuma migration foi executada em produção.
+- **Publicação:** Commit direto na branch `main`, sem PR, conforme autorização.
+- **Pendências:** Depois do deploy, definir `CRON_SECRET` no host da API, cadastrar `STUDIOFY_API_URL` e o mesmo valor em `STUDIOFY_CRON_SECRET`, habilitar `STUDIOFY_EXPIRY_CRON_ENABLED=true` e executar manualmente o workflow para confirmar a primeira chamada. Até lá, a automação permanece inativa.
+
 ## 2026-11-06 — Helper seguro para migrations via .env
 
 - **Status:** Concluído; nenhuma migration executada no banco real.

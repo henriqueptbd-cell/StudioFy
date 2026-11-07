@@ -49,7 +49,7 @@ npm run test --prefix backend -- src/modules/auth/useCases/login/loginAndProvisi
 
 ## Suíte atual
 
-**A suíte validada contém 12 arquivos Vitest e 85 testes aprovados**, além de **3 cenários E2E Playwright**. Vitest cobre autenticação e provisionamento, gestão de serviços e equipe, clientes, regras de agendamento público e assistido, janela progressiva, segurança do helper de migration, conversão de fuso horário, concorrência, isolamento RLS entre tenants e a console da plataforma. A integração verifica que `PROFESSIONAL` pode consultar recursos permitidos, executar transições válidas e editar a abertura da agenda pública, mas recebe 403 ao tentar alterar serviços, equipe, perfil ou horários. Os testes de banco conectam ao PostgreSQL diretamente e devem usar uma role que não seja proprietária das tabelas e não tenha `SUPERUSER` nem `BYPASSRLS`.
+**A suíte validada contém 14 arquivos Vitest e 91 testes aprovados**, além de **3 cenários E2E Playwright**. Vitest cobre autenticação e provisionamento, gestão de serviços e equipe, clientes, regras de agendamento público e assistido, janela progressiva, expiração manual tenant-scoped e endpoint de cron protegido, segurança do helper de migration, conversão de fuso horário, concorrência, isolamento RLS entre tenants e a console da plataforma. A integração verifica que `PROFESSIONAL` pode consultar recursos permitidos, executar transições válidas e editar a abertura da agenda pública, mas recebe 403 ao tentar alterar serviços, equipe, perfil ou horários. Os testes de banco conectam ao PostgreSQL diretamente e devem usar uma role que não seja proprietária das tabelas e não tenha `SUPERUSER` nem `BYPASSRLS`.
 
 Os cenários de `e2e/booking-flow.spec.ts` validam, pelo navegador: solicitação pública e confirmação; abertura pública inclusiva, bloqueio após o limite e agendamento assistido além da janela; login superadmin e pausa/reativação com motivo. O setup usa somente banco PostgreSQL loopback terminado em `_test` ou `_e2e`; não use produção nem banco compartilhado.
 
@@ -101,8 +101,19 @@ Os testes abaixo ja foram executados com sucesso na role restrita da aplicacao:
 - [x] Criar agendamento assistido como `CONFIRMADO`, associando cliente existente ou cadastro rápido, com autorização e validações de slot.
 - [x] Revisar conversao completa de timezone IANA no calculo de slots.
 - [x] Rejeitar duplicidade e sobreposicao com `PENDENTE` ou `CONFIRMADO`, retornando `409 SLOT_UNAVAILABLE` também em corrida concorrente.
-- [ ] Testar expiração de `PENDENTE` pelo endpoint administrativo.
+- [x] Testar expiração de `PENDENTE` pelo endpoint administrativo, garantindo isolamento do tenant.
+- [x] Testar execução global da expiração somente pela rota interna autenticada com `CRON_SECRET`.
 - [ ] Validar todas as transicoes de status.
+
+### Expiração automática
+
+`backend/src/routes/cron.routes.spec.ts` valida o contrato HTTP do cron: Bearer
+secret válido, rejeição de JWT/segredo incorreto, ausência de credencial, segredo
+não configurado e falha do job. `backend/src/modules/appointments/jobs/ExpireAppointmentsJob.spec.ts`
+integra o job real com a rota ADMIN e a rota interna, confirmando a expiração por
+`expiresAt` (12 horas), pela janela de 1h antes do início, o isolamento da execução
+manual por tenant e a varredura global pelo cron. Este teste exige PostgreSQL local com nome terminado em `_test` ou
+`_e2e` e bloqueia execução contra hosts remotos.
 
 ### Passo 3 da Fase 4
 

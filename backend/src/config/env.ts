@@ -13,6 +13,7 @@ const envSchema = z.object({
     .min(32, 'PLATFORM_JWT_SECRET deve possuir pelo menos 32 caracteres')
     .optional(),
   PLATFORM_JWT_EXPIRES_IN: z.string().default('15m'),
+  CRON_SECRET: z.string().min(32, 'CRON_SECRET deve possuir pelo menos 32 caracteres').optional(),
   FRONTEND_URL: z.string().url().default('http://localhost:5173'),
 });
 

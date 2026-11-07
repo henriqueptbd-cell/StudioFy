@@ -2,10 +2,11 @@
 
 Este documento detalha o contrato de interface (endpoints, métodos HTTP, parâmetros e respostas) da API REST do **StudioFy**.
 
-A API é dividida em dois grandes contextos:
+A API é dividida em três contextos:
 
 1. **Pública (`/api/v1/public`)**: Acessível pelo cliente final para realizar agendamentos sem necessidade de autenticação.
 2. **Administrativa (`/api/v1/admin` e `/api/v1/auth`)**: Acessível apenas por administradores e profissionais autenticados via JWT.
+3. **Interna (`/api/v1/internal`)**: Reservada a automações de servidor, autenticada por `CRON_SECRET` independente dos JWTs de usuário.
 
 ## Organização das rotas
 
@@ -14,6 +15,7 @@ As rotas são separadas por contexto no backend:
 - `backend/src/routes/auth.routes.ts`: login e provisionamento inicial.
 - `backend/src/routes/public.routes.ts`: tenant, serviços, slots e solicitações públicas.
 - `backend/src/routes/admin.routes.ts`: agenda, serviços, equipe, configurações, transições de status e expiração.
+- `backend/src/routes/cron.routes.ts`: jobs internos protegidos por segredo próprio, sem JWT de salão.
 - `backend/src/routes/index.ts`: apenas compõe os routers.
 
 Essa separação evita concentrar autenticação, rotas públicas e operações
@@ -23,6 +25,7 @@ administrativas no mesmo arquivo. Os caminhos HTTP continuam sob `/api/v1`.
 
 - Rotas públicas usam `publicRateLimiter`.
 - Rotas administrativas exigem `Authorization: Bearer <JWT_TOKEN>`.
+- Rotas internas de automação exigem `Authorization: Bearer <CRON_SECRET>`; JWT de usuário não é aceito.
 - O JWT informa `tenantId` e `role`; o backend estabelece o contexto RLS antes das operações no banco.
 - `ADMIN` pode gerenciar serviços, equipe e configurações, além de operar a agenda.
 - `ADMIN` e `PROFESSIONAL` podem consultar a agenda e alterar status de agendamentos, sempre respeitando a máquina de estados e o tenant autenticado.
@@ -394,7 +397,7 @@ contexto do tenant.
 
 ### 3.5 `POST /api/v1/admin/appointments/expire`
 
-Executa manualmente a rotina que cancela solicitações `PENDENTE` expiradas.
+Executa manualmente a rotina que cancela solicitações `PENDENTE` expiradas somente no tenant associado ao ADMIN autenticado. A varredura global não fica disponível por esta rota.
 
 - **Acesso:** `ADMIN`.
 - **Response:** quantidade de agendamentos expirados.
@@ -405,6 +408,23 @@ Executa manualmente a rotina que cancela solicitações `PENDENTE` expiradas.
   "data": { "expiredCount": 1 }
 }
 ```
+
+### 3.5.1 `POST /api/v1/internal/jobs/expire-pending-appointments`
+
+Endpoint server-to-server usado pelo workflow GitHub Actions para executar a
+expiração global de solicitações `PENDENTE`. Não recebe `tenantId` nem corpo de
+requisição; o job percorre os tenants usando o contexto RLS de cada um.
+
+- **Acesso:** `Authorization: Bearer <CRON_SECRET>` (não aceita JWT de usuário).
+- **Configuração:** defina `CRON_SECRET` no ambiente do backend e o mesmo valor como
+  secret `STUDIOFY_CRON_SECRET` no GitHub Actions. O segredo deve ter ao menos 32
+  caracteres; não o inclua em logs, frontend ou código versionado.
+- **Response (200 OK):** `{ "success": true, "data": { "expiredCount": 2 } }`.
+- **Erros:** `CRON_UNAUTHORIZED` (401), `CRON_NOT_CONFIGURED` (503) ou erro interno
+  padronizado (500).
+- **Agendamento:** workflow `.github/workflows/expire-appointments.yml`, a cada 15
+  minutos (minutos 7, 22, 37 e 52 UTC). A execução só é habilitada quando a variável
+  `STUDIOFY_EXPIRY_CRON_ENABLED` está como `true`.
 
 ### 3.6 `GET /api/v1/admin/team`
 

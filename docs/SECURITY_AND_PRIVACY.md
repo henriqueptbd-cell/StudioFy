@@ -91,6 +91,7 @@ A autenticação se aplica a administradores e profissionais.
 - O JWT deve conter apenas claims necessários, como `sub`, `tenant_id`, `role`, `iat` e `exp`.
 - Tokens devem ter expiração curta e não devem ser aceitos após a conta ser desativada; as rotas administrativas verificam o status atual do usuário via middleware `ensureActiveUser`.
 - `JWT_SECRET` deve ser fornecido por variável de ambiente e nunca ser versionado. O superadmin usa `PLATFORM_JWT_SECRET` independente, sem fallback para o segredo de salão; os tokens da plataforma têm expiração padrão de 15 minutos e o middleware revalida a conta ativa a cada chamada protegida.
+- A automação de expiração usa `CRON_SECRET` independente de `JWT_SECRET` e `PLATFORM_JWT_SECRET`; o endpoint interno aceita somente Bearer secret, falha fechado se não estiver configurado e compara credenciais em tempo constante. JWT de usuário não autoriza execução global.
 - O token superadmin fica em `sessionStorage`, separado do token de salão; isso limita persistência após fechar a aba, mas ainda é acessível a JavaScript e não elimina risco de XSS. A migração para cookie `HttpOnly`, `Secure` e `SameSite` deve ser avaliada antes de produção.
 - Recuperação de senha, refresh token e MFA ficam fora do MVP até serem especificados.
 
@@ -152,6 +153,7 @@ ativados no backend, preferencialmente por middleware consolidado.
 - A conexão com o PostgreSQL deve usar TLS em ambientes remotos.
 - A aplicação deve usar uma role com o menor privilégio necessário.
 - Segredos devem existir somente em variáveis de ambiente ou no gerenciador de segredos do provedor.
+- `CRON_SECRET` deve ter ao menos 32 caracteres, ficar apenas no backend e no secret `STUDIOFY_CRON_SECRET` do GitHub Actions e nunca ser enviado ao frontend ou impresso em logs.
 - Migrations devem ser revisadas e executadas de forma controlada.
 - Backups de produção devem ser habilitados e ter restauração testada.
 - Logs de banco, aplicação e provedor não devem conter senha, token, `DATABASE_URL` ou `JWT_SECRET`.

@@ -187,12 +187,13 @@ Console da Plataforma (apos piloto controlado)
 
 > **Objetivo:** validar comportamento, seguranca e operacao antes do deploy.
 
-> **Status:** parcial. A suite Vitest tem 80 testes em 11 arquivos e cobre permissões ADMIN/PROFESSIONAL,
-> janela pública/assistida, conflitos concorrentes e transições de status; o Playwright cobre 3 cenários, incluindo abertura da agenda.
-> Ainda faltam expiração via endpoint, mobile e revisão de operação.
+> **Status:** parcial. A suíte Vitest cobre permissões ADMIN/PROFESSIONAL,
+> janela pública/assistida, conflitos concorrentes, expiração tenant-scoped e cron
+> protegido; o Playwright cobre 3 cenários, incluindo abertura da agenda. Ainda faltam
+> validação mobile e revisão operacional.
 
 - [x] Testar transições válidas de status para ADMIN/PROFESSIONAL e rejeitar transições inválidas.
-- [ ] Testar a rotina/endpoint de expiração automática de solicitações pendentes.
+- [x] Testar a rotina/endpoint de expiração automática, com escopo ADMIN por tenant e varredura global autenticada por `CRON_SECRET`.
 - [ ] Testar endpoints com sucesso, validacao, autorizacao e erro (parcial).
 - [x] Testar dois pedidos concorrentes para o mesmo horario.
 - [x] Testar RLS e isolamento em consultas, atualizacoes e exclusoes.
@@ -209,6 +210,8 @@ Console da Plataforma (apos piloto controlado)
 - [ ] Configurar variaveis de ambiente sem expor segredos no repositorio.
 - [ ] Publicar o backend e configurar health check, logs e CORS.
 - [ ] Publicar o frontend e configurar a URL da API.
+- [x] Implementar workflow GitHub Actions que chama o endpoint interno de expiração a cada 15 minutos; o job fica desativado até configurar a habilitação.
+- [ ] Após deploy, configurar `CRON_SECRET`, `STUDIOFY_API_URL`, `STUDIOFY_CRON_SECRET` e `STUDIOFY_EXPIRY_CRON_ENABLED=true`; executar smoke test do workflow.
 - [ ] Configurar dominio, HTTPS e politica de origem permitida.
 - [ ] Executar smoke test do fluxo principal em producao.
 - [ ] Documentar rollback, backup e procedimento de restauracao.

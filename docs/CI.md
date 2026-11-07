@@ -18,6 +18,35 @@ O E2E prepara dados descartáveis chamando o endpoint de provisionamento e os en
 
 As credenciais e a chave JWT definidas no workflow são valores exclusivos do serviço efêmero de CI. Não são credenciais de produção e não devem ser reutilizadas fora dele. O workflow não publica o aplicativo nem altera serviços externos.
 
+## Expiração automática de agendamentos
+
+O workflow `.github/workflows/expire-appointments.yml` chama
+`POST /api/v1/internal/jobs/expire-pending-appointments` a cada 15 minutos, nos
+minutos 7, 22, 37 e 52 (UTC). O workflow não executa migrations nem precisa de
+checkout do repositório. Ele fica inativo até ser habilitado explicitamente.
+
+Após publicar a API e configurar `CRON_SECRET` no host do backend, cadastre em
+**GitHub → Settings → Secrets and variables → Actions**:
+
+| Tipo     | Nome                           | Valor                                                                                      |
+| -------- | ------------------------------ | ------------------------------------------------------------------------------------------ |
+| Variable | `STUDIOFY_API_URL`             | URL HTTPS base da API incluindo `/api/v1`, por exemplo `https://api.seudominio.com/api/v1` |
+| Secret   | `STUDIOFY_CRON_SECRET`         | O mesmo valor aleatório definido como `CRON_SECRET` no backend (mínimo 32 caracteres)      |
+| Variable | `STUDIOFY_EXPIRY_CRON_ENABLED` | `true` para habilitar as chamadas                                                          |
+
+Antes de ligar a variável de habilitação, confirme que o segredo está presente no
+ambiente publicado da API e não o reutilize como `JWT_SECRET`. Depois, acesse
+**Actions → Expire pending appointments → Run workflow** para uma execução manual
+de verificação; chamadas sem segredo ou com JWT de salão devem receber 401, e a
+execução bem-sucedida retorna `expiredCount`. A rota percorre todos os tenants com
+RLS; a ação manual de ADMIN continua limitada ao próprio salão.
+
+O workflow usa `curl` com timeout e tentativas limitadas, não registra o segredo e
+usa concorrência serializada para evitar duas varreduras simultâneas. O GitHub pode
+atrasar execuções agendadas sob carga. A configuração e eventual reativação são
+responsabilidade do proprietário; nenhuma variável ou secret de produção é
+versionada neste repositório.
+
 ## Executar localmente
 
 Com PostgreSQL disponível e as variáveis descritas em `backend/.env.example` configuradas, aplique as migrações usando uma conexão administrativa e execute:
