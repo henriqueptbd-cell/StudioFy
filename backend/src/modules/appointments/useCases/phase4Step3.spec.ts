@@ -218,6 +218,8 @@ describe('Suite de Testes de Integração - FASE 4 (Passo 3 - Fluxo de Agendamen
         expect(response.status).toBe(201);
         expect(response.body.success).toBe(true);
         expect(response.body.data.status).toBe('PENDENTE');
+        expect(response.body.data.servicePrice).toBe('60.00');
+        expect(response.body.data.serviceDurationMinutes).toBe(30);
         replacementAppointmentId = response.body.data.id;
     });
 
@@ -228,6 +230,7 @@ describe('Suite de Testes de Integração - FASE 4 (Passo 3 - Fluxo de Agendamen
             .send({ status: 'CONFIRMADO' });
 
         expect(confirmResponse.status).toBe(200);
+        expect(confirmResponse.body.data.completedAt).toBeNull();
 
         const response = await request(app)
             .patch(`/api/v1/admin/appointments/${replacementAppointmentId}/status`)
@@ -237,6 +240,7 @@ describe('Suite de Testes de Integração - FASE 4 (Passo 3 - Fluxo de Agendamen
         expect(response.status).toBe(200);
         expect(response.body.success).toBe(true);
         expect(response.body.data.status).toBe('CONCLUIDO');
+        expect(response.body.data.completedAt).toBeTruthy();
     });
 
     it('9. [PROFESSIONAL] Deve recusar e cancelar solicitações PENDENTE (200 OK)', async () => {

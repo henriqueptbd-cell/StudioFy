@@ -198,7 +198,12 @@ describe('POST /api/v1/admin/appointments — agendamento assistido', () => {
     expect(response.status).toBe(201);
     expect(response.body).toMatchObject({
       success: true,
-      data: { status: 'CONFIRMADO', expiresAt: null },
+      data: {
+        status: 'CONFIRMADO',
+        expiresAt: null,
+        servicePrice: '50.00',
+        serviceDurationMinutes: 30,
+      },
     });
     expect(response.body.data.professionalId).toBeNull();
     const [customer] = await withTenant(tenantId, (tx) =>

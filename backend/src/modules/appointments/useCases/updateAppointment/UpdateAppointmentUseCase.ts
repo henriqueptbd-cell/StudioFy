@@ -116,6 +116,7 @@ export class UpdateAppointmentUseCase {
         .select({
           id: services.id,
           durationMinutes: services.durationMinutes,
+          price: services.price,
           active: services.active,
         })
         .from(services)
@@ -123,6 +124,14 @@ export class UpdateAppointmentUseCase {
       if (!service || (serviceId !== undefined && !service.active)) {
         throw new AppError('Serviço não encontrado ou inativo', 404, 'SERVICE_NOT_FOUND');
       }
+      const serviceChanged = service.id !== current.serviceId;
+      const effectiveDuration = serviceChanged
+        ? service.durationMinutes
+        : (current.serviceDurationMinutes ?? service.durationMinutes);
+      const shouldRefreshSnapshot =
+        serviceChanged ||
+        current.servicePrice === null ||
+        current.serviceDurationMinutes === null;
 
       const [tenant] = await tx
         .select({
@@ -156,9 +165,7 @@ export class UpdateAppointmentUseCase {
         }
       }
 
-      const nextEndTime = new Date(
-        nextStartTime.getTime() + service.durationMinutes * 60 * 1000,
-      );
+      const nextEndTime = new Date(nextStartTime.getTime() + effectiveDuration * 60 * 1000);
       const zonedStart = utcToZoned(nextStartTime, tenant.timezone);
       const [schedule] = await tx
         .select()
@@ -221,6 +228,12 @@ export class UpdateAppointmentUseCase {
             startTime: nextStartTime,
             endTime: nextEndTime,
             professionalId: nextProfessionalId,
+            ...(shouldRefreshSnapshot
+              ? {
+                  servicePrice: service.price,
+                  serviceDurationMinutes: service.durationMinutes,
+                }
+              : {}),
             updatedAt: new Date(),
           })
           .where(and(eq(appointments.id, current.id), eq(appointments.tenantId, tenantId)))

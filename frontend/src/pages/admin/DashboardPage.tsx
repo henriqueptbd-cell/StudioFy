@@ -5,6 +5,7 @@ import {
     ArrowUpRight,
     CalendarClock,
     CalendarDays,
+    ChartColumn,
     Scissors,
     Users,
 } from 'lucide-react';
@@ -115,7 +116,7 @@ export const DashboardPage: React.FC = () => {
                 />
             </div>
 
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                 <QuickAction
                     to="/admin/agendamentos"
                     icon={<CalendarDays className="size-6" />}
@@ -127,6 +128,12 @@ export const DashboardPage: React.FC = () => {
                     icon={<Scissors className="size-6" />}
                     title="Gerenciar serviços"
                     description="Cadastre novos serviços e preços do estabelecimento."
+                />
+                <QuickAction
+                    to="/admin/relatorios"
+                    icon={<ChartColumn className="size-6" />}
+                    title="Ver relatórios"
+                    description="Acompanhe horas e valor produzido por profissional."
                 />
             </div>
         </div>

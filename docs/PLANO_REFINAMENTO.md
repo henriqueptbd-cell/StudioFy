@@ -3,8 +3,9 @@
 **Data:** 2026-12-15
 **Status:** Fase 0 parcialmente implementada em 2026-12-15 (navegação mobile,
 dashboard com dados reais e refinamento visual/movimento — ver
-[DESIGN_GUIDELINES.md](./DESIGN_GUIDELINES.md)). A Fase 1 de relatórios não foi
-iniciada e nenhuma migration foi aplicada.
+[DESIGN_GUIDELINES.md](./DESIGN_GUIDELINES.md)). A Fase 1 de relatórios também foi
+implementada no código e validada localmente; a migration `0005` está gerada, mas
+ainda não foi aplicada no banco de produção.
 
 ## 1. Contexto verificado
 
@@ -72,15 +73,19 @@ Objetivo: o painel parecer produto no celular antes dos relatórios.
 
 ## 5. Fase 1 — Relatórios (fatia principal)
 
+> **Status:** implementada no código e validada em banco local. A migration
+> `0005_lying_maddog.sql` foi gerada, mas **ainda não foi aplicada no banco de
+> produção**; o deploy do backend deve aguardar essa aplicação.
+
 ### 5.1 Base de dados
 
-- [ ] Adicionar em `appointments` uma cópia do preço e da duração do serviço no
+- [x] Adicionar em `appointments` uma cópia do preço e da duração do serviço no
   momento do agendamento (ex.: `servicePrice`, `serviceDurationMinutes`), preenchida
   na criação e atualizada quando o serviço do agendamento mudar.
-- [ ] Preencher os agendamentos existentes com os valores atuais do serviço,
+- [x] Preencher os agendamentos existentes com os valores atuais do serviço,
   documentando que isso é uma aproximação histórica.
-- [ ] Adicionar `completedAt`, preenchido na transição para `CONCLUIDO`.
-- [ ] Opcional: índice por `(tenant_id, professional_id, start_time)` para as
+- [x] Adicionar `completedAt`, preenchido na transição para `CONCLUIDO`.
+- [x] Opcional: índice por `(tenant_id, professional_id, start_time)` para as
   consultas do relatório.
 
 ### 5.2 API
@@ -106,26 +111,26 @@ GET /api/v1/admin/reports/overview
 
 ### 5.3 Frontend
 
-- [ ] Rota `/admin/relatorios` e item na navegação (desktop e mobile).
-- [ ] Seletor de período: últimos 7 dias, últimos 30 dias, mês atual e período
+- [x] Rota `/admin/relatorios` e item na navegação (desktop e mobile).
+- [x] Seletor de período: últimos 7 dias, últimos 30 dias, mês atual e período
   personalizado.
-- [ ] Cartões: atendimentos concluídos, horas, valor produzido, ticket médio.
-- [ ] Gráfico de barras por profissional (horas) e tabela com concluídos, horas,
+- [x] Cartões: atendimentos concluídos, horas, valor produzido, ticket médio.
+- [x] Gráfico de barras por profissional (horas) e tabela com concluídos, horas,
   valor e ticket.
-- [ ] Quebra por serviço e resumo de status.
-- [ ] Estados de carregamento, vazio, erro e período sem atendimentos.
-- [ ] Layout utilizável em tela de celular (o alvo real é o uso no telefone).
+- [x] Quebra por serviço e resumo de status.
+- [x] Estados de carregamento, vazio, erro e período sem atendimentos.
+- [x] Layout utilizável em tela de celular (o alvo real é o uso no telefone).
 
 ### 5.4 Testes e aceite
 
-- [ ] Testes de agregação: só CONCLUIDO conta como trabalho, soma de minutos, soma
+- [x] Testes de agregação: só CONCLUIDO conta como trabalho, soma de minutos, soma
   do preço congelado, ticket médio e linha sem profissional.
-- [ ] Testes de fronteira de fuso (atendimento 23h em São Paulo não cai no dia
+- [x] Testes de fronteira de fuso (atendimento 23h em São Paulo não cai no dia
   seguinte em UTC).
-- [ ] Teste de isolamento entre tenants e de permissão ADMIN/PROFESSIONAL.
-- [ ] Alterar o preço de um serviço depois não muda relatório de período antigo.
+- [x] Teste de isolamento entre tenants e de permissão ADMIN/PROFESSIONAL.
+- [x] Alterar o preço de um serviço depois não muda relatório de período antigo.
 - [ ] Migration gerada e aplicada manualmente com credencial owner, seguindo o
-  guia de migration do projeto.
+  guia de migration do projeto. (Gerada; aplicação em produção pendente.)
 
 ## 6. Fase 2 — qualidade dos dados e operação
 

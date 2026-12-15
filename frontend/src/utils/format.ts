@@ -10,6 +10,21 @@ export function formatCurrency(value: string | number): string {
   }).format(numeric);
 }
 
+/** Converte centavos inteiros em "R$ 1.234,50". */
+export function formatCurrencyCents(cents: number): string {
+  return formatCurrency((Number.isFinite(cents) ? cents : 0) / 100);
+}
+
+/** Converte minutos em "1h 30min" (ou "45 min" / "2h"). */
+export function formatDurationMinutes(totalMinutes: number): string {
+  const minutes = Math.max(0, Math.round(Number.isFinite(totalMinutes) ? totalMinutes : 0));
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) return `${rest} min`;
+  if (rest === 0) return `${hours}h`;
+  return `${hours}h ${rest}min`;
+}
+
 // ===== Datas e horários =====
 
 /** "2026-09-10" -> "10/09/2026" */

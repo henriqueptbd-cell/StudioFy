@@ -149,6 +149,7 @@ export class CreateAppointmentUseCase {
         .select({
           id: services.id,
           durationMinutes: services.durationMinutes,
+          price: services.price,
           active: services.active,
         })
         .from(services)
@@ -304,6 +305,8 @@ export class CreateAppointmentUseCase {
             professionalId,
             startTime,
             endTime,
+            servicePrice: service.price,
+            serviceDurationMinutes: service.durationMinutes,
             status,
             expiresAt,
           })

@@ -181,6 +181,21 @@ relogio local do tenant e o instante UTC:
 Os testes fixam o fuso de cada conversao explicitamente, de modo que o resultado
 nao depende do fuso do processo que executa a suite.
 
+### Relatorios por profissional
+
+O teste `backend/src/modules/reports/reports.spec.ts` cobre:
+
+- totais de atendimentos concluidos, minutos, valor produzido em centavos e ticket medio;
+- linha por profissional, profissional ativo com zero, linha "Sem profissional" e exclusao de profissional inativo sem trabalho;
+- quebra por servico e serie diaria;
+- fronteira de dia no fuso do tenant (23:00 em Sao Paulo nao cai no dia seguinte);
+- filtro por profissional para ADMIN e isolamento entre tenants;
+- relatorio forcado ao proprio profissional;
+- validacao de periodo e de profissional.
+
+Os snapshots de preco e duracao do servico sao verificados na criacao de
+agendamentos, e a transicao para `CONCLUIDO` registra `completedAt`.
+
 ### Frontend e operacao
 
 - [x] Testar o fluxo principal: pedido público seguido de confirmação administrativa (Playwright).
