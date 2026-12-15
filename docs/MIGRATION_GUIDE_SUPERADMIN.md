@@ -58,6 +58,23 @@ GRANT SELECT, UPDATE ON tenants TO studiofy_app;
 
 Não conceda `UPDATE` nem `DELETE` em `platform_audit_logs`; o trigger do banco também bloqueia essas operações. A role normal continua sem `BYPASSRLS`. Os grants existentes nas tabelas de negócio e sequences não devem ser removidos por este procedimento.
 
+## Recriar o banco do zero (somente desenvolvimento)
+
+Quando o banco é descartável e não há dados a preservar — típico de um banco de desenvolvimento ainda sem uso real — recriar os schemas é mais barato do que reconciliar migrations. O helper `db:reset` faz isso com trava:
+
+```bash
+MIGRATION_DATABASE_URL='postgresql://owner:senha@host/banco' npm run db:reset -- --seed
+```
+
+- prefere `MIGRATION_DATABASE_URL` com ownership de `public` e `drizzle` e, na falta dela, usa `DATABASE_URL` somente depois do preflight de ownership;
+- recusa quando a credencial de exclusão é a mesma role de aplicação, porque as tabelas nasceriam sob posse dela e o RLS não valeria;
+- lê `DATABASE_URL` apenas para descobrir a role de aplicação e aplicar os grants;
+- mostra somente host/banco/fonte e exige a frase `EXCLUIR <host>/<banco>`;
+- apaga `drizzle` e `public` em transação, roda `db:rls` (migrations + `rls.sql` + `constraints.sql`), aplica grants, valida tabelas/migrations/RLS/triggers e, com `--seed`, popula o tenant de demonstração;
+- `--dry-run` mostra o alvo sem conectar e `--check-only` valida o preflight sem apagar nada.
+
+Os grants aplicados pelo `db:reset` seguem o mesmo conjunto amplo usado no CI (`SELECT, INSERT, UPDATE, DELETE` em todas as tabelas). Para produção, use os grants mínimos desta seção — a trilha da plataforma é protegida pelo trigger, mas não deve receber `UPDATE`/`DELETE`.
+
 ## Verificações após a aplicação
 
 Conectado ao banco real com uma role de inspeção apropriada, confirme:

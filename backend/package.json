@@ -14,6 +14,7 @@
     "db:seed": "tsx src/db/seed.ts",
     "db:rls": "tsx src/db/migrate.ts",
     "db:apply:checked": "tsx src/db/applyMigrations.ts",
+    "db:reset": "tsx src/db/resetDatabase.ts",
     "platform-admin:create": "tsx src/db/create-platform-admin.ts"
   },
   "dependencies": {

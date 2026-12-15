@@ -1,10 +1,7 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline/promises';
-import { dirname, relative, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import dotenv from 'dotenv';
 import pg from 'pg';
+import { backendDirectory, loadEnvironment } from './environment.js';
 import {
   migrationPrivilegeIssues,
   resolveMigrationTarget,
@@ -12,9 +9,6 @@ import {
 } from './migrationSafety.js';
 
 const { Client } = pg;
-const scriptDirectory = dirname(fileURLToPath(import.meta.url));
-const backendDirectory = resolve(scriptDirectory, '../..');
-const repositoryDirectory = resolve(backendDirectory, '..');
 const requiredTables = [
   'appointments',
   'customers',
@@ -27,35 +21,10 @@ const requiredTables = [
 ];
 const requiredFunctions = ['check_appointment_conflict', 'prevent_platform_audit_mutation'];
 
-interface LoadedEnvironment {
-  values: Record<string, string | undefined>;
-  files: string[];
-}
-
 interface DatabasePreflight {
   databaseName: string;
   roleName: string;
   snapshot: MigrationPrivilegeSnapshot;
-}
-
-function loadEnvironment(): LoadedEnvironment {
-  const valuesFromFiles: Record<string, string> = {};
-  const files: string[] = [];
-  const candidates = [resolve(backendDirectory, '.env'), resolve(repositoryDirectory, '.env')];
-
-  for (const filePath of candidates) {
-    if (!existsSync(filePath)) continue;
-    const parsed = dotenv.parse(readFileSync(filePath));
-    for (const [key, value] of Object.entries(parsed)) {
-      if (!(key in valuesFromFiles)) valuesFromFiles[key] = value;
-    }
-    files.push(relative(repositoryDirectory, filePath) || '.env');
-  }
-
-  return {
-    values: { ...valuesFromFiles, ...process.env },
-    files,
-  };
 }
 
 function errorCode(error: unknown): string | undefined {

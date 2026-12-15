@@ -242,7 +242,10 @@ describe('janela de agendamento público — contrato de integração', () => {
     assertLocalTestDatabase();
     const caller = await createFixture();
     const otherTenant = await createFixture();
-    const otherDefault = saoPauloDate(30);
+    const [defaultWindow] = (
+      await db.execute<{ expected: string }>(sql`SELECT (CURRENT_DATE + 30)::text AS expected`)
+    ).rows;
+    const expectedDefault = defaultWindow?.expected;
 
     const unauthenticated = await request(app)
       .put('/api/v1/admin/settings/booking-window')
@@ -269,8 +272,8 @@ describe('janela de agendamento público — contrato de integração', () => {
     const otherSettings = await request(app)
       .get('/api/v1/admin/settings')
       .set('Authorization', `Bearer ${otherTenant.adminToken}`);
-    expect(callerSettings.body.data.tenant.publicBookingUntil).toBe(saoPauloDate(30));
-    expect(otherSettings.body.data.tenant.publicBookingUntil).toBe(otherDefault);
+    expect(callerSettings.body.data.tenant.publicBookingUntil).toBe(expectedDefault);
+    expect(otherSettings.body.data.tenant.publicBookingUntil).toBe(expectedDefault);
   });
 
   it('aceita o limite inclusivo, mas recusa slots e criação pública no dia seguinte', async () => {
