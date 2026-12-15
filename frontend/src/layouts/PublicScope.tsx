@@ -1,11 +1,13 @@
 import React, { useEffect } from 'react';
-import { useParams, Outlet } from 'react-router-dom';
+import { useParams, Outlet, useLocation } from 'react-router-dom';
 import { useTenantBySlug } from '@/hooks/useTenant';
 import { BookingProvider } from '@/contexts/BookingContext';
+import { getAccessibleColorOnLight, getReadableTextColor } from '@/utils/color';
 
 export const PublicScope: React.FC = () => {
   const params = useParams<{ slug: string }>();
   const slug = params.slug as string;
+  const location = useLocation();
 
   const { data: tenant, isLoading, error } = useTenantBySlug(slug);
 
@@ -23,10 +25,14 @@ export const PublicScope: React.FC = () => {
     };
   }, []);
 
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
+
   if (isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <p className="text-sm text-zinc-500">Carregando estabelecimento...</p>
+        <p className="text-base text-zinc-600">Carregando estabelecimento...</p>
       </div>
     );
   }
@@ -34,8 +40,10 @@ export const PublicScope: React.FC = () => {
   if (error || !tenant) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
-        <p className="text-sm text-red-500">Estabelecimento não encontrado ou indisponível.</p>
-        <p className="mt-2 text-xs text-zinc-400">
+        <p className="text-base font-semibold text-red-600">
+          Estabelecimento não encontrado ou indisponível.
+        </p>
+        <p className="mt-2 text-sm text-zinc-600">
           Verifique o endereço digitado e tente novamente.
         </p>
       </div>
@@ -44,7 +52,18 @@ export const PublicScope: React.FC = () => {
 
   return (
     <BookingProvider tenant={tenant} slug={slug}>
-      <Outlet />
+      <div
+        key={location.pathname}
+        className="animate-page"
+        style={
+          {
+            '--primary-contrast': getReadableTextColor(tenant.primaryColor),
+            '--primary-accessible': getAccessibleColorOnLight(tenant.primaryColor),
+          } as React.CSSProperties
+        }
+      >
+        <Outlet />
+      </div>
     </BookingProvider>
   );
 };

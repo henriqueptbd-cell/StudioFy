@@ -37,11 +37,13 @@ export const CustomersPage: React.FC = () => {
   return (
     <div className="max-w-2xl">
       <header className="mb-6">
-        <p className="text-xs font-semibold uppercase tracking-widest text-zinc-400">
+        <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">
           Contatos
         </p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-950">Clientes</h1>
-        <p className="mt-1 text-sm text-zinc-500">
+        <h1 className="mt-1 text-3xl font-bold leading-tight tracking-tight text-zinc-950">
+          Clientes
+        </h1>
+        <p className="mt-2 text-base text-zinc-600">
           Consulte os clientes que já agendaram no seu estabelecimento.
         </p>
       </header>
@@ -62,14 +64,14 @@ export const CustomersPage: React.FC = () => {
       </form>
 
       {isLoading ? (
-        <p className="py-10 text-center text-sm text-zinc-400">Carregando clientes...</p>
+        <p className="py-10 text-center text-base text-zinc-500">Carregando clientes...</p>
       ) : error ? (
-        <p className="py-10 text-center text-sm text-red-500">Falha ao carregar os clientes.</p>
+        <p className="py-10 text-center text-base text-red-600">Falha ao carregar os clientes.</p>
       ) : customers.length === 0 ? (
         <div className="mx-auto max-w-sm rounded-3xl border border-dashed border-zinc-300 bg-white p-8 text-center">
           <Contact className="mx-auto size-9 text-zinc-300" />
-          <p className="mt-3 text-sm font-semibold text-zinc-700">Nenhum cliente encontrado</p>
-          <p className="mt-1 text-xs text-zinc-400">
+          <p className="mt-3 text-base font-semibold text-zinc-700">Nenhum cliente encontrado</p>
+          <p className="mt-1 text-sm text-zinc-500">
             Ajuste a busca ou aguarde novos agendamentos.
           </p>
         </div>
@@ -80,14 +82,16 @@ export const CustomersPage: React.FC = () => {
               key={customer.id}
               className="flex items-center gap-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm"
             >
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-zinc-900 text-sm font-bold text-white">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-zinc-900 text-base font-bold text-white">
                 {customer.name.charAt(0).toUpperCase()}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold text-zinc-900">{customer.name}</p>
-                <p className="text-xs text-zinc-500">{formatPhone(customer.phone)}</p>
+                <p className="truncate text-base font-semibold text-zinc-900">
+                  {customer.name}
+                </p>
+                <p className="text-sm text-zinc-600">{formatPhone(customer.phone)}</p>
               </div>
-              <p className="shrink-0 text-[11px] text-zinc-400">
+              <p className="shrink-0 text-sm text-zinc-500">
                 Desde {new Date(customer.createdAt).toLocaleDateString('pt-BR')}
               </p>
             </div>

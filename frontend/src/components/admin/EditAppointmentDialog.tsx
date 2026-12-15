@@ -11,6 +11,7 @@ import { fetchAdminServices } from '@/services/tenantServices';
 import { AdminAppointment, TeamMember, UpdateAppointmentPayload } from '@/types';
 import { extractErrorMessage } from '@/services/api';
 import { DEFAULT_TZ, todayInTimeZone, zonedDateAndTime, zonedToUtcIso } from '@/utils/timezone';
+import { useAnimatedClose } from '@/hooks/useAnimatedClose';
 
 interface EditAppointmentDialogProps {
   appointment: AdminAppointment;
@@ -49,6 +50,7 @@ export const EditAppointmentDialog: React.FC<EditAppointmentDialogProps> = ({
   const [saveError, setSaveError] = useState('');
   const dialogRef = useRef<HTMLElement>(null);
   const isSavingRef = useRef(false);
+  const { isClosing, requestClose } = useAnimatedClose(onClose);
 
   const {
     data: serviceResults = [],
@@ -97,7 +99,7 @@ export const EditAppointmentDialog: React.FC<EditAppointmentDialogProps> = ({
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
     dialogRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !isSavingRef.current) onClose();
+      if (event.key === 'Escape' && !isSavingRef.current) requestClose();
       if (event.key === 'Tab' && dialogRef.current) {
         const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
           'button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
@@ -118,14 +120,14 @@ export const EditAppointmentDialog: React.FC<EditAppointmentDialogProps> = ({
       window.removeEventListener('keydown', onKeyDown);
       previouslyFocused?.focus();
     };
-  }, [onClose]);
+  }, [requestClose]);
 
   const updateMutation = useMutation({
     mutationFn: (payload: UpdateAppointmentPayload) => updateAppointment(appointment.id, payload),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['admin-appointments'] });
       toast.success('Agendamento atualizado.');
-      onClose();
+      requestClose();
     },
     onError: (error: unknown) => {
       if (isConflictError(error)) {
@@ -158,9 +160,11 @@ export const EditAppointmentDialog: React.FC<EditAppointmentDialogProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-zinc-950/50 p-0 sm:items-center sm:p-4"
+      className={`fixed inset-0 z-50 flex items-end justify-center bg-zinc-950/50 p-0 sm:items-center sm:p-4 ${
+        isClosing ? 'animate-overlay-out' : 'animate-overlay-in'
+      }`}
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget && !updateMutation.isPending) onClose();
+        if (event.target === event.currentTarget && !updateMutation.isPending) requestClose();
       }}
     >
       <section
@@ -169,21 +173,23 @@ export const EditAppointmentDialog: React.FC<EditAppointmentDialogProps> = ({
         aria-modal="true"
         aria-labelledby="edit-appointment-title"
         tabIndex={-1}
-        className="max-h-[94dvh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
+        className={`max-h-[94dvh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl ${
+          isClosing ? 'animate-dialog-out' : 'animate-dialog-in'
+        }`}
       >
         <header className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-zinc-100 bg-white px-5 py-4 sm:px-7">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-zinc-400">Agenda</p>
-            <h2 id="edit-appointment-title" className="mt-1 text-xl font-bold text-zinc-950">
+            <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">Agenda</p>
+            <h2 id="edit-appointment-title" className="mt-1 text-2xl font-bold text-zinc-950">
               Editar agendamento
             </h2>
-            <p className="mt-1 text-sm text-zinc-500">
+            <p className="mt-1.5 text-base text-zinc-600">
               Altere o serviço, a data ou o horário deste atendimento.
             </p>
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             disabled={updateMutation.isPending}
             aria-label="Fechar formulário"
             className="rounded-xl p-2 text-zinc-500 hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400"
@@ -217,7 +223,7 @@ export const EditAppointmentDialog: React.FC<EditAppointmentDialogProps> = ({
                 }}
                 required
                 disabled={servicesLoading || availableServices.length === 0}
-                className="h-11 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-800 outline-none focus:border-zinc-400 disabled:bg-zinc-50"
+                className="h-12 w-full rounded-xl border border-zinc-200 bg-white px-3 text-base text-zinc-800 outline-none transition-colors focus:border-zinc-500 disabled:bg-zinc-50"
               >
                 <option value="">
                   {servicesLoading ? 'Carregando serviços...' : 'Selecione um serviço'}
@@ -257,7 +263,7 @@ export const EditAppointmentDialog: React.FC<EditAppointmentDialogProps> = ({
                 value={professionalId}
                 onChange={(event) => setProfessionalId(event.target.value)}
                 disabled={teamLoading || professionals.length === 0}
-                className="h-11 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-800 outline-none focus:border-zinc-400 disabled:bg-zinc-50"
+                className="h-12 w-full rounded-xl border border-zinc-200 bg-white px-3 text-base text-zinc-800 outline-none transition-colors focus:border-zinc-500 disabled:bg-zinc-50"
               >
                 <option value="">Sem profissional atribuído</option>
                 {professionals.map((member: TeamMember) => (
@@ -312,7 +318,7 @@ export const EditAppointmentDialog: React.FC<EditAppointmentDialogProps> = ({
                       setSelectedSlot(slot);
                       setSaveError('');
                     }}
-                    className={`min-h-11 rounded-xl border px-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 ${selectedSlot === slot ? 'border-zinc-900 bg-zinc-900 text-white' : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50'}`}
+                    className={`min-h-12 rounded-xl border px-3 text-base font-semibold transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 ${selectedSlot === slot ? 'border-zinc-900 bg-zinc-900 text-white' : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50'}`}
                   >
                     {slot}
                     {slot === original.time && date === original.date ? ' •' : ''}
@@ -321,7 +327,7 @@ export const EditAppointmentDialog: React.FC<EditAppointmentDialogProps> = ({
               </div>
             )}
             {date === original.date && slotOptions.includes(original.time) && (
-              <p className="mt-2 text-xs text-zinc-500">
+              <p className="mt-2 text-sm text-zinc-500">
                 O horário marcado com • é o atual deste agendamento.
               </p>
             )}
@@ -340,7 +346,7 @@ export const EditAppointmentDialog: React.FC<EditAppointmentDialogProps> = ({
             <Button
               type="button"
               variant="outline"
-              onClick={onClose}
+              onClick={requestClose}
               disabled={updateMutation.isPending}
             >
               Cancelar

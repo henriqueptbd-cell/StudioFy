@@ -12,28 +12,28 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     ({ label, error, className, innerClassName, leftIcon, ...props }, ref) => (
         <label className={cn('block', className)}>
             {label && (
-                <span className="mb-1.5 block text-xs font-semibold text-zinc-600">
+                <span className="mb-2 block text-sm font-semibold text-zinc-700">
                     {label}
                 </span>
             )}
             <div
                 className={cn(
-                    'flex items-center rounded-xl border border-zinc-200 bg-white focus-within:border-zinc-400',
+                    'flex items-center rounded-xl border border-zinc-200 bg-white transition-colors duration-150 focus-within:border-zinc-500',
                     error && 'border-rose-300 focus-within:border-rose-400'
                 )}
             >
-                {leftIcon && <span className="pl-3 text-zinc-400">{leftIcon}</span>}
+                {leftIcon && <span className="pl-3 text-zinc-500">{leftIcon}</span>}
                 <input
                     ref={ref}
                     className={cn(
-                        'h-11 w-full bg-transparent px-3 text-sm outline-none placeholder:text-zinc-400',
+                        'h-12 w-full bg-transparent px-3.5 text-base outline-none placeholder:text-zinc-500',
                         leftIcon && 'pl-1',
                         innerClassName
                     )}
                     {...props}
                 />
             </div>
-            {error && <span className="mt-1 block text-xs text-rose-600">{error}</span>}
+            {error && <span className="mt-1.5 block text-sm text-rose-600">{error}</span>}
         </label>
     )
 );

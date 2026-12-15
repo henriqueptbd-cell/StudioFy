@@ -50,11 +50,11 @@ const FieldTip: React.FC<FieldTipProps> = ({ text, className }) => {
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
     >
-      <HelpCircle className="size-4 text-zinc-400 transition hover:text-zinc-600" />
+      <HelpCircle className="size-4 text-zinc-500 transition hover:text-zinc-600" />
       {open && (
         <span
           role="tooltip"
-          className="absolute bottom-full left-1/2 z-50 mb-2 w-56 -translate-x-1/2 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-left text-[11px] font-normal leading-relaxed text-zinc-600 shadow-lg"
+          className="absolute bottom-full left-1/2 z-50 mb-2 w-56 -translate-x-1/2 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-left text-xs font-normal leading-relaxed text-zinc-600 shadow-lg"
         >
           {text}
           <span className="absolute left-1/2 top-full -mt-1 h-2 w-2 -translate-x-1/2 rotate-45 border-b border-r border-zinc-200 bg-white" />
@@ -153,7 +153,7 @@ const ProvisionForm: React.FC<{
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
       <div className="rounded-2xl bg-zinc-50 p-3">
-        <p className="mb-3 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-zinc-500">
+        <p className="mb-3 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-zinc-500">
           <Store className="size-3.5" /> Seu estabelecimento
         </p>
 
@@ -179,9 +179,9 @@ const ProvisionForm: React.FC<{
               <FieldTip text="Será o link público do seu salão. Você pode clicar e editar. Dica: quanto mais simples e curto, melhor." />
             </div>
             <div className="flex items-center gap-2 overflow-hidden rounded-xl border border-zinc-200 bg-white px-3 focus-within:border-zinc-400">
-              <span className="text-xs text-zinc-400">seu.saite/</span>
+              <span className="text-xs text-zinc-500">seu.saite/</span>
               <input
-                className="h-11 w-full bg-transparent text-sm outline-none placeholder:text-zinc-400"
+                className="h-11 w-full bg-transparent text-base outline-none placeholder:text-zinc-500"
                 placeholder="barbearia-joao"
                 value={form.slug}
                 onChange={(e) => handleSlug(e.target.value)}
@@ -196,7 +196,7 @@ const ProvisionForm: React.FC<{
                       slug: slugify(f.storeName),
                     }));
                   }}
-                  className="shrink-0 rounded-md p-1 text-[11px] font-medium text-zinc-400 transition hover:text-zinc-600"
+                  className="shrink-0 rounded-md p-1 text-xs font-medium text-zinc-500 transition hover:text-zinc-600"
                   aria-label="Regerar slug"
                   title="Regerar a partir do nome"
                 >
@@ -216,7 +216,7 @@ const ProvisionForm: React.FC<{
             <Input
               inputMode="tel"
               placeholder="(11) 91234-5678"
-              leftIcon={<Phone className="size-4 text-zinc-400" />}
+              leftIcon={<Phone className="size-4 text-zinc-500" />}
               value={form.phone}
               onChange={(e) =>
                 setForm((f) => ({
@@ -230,7 +230,7 @@ const ProvisionForm: React.FC<{
       </div>
 
       <div className="rounded-2xl bg-zinc-50 p-3">
-        <p className="mb-3 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-zinc-500">
+        <p className="mb-3 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-zinc-500">
           <UserPlus className="size-3.5" /> Conta de administrador
         </p>
         <div className="space-y-3">
@@ -241,7 +241,7 @@ const ProvisionForm: React.FC<{
             </div>
             <Input
               placeholder="Nome do responsável"
-              leftIcon={<User className="size-4 text-zinc-400" />}
+              leftIcon={<User className="size-4 text-zinc-500" />}
               value={form.adminName}
               onChange={(e) =>
                 setForm((f) => ({
@@ -261,7 +261,7 @@ const ProvisionForm: React.FC<{
               type="email"
               autoComplete="email"
               placeholder="voce@seunegocio.com"
-              leftIcon={<Mail className="size-4 text-zinc-400" />}
+              leftIcon={<Mail className="size-4 text-zinc-500" />}
               value={form.adminEmail}
               onChange={(e) =>
                 setForm((f) => ({
@@ -281,7 +281,7 @@ const ProvisionForm: React.FC<{
               type="password"
               autoComplete="new-password"
               placeholder="Mínimo de 6 caracteres"
-              leftIcon={<Lock className="size-4 text-zinc-400" />}
+              leftIcon={<Lock className="size-4 text-zinc-500" />}
               value={form.adminPassword}
               onChange={(e) =>
                 setForm((f) => ({
@@ -388,18 +388,18 @@ export const ProvisionPage: React.FC = () => {
       </main>
 
       {/* Rodapé institucional mínimo */}
-      <footer className="border-t border-zinc-200 px-6 py-4 text-center text-[11px] text-zinc-400">
+      <footer className="border-t border-zinc-200 px-6 py-4 text-center text-xs text-zinc-500">
         Os clientes só veem o seu salão — {baseHost}/seu-slug
       </footer>
 
       {/* Modal central */}
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/40 p-4 backdrop-blur-sm"
+          className="animate-overlay-in fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/40 p-4 backdrop-blur-sm"
           onClick={() => closeAllowed && setOpen(false)}
         >
           <div
-            className="w-full max-w-md overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-2xl"
+            className="animate-dialog-in w-full max-w-md overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between border-b border-zinc-100 px-5 py-4">
@@ -410,7 +410,7 @@ export const ProvisionPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => closeAllowed && setOpen(false)}
-                className="rounded-lg p-1 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-600 disabled:opacity-40"
+                className="rounded-lg p-1 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-600 disabled:opacity-40"
                 aria-label="Fechar"
                 disabled={!closeAllowed}
               >

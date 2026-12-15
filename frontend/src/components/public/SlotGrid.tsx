@@ -17,19 +17,19 @@ export const SlotGrid: React.FC<SlotGridProps> = ({
   tenantColor,
 }) => {
   if (loading) {
-    return <p className="col-span-3 text-xs text-zinc-400">Verificando horários livres...</p>;
+    return <p className="col-span-3 text-sm text-zinc-500">Verificando horários livres...</p>;
   }
 
   if (slots.length === 0) {
     return (
-      <p className="col-span-3 py-4 text-center text-xs text-zinc-400">
+      <p className="col-span-3 py-4 text-center text-sm text-zinc-500">
         Nenhum horário disponível para esta data.
       </p>
     );
   }
 
   return (
-    <div className="grid grid-cols-3 gap-2">
+    <div className="grid grid-cols-3 gap-2.5">
       {slots.map((time) => {
         const isSelected = selectedTime === time;
         return (
@@ -38,9 +38,9 @@ export const SlotGrid: React.FC<SlotGridProps> = ({
             type="button"
             onClick={() => onSelect(time)}
             className={cn(
-              'rounded-xl border py-3 text-sm font-semibold transition',
+              'min-h-12 rounded-xl border py-3 text-base font-bold transition active:scale-[0.97]',
               isSelected
-                ? 'text-white'
+                ? 'text-on-primary'
                 : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300',
             )}
             style={

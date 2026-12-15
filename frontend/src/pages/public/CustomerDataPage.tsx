@@ -100,17 +100,19 @@ export const CustomerDataPage: React.FC = () => {
             activeIndex={2}
             tenantColor={tenant.primaryColor}
           />
-          <h2 className="text-2xl font-bold tracking-tight text-zinc-950">Seus dados</h2>
-          <p className="mt-1 text-xs text-zinc-500">
+          <h2 className="text-3xl font-bold leading-tight tracking-tight text-zinc-950">
+            Seus dados
+          </h2>
+          <p className="mt-2 text-base text-zinc-600">
             Sem cadastro. Apenas para a confirmação do horário.
           </p>
         </div>
 
         <div className="mt-5 divide-y divide-zinc-100 rounded-2xl border border-zinc-200 bg-white">
           {summaryRows.map((row) => (
-            <div key={row.label} className="flex justify-between gap-3 px-4 py-3">
-              <span className="text-xs text-zinc-500">{row.label}</span>
-              <strong className="text-xs text-zinc-900">{row.value}</strong>
+            <div key={row.label} className="flex justify-between gap-3 px-4 py-3.5">
+              <span className="text-sm text-zinc-600">{row.label}</span>
+              <strong className="text-right text-sm text-zinc-900">{row.value}</strong>
             </div>
           ))}
         </div>
@@ -136,9 +138,9 @@ export const CustomerDataPage: React.FC = () => {
           <div className="flex items-center justify-between gap-3 pt-2">
             <Link
               to={`/${slug}/agendar/horario`}
-              className="inline-flex items-center gap-1.5 text-sm text-zinc-500 transition hover:text-zinc-700"
+              className="inline-flex min-h-11 items-center gap-1.5 text-base font-medium text-zinc-600 transition hover:text-zinc-800"
             >
-              <ArrowLeft className="size-4" /> Voltar
+              <ArrowLeft className="size-5" /> Voltar
             </Link>
             <Button type="submit" disabled={submitting || !customer.name.trim()}>
               <Check className="size-4" />

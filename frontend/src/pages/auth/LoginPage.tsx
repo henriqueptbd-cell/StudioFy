@@ -38,15 +38,15 @@ export const LoginPage: React.FC = () => {
     };
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-zinc-50 px-4">
+        <div className="animate-page flex min-h-screen items-center justify-center bg-zinc-50 px-4 py-8">
             <div className="w-full max-w-sm">
                 <div className="mb-6 flex flex-col items-center gap-3 text-center">
                     <BrandMark />
                     <div>
-                        <h1 className="text-lg font-bold text-zinc-900">
+                        <h1 className="text-2xl font-bold text-zinc-900">
                             Acesso do Estabelecimento
                         </h1>
-                        <p className="mt-1 text-xs text-zinc-500">
+                        <p className="mt-2 text-sm text-zinc-600">
                             Entre para gerir sua agenda e serviços.
                         </p>
                     </div>
@@ -97,7 +97,7 @@ export const LoginPage: React.FC = () => {
                     </Button>
                 </form>
 
-                <p className="mt-4 text-center text-[11px] text-zinc-400">
+                <p className="mt-4 text-center text-xs text-zinc-500">
                     Credenciais fornecidas no provisionamento do seu
                     estabelecimento.
                 </p>

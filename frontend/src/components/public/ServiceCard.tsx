@@ -1,5 +1,5 @@
 import React from 'react';
-import { Clock3 } from 'lucide-react';
+import { Check, Clock3 } from 'lucide-react';
 import type { Service } from '@/types';
 import { cn } from '@/utils/cn';
 
@@ -25,9 +25,10 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({
         <button
             type="button"
             onClick={onSelect}
+            aria-pressed={selected}
             style={selected ? ringColor : undefined}
             className={cn(
-                'w-full rounded-2xl border p-4 text-left transition',
+                'w-full rounded-2xl border p-5 text-left transition duration-150 ease-out active:scale-[0.99]',
                 selected
                     ? 'border-transparent bg-white shadow-md ring-2'
                     : 'border-zinc-200 bg-white/80 hover:border-zinc-300'
@@ -35,18 +36,20 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({
         >
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                    <h3 className="font-semibold text-zinc-900">{service.name}</h3>
+                    <h3 className="text-lg font-bold leading-snug text-zinc-900">
+                        {service.name}
+                    </h3>
                     {service.description && (
-                        <p className="mt-1 text-xs leading-relaxed text-zinc-500">
+                        <p className="mt-1.5 text-sm leading-relaxed text-zinc-600">
                             {service.description}
                         </p>
                     )}
-                    <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-400">
-                        <span className="inline-flex items-center gap-1">
-                            <Clock3 className="size-3.5" />
+                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-zinc-600">
+                        <span className="inline-flex items-center gap-1.5">
+                            <Clock3 className="size-4" />
                             {service.durationMinutes} min
                         </span>
-                        <span className="font-semibold text-zinc-700">
+                        <span className="text-base font-bold text-zinc-900">
                             R${' '}
                             {Number(service.price).toLocaleString('pt-BR', {
                                 minimumFractionDigits: 2,
@@ -56,12 +59,18 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({
                 </div>
                 <span
                     className={cn(
-                        'shrink-0 rounded-xl px-3 py-2 text-xs font-semibold transition',
-                        selected ? 'text-white' : 'bg-zinc-100 text-zinc-600'
+                        'inline-flex shrink-0 items-center gap-1 rounded-xl px-3 py-2 text-sm font-semibold transition',
+                        selected ? 'text-on-primary' : 'bg-zinc-100 text-zinc-600'
                     )}
                     style={selected ? accentBg : undefined}
                 >
-                    {selected ? 'Sel.' : 'Sel.'}
+                    {selected ? (
+                        <>
+                            <Check className="size-4" /> Selecionado
+                        </>
+                    ) : (
+                        'Escolher'
+                    )}
                 </span>
             </div>
         </button>

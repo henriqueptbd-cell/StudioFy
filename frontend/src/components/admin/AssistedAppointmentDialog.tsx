@@ -14,6 +14,7 @@ import { fetchTenantSettings } from '@/services/tenantSettings';
 import { AdminCustomer, TeamMember } from '@/types';
 import { extractErrorMessage } from '@/services/api';
 import { DEFAULT_TZ, todayInTimeZone, zonedToUtcIso } from '@/utils/timezone';
+import { useAnimatedClose } from '@/hooks/useAnimatedClose';
 
 interface AssistedAppointmentDialogProps {
   onClose: () => void;
@@ -60,6 +61,7 @@ export const AssistedAppointmentDialog: React.FC<AssistedAppointmentDialogProps>
   const [phoneError, setPhoneError] = useState('');
   const dialogRef = useRef<HTMLElement>(null);
   const isSavingRef = useRef(false);
+  const { isClosing, requestClose } = useAnimatedClose(onClose);
 
   const {
     data: settings,
@@ -114,7 +116,7 @@ export const AssistedAppointmentDialog: React.FC<AssistedAppointmentDialogProps>
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
     dialogRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !isSavingRef.current) onClose();
+      if (event.key === 'Escape' && !isSavingRef.current) requestClose();
       if (event.key === 'Tab' && dialogRef.current) {
         const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
           'button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
@@ -135,7 +137,7 @@ export const AssistedAppointmentDialog: React.FC<AssistedAppointmentDialogProps>
       window.removeEventListener('keydown', onKeyDown);
       previouslyFocused?.focus();
     };
-  }, [onClose]);
+  }, [requestClose]);
 
   const createMutation = useMutation({
     mutationFn: createAssistedAppointment,
@@ -145,7 +147,7 @@ export const AssistedAppointmentDialog: React.FC<AssistedAppointmentDialogProps>
         queryClient.invalidateQueries({ queryKey: ['admin-customers'] }),
       ]);
       toast.success('Agendamento criado e confirmado.');
-      onClose();
+      requestClose();
     },
     onError: (error: unknown) => {
       if (isConflictError(error)) {
@@ -210,9 +212,11 @@ export const AssistedAppointmentDialog: React.FC<AssistedAppointmentDialogProps>
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-zinc-950/50 p-0 sm:items-center sm:p-4"
+      className={`fixed inset-0 z-50 flex items-end justify-center bg-zinc-950/50 p-0 sm:items-center sm:p-4 ${
+        isClosing ? 'animate-overlay-out' : 'animate-overlay-in'
+      }`}
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget && !createMutation.isPending) onClose();
+        if (event.target === event.currentTarget && !createMutation.isPending) requestClose();
       }}
     >
       <section
@@ -221,19 +225,23 @@ export const AssistedAppointmentDialog: React.FC<AssistedAppointmentDialogProps>
         aria-modal="true"
         aria-labelledby="assisted-appointment-title"
         tabIndex={-1}
-        className="max-h-[94dvh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
+        className={`max-h-[94dvh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl ${
+          isClosing ? 'animate-dialog-out' : 'animate-dialog-in'
+        }`}
       >
         <header className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-zinc-100 bg-white px-5 py-4 sm:px-7">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-zinc-400">Agenda</p>
-            <h2 id="assisted-appointment-title" className="mt-1 text-xl font-bold text-zinc-950">
+            <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">Agenda</p>
+            <h2 id="assisted-appointment-title" className="mt-1 text-2xl font-bold text-zinc-950">
               Novo agendamento
             </h2>
-            <p className="mt-1 text-sm text-zinc-500">O horário será criado já confirmado.</p>
+            <p className="mt-1.5 text-base text-zinc-600">
+              O horário será criado já confirmado.
+            </p>
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             disabled={createMutation.isPending}
             aria-label="Fechar formulário"
             className="rounded-xl p-2 text-zinc-500 hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400"
@@ -333,7 +341,7 @@ export const AssistedAppointmentDialog: React.FC<AssistedAppointmentDialogProps>
                                 {formatPhone(customer.phone)}
                               </span>
                             </span>
-                            <span className="shrink-0 text-xs text-zinc-400">Selecionar</span>
+                            <span className="shrink-0 text-xs text-zinc-500">Selecionar</span>
                           </button>
                         ))
                       )}
@@ -375,7 +383,7 @@ export const AssistedAppointmentDialog: React.FC<AssistedAppointmentDialogProps>
                 onChange={(event) => changeService(event.target.value)}
                 required
                 disabled={servicesLoading || services.length === 0}
-                className="h-11 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-800 outline-none focus:border-zinc-400 disabled:bg-zinc-50"
+                className="h-12 w-full rounded-xl border border-zinc-200 bg-white px-3 text-base text-zinc-800 outline-none transition-colors focus:border-zinc-500 disabled:bg-zinc-50"
               >
                 <option value="">
                   {servicesLoading ? 'Carregando serviços...' : 'Selecione um serviço'}
@@ -416,7 +424,7 @@ export const AssistedAppointmentDialog: React.FC<AssistedAppointmentDialogProps>
                 value={professionalId}
                 onChange={(event) => setProfessionalId(event.target.value)}
                 disabled={teamLoading || professionals.length === 0}
-                className="h-11 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-800 outline-none focus:border-zinc-400 disabled:bg-zinc-50"
+                className="h-12 w-full rounded-xl border border-zinc-200 bg-white px-3 text-base text-zinc-800 outline-none transition-colors focus:border-zinc-500 disabled:bg-zinc-50"
               >
                 <option value="">Atribuição automática</option>
                 {professionals.map((member: TeamMember) => (
@@ -471,7 +479,7 @@ export const AssistedAppointmentDialog: React.FC<AssistedAppointmentDialogProps>
                       setSelectedSlot(slot);
                       setSaveError('');
                     }}
-                    className={`min-h-11 rounded-xl border px-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 ${selectedSlot === slot ? 'border-zinc-900 bg-zinc-900 text-white' : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50'}`}
+                    className={`min-h-12 rounded-xl border px-3 text-base font-semibold transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 ${selectedSlot === slot ? 'border-zinc-900 bg-zinc-900 text-white' : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50'}`}
                   >
                     {slot}
                   </button>
@@ -507,7 +515,7 @@ export const AssistedAppointmentDialog: React.FC<AssistedAppointmentDialogProps>
             <Button
               type="button"
               variant="outline"
-              onClick={onClose}
+              onClick={requestClose}
               disabled={createMutation.isPending}
             >
               Cancelar

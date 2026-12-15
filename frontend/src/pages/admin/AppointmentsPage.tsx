@@ -101,9 +101,11 @@ export const AppointmentsPage: React.FC = () => {
     <div>
       <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-zinc-400">Agenda</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-950">Agendamentos</h1>
-          <p className="mt-1 text-sm text-zinc-500">
+          <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">Agenda</p>
+          <h1 className="mt-1 text-3xl font-bold leading-tight tracking-tight text-zinc-950">
+            Agendamentos
+          </h1>
+          <p className="mt-2 text-base text-zinc-600">
             Acompanhe as solicitações e gerencie o status de cada horário.
           </p>
         </div>
@@ -128,7 +130,7 @@ export const AppointmentsPage: React.FC = () => {
             key={f.value}
             type="button"
             onClick={() => setFilter(f.value)}
-            className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+            className={`inline-flex min-h-11 items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition active:scale-95 ${
               filter === f.value
                 ? 'bg-zinc-900 text-white'
                 : 'bg-white text-zinc-600 ring-1 ring-zinc-200 hover:bg-zinc-50'
@@ -140,30 +142,30 @@ export const AppointmentsPage: React.FC = () => {
       </div>
 
       <div className="mb-5 flex flex-wrap items-end gap-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm">
-        <label className="flex flex-col gap-1 text-xs font-medium text-zinc-500">
+        <label className="flex flex-col gap-1.5 text-sm font-medium text-zinc-600">
           De
           <input
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
-            className="rounded-xl border border-zinc-200 px-3 py-2 text-sm text-zinc-800 outline-none focus:border-zinc-400"
+            className="h-12 rounded-xl border border-zinc-200 px-3 text-base text-zinc-800 outline-none transition-colors focus:border-zinc-500"
           />
         </label>
-        <label className="flex flex-col gap-1 text-xs font-medium text-zinc-500">
+        <label className="flex flex-col gap-1.5 text-sm font-medium text-zinc-600">
           Até
           <input
             type="date"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
-            className="rounded-xl border border-zinc-200 px-3 py-2 text-sm text-zinc-800 outline-none focus:border-zinc-400"
+            className="h-12 rounded-xl border border-zinc-200 px-3 text-base text-zinc-800 outline-none transition-colors focus:border-zinc-500"
           />
         </label>
-        <label className="flex flex-col gap-1 text-xs font-medium text-zinc-500">
+        <label className="flex flex-col gap-1.5 text-sm font-medium text-zinc-600">
           Profissional
           <select
             value={professionalId}
             onChange={(e) => setProfessionalId(e.target.value)}
-            className="min-w-44 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-800 outline-none focus:border-zinc-400"
+            className="h-12 min-w-44 rounded-xl border border-zinc-200 bg-white px-3 text-base text-zinc-800 outline-none transition-colors focus:border-zinc-500"
           >
             <option value="">Todos</option>
             {professionals.map((member) => (
@@ -177,7 +179,7 @@ export const AppointmentsPage: React.FC = () => {
           <button
             type="button"
             onClick={clearFilters}
-            className="rounded-xl px-3 py-2 text-xs font-semibold text-zinc-500 hover:bg-zinc-100"
+            className="min-h-11 rounded-xl px-3 py-2 text-sm font-semibold text-zinc-600 hover:bg-zinc-100"
           >
             Limpar filtros
           </button>
@@ -185,9 +187,9 @@ export const AppointmentsPage: React.FC = () => {
       </div>
 
       {isLoading ? (
-        <p className="py-10 text-center text-sm text-zinc-400">Carregando agendamentos...</p>
+        <p className="py-10 text-center text-base text-zinc-500">Carregando agendamentos...</p>
       ) : error ? (
-        <p className="py-10 text-center text-sm text-red-500">Falha ao carregar a agenda.</p>
+        <p className="py-10 text-center text-base text-red-600">Falha ao carregar a agenda.</p>
       ) : appointments.length === 0 ? (
         <EmptyState />
       ) : (
@@ -226,21 +228,21 @@ const AppointmentCard: React.FC<{
   const time = start.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
   return (
-    <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm">
+    <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-zinc-900 text-sm font-bold text-white">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-zinc-900 text-base font-bold text-white">
             {appointment.customer.name.charAt(0).toUpperCase()}
           </span>
           <div>
-            <p className="font-semibold text-zinc-900">{appointment.customer.name}</p>
+            <p className="text-base font-semibold text-zinc-900">{appointment.customer.name}</p>
             <div className="mt-1 flex flex-wrap items-center gap-1.5">
-              <span className="inline-flex items-center gap-1 rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-semibold text-zinc-700">
-                <CalendarDays className="size-3.5 text-zinc-500" />
+              <span className="inline-flex items-center gap-1 rounded-full bg-zinc-100 px-2.5 py-1 text-sm font-semibold text-zinc-700">
+                <CalendarDays className="size-4 text-zinc-500" />
                 {weekday}, {date}
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-sm font-bold text-emerald-800">
-                <Clock className="size-3.5" />
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-base font-bold text-emerald-800">
+                <Clock className="size-4" />
                 {time}
               </span>
             </div>
@@ -249,8 +251,8 @@ const AppointmentCard: React.FC<{
         <StatusBadge status={appointment.status} />
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl bg-zinc-50 px-3 py-2 text-xs">
-        <span className="font-semibold text-zinc-800">{appointment.service.name}</span>
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-xl bg-zinc-50 px-3 py-2.5 text-sm">
+        <span className="text-base font-semibold text-zinc-800">{appointment.service.name}</span>
         <span className="font-medium text-zinc-600">{appointment.service.durationMinutes} min</span>
         {appointment.professional ? (
           <span className="font-medium text-zinc-600">
@@ -266,9 +268,9 @@ const AppointmentCard: React.FC<{
           href={appointment.whatsappLink}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 hover:underline"
+          className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-emerald-600 hover:underline"
         >
-          <MessageCircle className="size-3.5" /> WhatsApp
+          <MessageCircle className="size-4" /> WhatsApp
         </a>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -279,7 +281,7 @@ const AppointmentCard: React.FC<{
             </Button>
           )}
           {actions.length === 0 && !onEdit ? (
-            <span className="text-[11px] text-zinc-400">Sem ações disponíveis</span>
+            <span className="text-sm text-zinc-500">Sem ações disponíveis</span>
           ) : (
             actions.map((action) => (
               <Button
@@ -320,8 +322,8 @@ function capitalizeStatus(status: string): string {
 const EmptyState: React.FC = () => (
   <div className="mx-auto max-w-sm rounded-3xl border border-dashed border-zinc-300 bg-white p-8 text-center">
     <CalendarCheck2 className="mx-auto size-9 text-zinc-300" />
-    <p className="mt-3 text-sm font-semibold text-zinc-700">Nenhum agendamento aqui</p>
-    <p className="mt-1 text-xs text-zinc-400">
+    <p className="mt-3 text-base font-semibold text-zinc-700">Nenhum agendamento aqui</p>
+    <p className="mt-1 text-sm text-zinc-500">
       Ajuste o filtro ou aguarde novas solicitações dos clientes.
     </p>
   </div>

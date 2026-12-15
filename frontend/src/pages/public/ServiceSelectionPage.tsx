@@ -26,19 +26,19 @@ export const ServiceSelectionPage: React.FC = () => {
             activeIndex={0}
             tenantColor={tenant.primaryColor}
           />
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-400">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">
             Agende seu momento
           </p>
-          <h2 className="mt-1 text-2xl font-bold tracking-tight text-zinc-950">
+          <h2 className="mt-1 text-3xl font-bold leading-tight tracking-tight text-zinc-950">
             Escolha o serviço
           </h2>
         </div>
 
         <div className="mt-4 space-y-3">
           {isLoading ? (
-            <p className="text-xs text-zinc-400">Buscando serviços disponíveis...</p>
+            <p className="text-sm text-zinc-500">Buscando serviços disponíveis...</p>
           ) : services.length === 0 ? (
-            <p className="rounded-2xl border border-zinc-200 bg-white p-4 text-xs text-zinc-500">
+            <p className="rounded-2xl border border-zinc-200 bg-white p-4 text-base text-zinc-600">
               Este estabelecimento ainda não possui serviços disponíveis para agendamento.
             </p>
           ) : (
@@ -57,14 +57,14 @@ export const ServiceSelectionPage: React.FC = () => {
         <div className="mt-6 flex items-center justify-between gap-3">
           <Link
             to={`/${slug}`}
-            className="inline-flex items-center gap-1.5 text-sm text-zinc-500 transition hover:text-zinc-700"
+            className="inline-flex min-h-11 items-center gap-1.5 text-base font-medium text-zinc-600 transition hover:text-zinc-800"
           >
-            <ArrowLeft className="size-4" /> Voltar
+            <ArrowLeft className="size-5" /> Voltar
           </Link>
           {chosen ? (
             <Link
               to={`/${slug}/agendar/horario`}
-              className="inline-flex h-11 items-center gap-2 rounded-2xl px-5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90"
+              className="inline-flex h-12 items-center gap-2 rounded-2xl px-5 text-base font-semibold text-on-primary shadow-sm transition hover:opacity-90 active:scale-[0.98]"
               style={{
                 backgroundColor: tenant.primaryColor || 'var(--primary-color)',
               }}

@@ -9,6 +9,13 @@ export default {
                     secondary: 'var(--secondary-color, #1e293b)',
                 },
             },
+            // Escala de texto pensada para uso no celular: nenhum texto abaixo
+            // de 12px e leitura confortável para quem não é técnico.
+            fontSize: {
+                xxs: ['0.75rem', { lineHeight: '1.05rem' }],
+                xs: ['0.8125rem', { lineHeight: '1.15rem' }],
+                sm: ['0.9375rem', { lineHeight: '1.4rem' }],
+            },
             fontFamily: {
                 sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
             },

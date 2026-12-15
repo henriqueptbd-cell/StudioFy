@@ -91,7 +91,7 @@ export const PlatformLoginPage: React.FC = () => {
             )}
           </Button>
         </form>
-        <div className="mt-6 flex items-center gap-2 border-t border-zinc-100 pt-5 text-xs text-zinc-400">
+        <div className="mt-6 flex items-center gap-2 border-t border-zinc-100 pt-5 text-xs text-zinc-500">
           <LockKeyhole className="size-3.5" /> Ambiente administrativo protegido
         </div>
       </section>

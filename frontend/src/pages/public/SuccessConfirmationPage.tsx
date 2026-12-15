@@ -66,10 +66,9 @@ export const SuccessConfirmationPage: React.FC = () => {
 
                 <section className="my-auto mt-10 rounded-3xl border border-zinc-200 bg-white p-6 text-center shadow-sm">
                     <div
-                        className="mx-auto mb-5 flex size-16 items-center justify-center rounded-full"
+                        className="mx-auto mb-5 flex size-16 items-center justify-center rounded-full text-on-primary"
                         style={{
-                            backgroundColor: `${tenant.primaryColor || '#15803d'}18`,
-                            color: tenant.primaryColor || 'var(--primary-color)',
+                            backgroundColor: tenant.primaryColor || 'var(--primary-color)',
                         }}
                     >
                         <Check className="size-8" />
@@ -77,10 +76,10 @@ export const SuccessConfirmationPage: React.FC = () => {
                     <span className="inline-flex rounded-full bg-amber-50 px-3 py-1 text-xs font-bold tracking-widest text-amber-700">
                         {confirmation.status}
                     </span>
-                    <h1 className="mt-4 text-2xl font-bold tracking-tight text-zinc-950">
+                    <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight text-zinc-950">
                         Agendamento solicitado!
                     </h1>
-                    <p className="mt-2 text-sm leading-6 text-zinc-500">
+                    <p className="mt-2 text-base leading-7 text-zinc-600">
                         Avisaremos você assim que o estabelecimento confirmar o seu
                         horário.
                     </p>
@@ -95,7 +94,7 @@ export const SuccessConfirmationPage: React.FC = () => {
                         href={waHref}
                         target="_blank"
                         rel="noreferrer"
-                        className="mt-6 flex h-12 items-center justify-center gap-2 rounded-2xl text-sm font-semibold text-white shadow-sm transition hover:opacity-90"
+                        className="mt-6 flex h-14 items-center justify-center gap-2 rounded-2xl text-base font-semibold text-on-primary shadow-sm transition hover:opacity-90 active:scale-[0.98]"
                         style={{
                             backgroundColor: tenant.primaryColor || 'var(--primary-color)',
                         }}
@@ -121,7 +120,7 @@ export const SuccessConfirmationPage: React.FC = () => {
 
 const DetailRow: React.FC<{ label: string; value: string }> = ({ label, value }) => (
     <div className="flex justify-between gap-3 p-4">
-        <span className="text-xs text-zinc-500">{label}</span>
-        <strong className="text-xs text-zinc-900">{value}</strong>
+        <span className="text-sm text-zinc-600">{label}</span>
+        <strong className="text-right text-sm text-zinc-900">{value}</strong>
     </div>
 );

@@ -10,6 +10,11 @@ export const BookingSteps: React.FC<BookingStepsProps> = ({ steps, activeIndex, 
   const fill = tenantColor || 'var(--primary-color)';
   return (
     <div className="mb-5">
+      <p className="mb-2 text-sm font-medium text-zinc-600 sm:hidden" aria-live="polite">
+        Etapa <span className="font-bold text-zinc-900">{activeIndex + 1}</span> de {steps.length}
+        {' · '}
+        <span className="font-semibold text-zinc-900">{steps[activeIndex]}</span>
+      </p>
       <ol className="flex items-center gap-1">
         {steps.map((label, i) => {
           const done = i < activeIndex;
@@ -17,11 +22,15 @@ export const BookingSteps: React.FC<BookingStepsProps> = ({ steps, activeIndex, 
           return (
             <li key={label} className="flex flex-1 items-center gap-1 last:flex-none">
               <span
-                className="flex items-center gap-1.5 text-[11px] font-semibold"
-                style={{ color: isActive ? fill : done ? fill : undefined }}
+                className={`flex items-center gap-1.5 text-xs font-semibold sm:text-sm ${
+                  isActive || done ? 'text-primary-accessible' : ''
+                }`}
+                aria-current={isActive ? 'step' : undefined}
               >
                 <span
-                  className="flex size-5 items-center justify-center rounded-full text-[10px] font-bold text-white"
+                  className={`flex size-6 items-center justify-center rounded-full text-xs font-bold ${
+                    done || isActive ? 'text-on-primary' : 'text-zinc-600'
+                  }`}
                   style={{
                     backgroundColor: done || isActive ? fill : '#d4d4d8',
                   }}

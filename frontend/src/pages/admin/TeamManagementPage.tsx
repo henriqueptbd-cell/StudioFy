@@ -151,11 +151,13 @@ export const TeamManagementPage: React.FC = () => {
   return (
     <div className="max-w-3xl">
       <header className="mb-6">
-        <p className="text-xs font-semibold uppercase tracking-widest text-zinc-400">
+        <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">
           Colaboradores
         </p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-950">Equipe</h1>
-        <p className="mt-1 text-sm text-zinc-500">
+        <h1 className="mt-1 text-3xl font-bold leading-tight tracking-tight text-zinc-950">
+          Equipe
+        </h1>
+        <p className="mt-2 text-base text-zinc-600">
           Cadastre profissionais, defina o papel de cada pessoa e controle o acesso ao painel.
         </p>
       </header>
@@ -172,8 +174,8 @@ export const TeamManagementPage: React.FC = () => {
           onSubmit={handleCreate}
           className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm"
         >
-          <h2 className="text-base font-semibold text-zinc-900">Novo membro</h2>
-          <p className="mt-1 text-xs text-zinc-500">
+          <h2 className="text-lg font-semibold text-zinc-900">Novo membro</h2>
+          <p className="mt-1 text-sm text-zinc-600">
             A senha inicial deve ser compartilhada com o profissional; ele poderá usá-la para entrar
             no painel.
           </p>
@@ -229,21 +231,21 @@ export const TeamManagementPage: React.FC = () => {
 
       <section className="mt-8">
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-base font-semibold text-zinc-900">Membros da equipe</h2>
-          <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-semibold text-zinc-600">
+          <h2 className="text-lg font-semibold text-zinc-900">Membros da equipe</h2>
+          <span className="rounded-full bg-zinc-100 px-3 py-1 text-sm font-semibold text-zinc-600">
             {members.length}
           </span>
         </div>
 
         {isLoading ? (
-          <p className="py-6 text-center text-sm text-zinc-400">Carregando equipe...</p>
+          <p className="py-6 text-center text-base text-zinc-500">Carregando equipe...</p>
         ) : error ? (
-          <p className="py-6 text-center text-sm text-red-500">Falha ao carregar a equipe.</p>
+          <p className="py-6 text-center text-base text-red-600">Falha ao carregar a equipe.</p>
         ) : members.length === 0 ? (
           <div className="mx-auto max-w-sm rounded-3xl border border-dashed border-zinc-300 bg-white p-8 text-center">
             <UserRound className="mx-auto size-9 text-zinc-300" />
-            <p className="mt-3 text-sm font-semibold text-zinc-700">Nenhum membro cadastrado</p>
-            <p className="mt-1 text-xs text-zinc-400">
+            <p className="mt-3 text-base font-semibold text-zinc-700">Nenhum membro cadastrado</p>
+            <p className="mt-1 text-sm text-zinc-500">
               Cadastre o primeiro profissional para começar.
             </p>
           </div>
@@ -256,22 +258,22 @@ export const TeamManagementPage: React.FC = () => {
               return (
                 <li
                   key={member.id}
-                  className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm"
+                  className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <span className="flex size-10 items-center justify-center rounded-xl bg-zinc-900 text-sm font-bold text-white">
+                      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-zinc-900 text-base font-bold text-white">
                         {member.name.charAt(0).toUpperCase()}
                       </span>
                       <div>
-                        <p className="font-semibold text-zinc-900">
+                        <p className="text-base font-semibold text-zinc-900">
                           {member.name}
                           {isSelf && (
-                            <span className="ml-1 text-xs font-normal text-zinc-400">(você)</span>
+                            <span className="ml-1 text-sm font-normal text-zinc-500">(você)</span>
                           )}
                         </p>
-                        <p className="mt-0.5 inline-flex items-center gap-1 text-xs text-zinc-500">
-                          <Mail className="size-3" />
+                        <p className="mt-0.5 inline-flex items-center gap-1.5 text-sm text-zinc-600">
+                          <Mail className="size-4" />
                           {member.email}
                         </p>
                       </div>
@@ -279,17 +281,17 @@ export const TeamManagementPage: React.FC = () => {
 
                     <div className="flex flex-wrap items-center gap-2">
                       <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset ${
+                        className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset ${
                           member.role === 'ADMIN'
                             ? 'bg-violet-50 text-violet-700 ring-violet-200'
                             : 'bg-sky-50 text-sky-700 ring-sky-200'
                         }`}
                       >
-                        <ShieldCheck className="size-3" />
+                        <ShieldCheck className="size-3.5" />
                         {ROLE_LABELS[member.role]}
                       </span>
                       <span
-                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset ${
+                        className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset ${
                           member.active
                             ? 'bg-emerald-50 text-emerald-700 ring-emerald-200'
                             : 'bg-zinc-100 text-zinc-500 ring-zinc-200'

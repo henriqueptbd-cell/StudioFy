@@ -50,11 +50,13 @@ export const SettingsTabbedPage: React.FC = () => {
   return (
     <div>
       <header className="mb-6">
-        <p className="text-xs font-semibold uppercase tracking-widest text-zinc-400">
+        <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">
           Preferências
         </p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-950">Configurações</h1>
-        <p className="mt-1 text-sm text-zinc-500">
+        <h1 className="mt-1 text-3xl font-bold leading-tight tracking-tight text-zinc-950">
+          Configurações
+        </h1>
+        <p className="mt-2 text-base text-zinc-600">
           Personalize o perfil, a identidade visual e os horários de funcionamento do seu
           estabelecimento.
         </p>
@@ -73,7 +75,7 @@ export const SettingsTabbedPage: React.FC = () => {
             key={key}
             onClick={() => setActive(key)}
             className={cn(
-              'inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition',
+              'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition active:scale-95',
               active === key
                 ? 'bg-zinc-900 text-white'
                 : 'bg-white text-zinc-600 ring-1 ring-zinc-200 hover:bg-zinc-50',
@@ -86,10 +88,10 @@ export const SettingsTabbedPage: React.FC = () => {
       </div>
 
       {isLoading ? (
-        <p className="py-12 text-center text-sm text-zinc-400">Carregando configurações...</p>
+        <p className="py-12 text-center text-base text-zinc-500">Carregando configurações...</p>
       ) : error || !data ? (
         <div className="mx-auto max-w-md rounded-3xl border border-zinc-200 bg-white p-8 text-center">
-          <p className="text-sm text-zinc-600">Não foi possível carregar as configurações.</p>
+          <p className="text-base text-zinc-600">Não foi possível carregar as configurações.</p>
           <Button variant="outline" size="sm" className="mt-4" onClick={() => refetch()}>
             Tentar novamente
           </Button>
@@ -169,9 +171,9 @@ const BookingWindowTab: React.FC<{ initial: string; timezone?: string | null }> 
           aria-describedby="public-booking-window-hint public-booking-window-limits public-booking-window-error"
           aria-invalid={Boolean(validationError)}
           onChange={(event) => setPublicBookingUntil(event.target.value)}
-          className="mt-4 h-11 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm outline-none transition focus:border-zinc-400 sm:max-w-xs"
+          className="mt-4 h-12 w-full rounded-xl border border-zinc-200 bg-white px-3 text-base outline-none transition-colors focus:border-zinc-500 sm:max-w-xs"
         />
-        <p id="public-booking-window-limits" className="mt-2 text-[11px] text-zinc-400">
+        <p id="public-booking-window-limits" className="mt-2 text-xs text-zinc-500">
           Limites: {today.split('-').reverse().join('/')} a{' '}
           {latestDate.split('-').reverse().join('/')} (90 dias).
         </p>
@@ -256,7 +258,7 @@ const ProfileTab: React.FC<{
             onChange={(e) => setPhone(e.target.value)}
           />
         </div>
-        <p className="mt-3 text-xs text-zinc-400">
+        <p className="mt-3 text-xs text-zinc-500">
           Este nome e telefone aparecem no link público de agendamento da sua loja.
         </p>
         <div className="mt-5 flex items-center justify-end">
@@ -314,7 +316,7 @@ const ThemeTab: React.FC<{
           <BrandMark color={primaryColor} small={false} />
           <div>
             <p className="text-sm font-semibold text-zinc-800">{initial.name || 'Sua loja'}</p>
-            <p className="text-[11px] text-zinc-400">Pré-visualização da marca no link público</p>
+            <p className="text-xs text-zinc-500">Pré-visualização da marca no link público</p>
           </div>
         </div>
 
@@ -471,11 +473,11 @@ const ScheduleTab: React.FC<{
                 </div>
 
                 {day.isClosed ? (
-                  <p className="mt-2 text-xs font-semibold text-zinc-400">Fechado</p>
+                  <p className="mt-2 text-xs font-semibold text-zinc-500">Fechado</p>
                 ) : (
                   <div className="mt-3 grid grid-cols-2 gap-3">
                     <label className="block">
-                      <span className="mb-1 block text-[11px] font-semibold text-zinc-500">
+                      <span className="mb-1 block text-xs font-semibold text-zinc-500">
                         Abertura
                       </span>
                       <input
@@ -483,11 +485,11 @@ const ScheduleTab: React.FC<{
                         disabled={!isAdmin}
                         value={day.openTime}
                         onChange={(e) => updateDay(day.dayOfWeek, { openTime: e.target.value })}
-                        className="h-10 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-zinc-400 disabled:opacity-60"
+                        className="h-12 w-full rounded-xl border border-zinc-200 bg-white px-3 text-base outline-none transition-colors focus:border-zinc-500 disabled:opacity-60"
                       />
                     </label>
                     <label className="block">
-                      <span className="mb-1 block text-[11px] font-semibold text-zinc-500">
+                      <span className="mb-1 block text-xs font-semibold text-zinc-500">
                         Fechamento
                       </span>
                       <input
@@ -495,7 +497,7 @@ const ScheduleTab: React.FC<{
                         disabled={!isAdmin}
                         value={day.closeTime}
                         onChange={(e) => updateDay(day.dayOfWeek, { closeTime: e.target.value })}
-                        className="h-10 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-zinc-400 disabled:opacity-60"
+                        className="h-12 w-full rounded-xl border border-zinc-200 bg-white px-3 text-base outline-none transition-colors focus:border-zinc-500 disabled:opacity-60"
                       />
                     </label>
                   </div>
@@ -515,7 +517,7 @@ const ScheduleTab: React.FC<{
           </Button>
         </div>
       </div>
-      <p className="mt-3 text-[11px] text-zinc-400">
+      <p className="mt-3 text-xs text-zinc-500">
         Os slots são gerados a cada 30 minutos entre os horários de abertura e fechamento,
         respeitando a duração de cada serviço.
       </p>

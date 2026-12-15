@@ -80,11 +80,11 @@ export const DatePickerHorizontal: React.FC<DatePickerHorizontalProps> = ({
           onClick={() => movePage(-1)}
           disabled={!canGoPrevious}
           aria-label="Mostrar 8 dias anteriores"
-          className="inline-flex size-9 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-600 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex size-11 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-600 transition hover:bg-zinc-50 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          <ChevronLeft aria-hidden="true" className="size-4" />
+          <ChevronLeft aria-hidden="true" className="size-5" />
         </button>
-        <p className="text-xs font-medium text-zinc-500" aria-live="polite">
+        <p className="text-sm font-medium text-zinc-600" aria-live="polite">
           {days.length > 0
             ? `${days[0].iso.split('-').reverse().join('/')} – ${days[days.length - 1].iso.split('-').reverse().join('/')}`
             : 'Agendamento indisponível'}
@@ -94,9 +94,9 @@ export const DatePickerHorizontal: React.FC<DatePickerHorizontalProps> = ({
           onClick={() => movePage(1)}
           disabled={!canGoNext}
           aria-label="Mostrar próximos 8 dias"
-          className="inline-flex size-9 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-600 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex size-11 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-600 transition hover:bg-zinc-50 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          <ChevronRight aria-hidden="true" className="size-4" />
+          <ChevronRight aria-hidden="true" className="size-5" />
         </button>
       </div>
 
@@ -112,9 +112,9 @@ export const DatePickerHorizontal: React.FC<DatePickerHorizontalProps> = ({
                 aria-label={`${day.label}, ${day.dayNum} de ${day.weekday}`}
                 aria-pressed={isSelected}
                 className={cn(
-                  'flex min-w-[64px] flex-col items-center rounded-2xl border p-3 text-center transition',
+                  'flex min-w-[68px] flex-col items-center rounded-2xl border p-3.5 text-center transition active:scale-[0.97]',
                   isSelected
-                    ? 'text-white'
+                    ? 'text-on-primary'
                     : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300',
                 )}
                 style={
@@ -126,14 +126,14 @@ export const DatePickerHorizontal: React.FC<DatePickerHorizontalProps> = ({
                     : undefined
                 }
               >
-                <span className="text-[10px] font-semibold uppercase">{day.label}</span>
-                <strong className="mt-1 block text-lg leading-none">{day.dayNum}</strong>
+                <span className="text-xs font-semibold uppercase">{day.label}</span>
+                <strong className="mt-1.5 block text-xl leading-none">{day.dayNum}</strong>
               </button>
             );
           })}
         </div>
       ) : (
-        <p className="rounded-2xl border border-zinc-200 bg-white px-4 py-5 text-center text-sm text-zinc-500">
+        <p className="rounded-2xl border border-zinc-200 bg-white px-4 py-5 text-center text-base text-zinc-600">
           Não há datas disponíveis para agendamento público no momento.
         </p>
       )}

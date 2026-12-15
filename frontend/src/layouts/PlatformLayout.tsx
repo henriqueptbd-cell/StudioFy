@@ -1,5 +1,5 @@
-import React from 'react';
-import { Outlet, useNavigate } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { Building2, LogOut, ShieldCheck } from 'lucide-react';
 import { usePlatformAuth } from '@/contexts/PlatformAuthContext';
 import { Button } from '@/components/ui/Button';
@@ -7,6 +7,10 @@ import { Button } from '@/components/ui/Button';
 export const PlatformLayout: React.FC = () => {
   const { admin, signOut } = usePlatformAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
   const leave = () => {
     signOut();
     navigate('/superadmin/login', { replace: true });
@@ -21,7 +25,7 @@ export const PlatformLayout: React.FC = () => {
             </span>
             <div className="min-w-0">
               <p className="truncate text-sm font-bold text-zinc-950">
-                StudioFy <span className="font-medium text-zinc-400">/ Plataforma</span>
+                StudioFy <span className="font-medium text-zinc-500">/ Plataforma</span>
               </p>
               <p className="hidden text-xs text-zinc-500 sm:block">Console de operações</p>
             </div>
@@ -35,7 +39,7 @@ export const PlatformLayout: React.FC = () => {
                 <p className="max-w-40 truncate text-xs font-semibold text-zinc-800">
                   {admin?.name}
                 </p>
-                <p className="max-w-40 truncate text-[11px] text-zinc-400">{admin?.email}</p>
+                <p className="max-w-40 truncate text-xs text-zinc-500">{admin?.email}</p>
               </div>
             </div>
             <Button
@@ -52,7 +56,9 @@ export const PlatformLayout: React.FC = () => {
         </div>
       </header>
       <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-        <Outlet />
+        <div key={location.pathname} className="animate-page">
+          <Outlet />
+        </div>
       </main>
     </div>
   );
