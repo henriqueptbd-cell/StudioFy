@@ -5,6 +5,15 @@
 > permite que uma nova sessão entenda o que foi pedido, o que foi decidido e por quê,
 > sem depender do histórico do chat.
 
+## 2026-12-15 — Preparação do deploy na Vercel
+
+- **Status:** Concluído.
+- **Pedido:** Publicar o StudioFy na Vercel para testar pelo celular.
+- **Decisão:** Manter o backend como projeto Vercel separado com Root Directory `backend` (detecção automática do Express) e o frontend com Root Directory `frontend` (Vite), usando `VITE_API_URL` para apontar para a API publicada. Adicionar rewrite SPA no frontend para o React Router e documentar o passo a passo, variáveis de ambiente e conexão de CORS.
+- **Mudanças:** Novo `frontend/vercel.json` (fallback para `index.html`) e `docs/DEPLOY_VERCEL.md` (guia de deploy e teste no celular). Nenhum segredo incluído.
+- **Validação:** `npm run build` e `npm run lint` já aprovados nesta data; configuração do Vercel é apenas rewrite estático. Deploy real não executado (depende de push e conta Vercel do usuário).
+- **Pendências:** Fazer `git push`, importar os dois projetos na Vercel e configurar as variáveis de ambiente conforme o guia.
+
 ## 2026-12-15 — Edição de agendamento pelo painel (serviço, horário e profissional)
 
 - **Status:** Concluído.
