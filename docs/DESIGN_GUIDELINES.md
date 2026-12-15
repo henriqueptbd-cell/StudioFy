@@ -59,6 +59,8 @@ como neon deixa texto branco ilegível, então o contraste é calculado em códi
 - Gaveta mobile: deslize de 240ms.
 - Botões: `active:scale-[0.98]` com transição de 150ms; feedback tátil discreto.
 - Popovers: `.animate-pop-in`.
+- Modais de formulário não fecham ao clicar/tocar fora da janela: fecham pelo
+  "X", por "Cancelar" ou pelo Esc, evitando perda acidental do que foi digitado.
 - `prefers-reduced-motion` desliga animações e transições globalmente.
 - Regra: nada de bounce, loop ou animação que atrase a ação do usuário.
 

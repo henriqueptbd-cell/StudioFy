@@ -163,9 +163,6 @@ export const EditAppointmentDialog: React.FC<EditAppointmentDialogProps> = ({
       className={`fixed inset-0 z-50 flex items-end justify-center bg-zinc-950/50 p-0 sm:items-center sm:p-4 ${
         isClosing ? 'animate-overlay-out' : 'animate-overlay-in'
       }`}
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget && !updateMutation.isPending) requestClose();
-      }}
     >
       <section
         ref={dialogRef}
