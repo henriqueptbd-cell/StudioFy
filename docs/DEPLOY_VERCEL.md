@@ -43,7 +43,8 @@ git push origin main
 ## 4. Conectar CORS
 
 No projeto do backend na Vercel, atualize `FRONTEND_URL` para a URL do frontend
-(sem barra no final, ex.: `https://studiofy-web.vercel.app`) e faça um **Redeploy**.
+(ex.: `https://studiofy-web.vercel.app`) e faça um **Redeploy**. Barras no final são
+removidas automaticamente pelo backend, mas o valor sem barra é o recomendado.
 
 ## 5. Testar no celular
 

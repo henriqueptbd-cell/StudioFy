@@ -5,6 +5,16 @@
 > permite que uma nova sessão entenda o que foi pedido, o que foi decidido e por quê,
 > sem depender do histórico do chat.
 
+## 2026-12-15 — Salão do Zé "não encontrado" no deploy por causa de barra no CORS
+
+- **Status:** Concluído.
+- **Pedido:** Investigar por que `https://studiofy-nine.vercel.app/salao-do-ze` dizia que o estabelecimento não existia, mesmo com o salão criado no banco Neon.
+- **Contexto:** O tenant `salao-do-ze` existe e a API pública `https://studiofy-api.vercel.app/api/v1/public/tenants/salao-do-ze` responde 200 com os serviços. O problema era o CORS: `FRONTEND_URL` na Vercel estava com barra no final, então a API devolvia `Access-Control-Allow-Origin: https://studiofy-nine.vercel.app/`, que o navegador não aceita, e o frontend exibia "Estabelecimento não encontrado ou indisponível".
+- **Decisão:** Normalizar `FRONTEND_URL` no parse de ambiente, removendo barras finais, para que uma barra acidental na configuração não quebre o CORS. Atualizada a orientação no guia de deploy.
+- **Mudanças:** `backend/src/config/env.ts` e `docs/DEPLOY_VERCEL.md`.
+- **Validação:** `npm run typecheck --prefix backend`, `npm run lint --prefix backend` e `npm run build --prefix backend` aprovados. Smoke test do servidor compilado com `FRONTEND_URL=https://studiofy-nine.vercel.app/`: preflight e `/health` devolveram `Access-Control-Allow-Origin: https://studiofy-nine.vercel.app` sem barra.
+- **Pendências:** Fazer `git push` e redeploy do backend na Vercel; o frontend já está apontando para `https://studiofy-api.vercel.app/api/v1`.
+
 ## 2026-12-15 — Segundo ajuste de import para o build na Vercel (`express-rate-limit`)
 
 - **Status:** Concluído.

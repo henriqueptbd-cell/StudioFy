@@ -14,7 +14,11 @@ const envSchema = z.object({
     .optional(),
   PLATFORM_JWT_EXPIRES_IN: z.string().default('15m'),
   CRON_SECRET: z.string().min(32, 'CRON_SECRET deve possuir pelo menos 32 caracteres').optional(),
-  FRONTEND_URL: z.string().url().default('http://localhost:5173'),
+  FRONTEND_URL: z
+    .string()
+    .url()
+    .transform((url) => url.replace(/\/+$/, ''))
+    .default('http://localhost:5173'),
 });
 
 export const env = envSchema.parse(process.env);
