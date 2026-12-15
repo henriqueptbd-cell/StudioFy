@@ -5,6 +5,16 @@
 > permite que uma nova sessão entenda o que foi pedido, o que foi decidido e por quê,
 > sem depender do histórico do chat.
 
+## 2026-12-15 — Segundo ajuste de import para o build na Vercel (`express-rate-limit`)
+
+- **Status:** Concluído.
+- **Pedido:** Corrigir novo erro de deploy: `TS2349` em `src/shared/middlewares/rateLimiter.ts` (`typeof import(".../express-rate-limit/dist/index") has no call signatures`).
+- **Contexto:** Mesmo sintoma do `helmet`: o builder da Vercel resolve o import default de pacotes com `exports` ESM/CJS como namespace, então `import rateLimit from 'express-rate-limit'` deixa de ser chamável na checagem dele.
+- **Decisão:** Trocar para o export nomeado `import { rateLimit } from 'express-rate-limit'`, disponível tanto no entrypoint ESM quanto no CJS.
+- **Mudanças:** `backend/src/shared/middlewares/rateLimiter.ts`.
+- **Validação:** `npm run typecheck`, `npm run lint --prefix backend` e `npm run build --prefix backend` aprovados. Smoke test do servidor compilado: `/health` 200 com headers do helmet e `POST /api/v1/auth/login` retornou 400 de validação com headers `RateLimit-Policy: 100;w=900`, provando que o middleware carregou.
+- **Pendências:** Fazer `git push` e redeploy do backend na Vercel.
+
 ## 2026-12-15 — Correção do build do backend na Vercel
 
 - **Status:** Concluído.
