@@ -5,6 +5,16 @@
 > permite que uma nova sessão entenda o que foi pedido, o que foi decidido e por quê,
 > sem depender do histórico do chat.
 
+## 2026-12-15 — Correção do build do backend na Vercel
+
+- **Status:** Concluído.
+- **Pedido:** Corrigir o erro de deploy do backend na Vercel: `TS2349` ao chamar `helmet()` (`typeof import(".../helmet/index") has no call signatures`).
+- **Contexto:** O builder da Vercel resolve os tipos do `helmet` como namespace, então o import default usado em `src/server.ts` não era tipado como função chamável, mesmo passando no `tsc` local. Além disso, o `app.listen` rodava direto no módulo, sem exportar o app para a detecção automática do Express.
+- **Decisão:** Importar `helmet` como namespace e extrair a factory com fallback de runtime (`helmetModule.default ?? helmetModule`), mantendo o comportamento local e funcionando em ESM/CJS. Exportar `app` como default e só chamar `app.listen` fora da Vercel (`!process.env.VERCEL`).
+- **Mudanças:** `backend/src/server.ts`.
+- **Validação:** `npm run typecheck`, `npm run lint --prefix backend` e `npm run build --prefix backend` aprovados. Smoke test com o servidor compilado: `GET /health` respondeu 200 com cabeçalhos do helmet e CORS. Nenhum segredo usado (valores locais falsos).
+- **Pendências:** Fazer `git push` dos commits e redeploy do backend na Vercel.
+
 ## 2026-12-15 — Preparação do deploy na Vercel
 
 - **Status:** Concluído.

@@ -1,9 +1,18 @@
 import express from 'express';
+import type { RequestHandler } from 'express';
 import cors from 'cors';
-import helmet from 'helmet';
+import * as helmetModule from 'helmet';
 import { env } from './config/env.js';
 import { routes } from './routes/index.js';
 import { errorHandler } from './shared/middlewares/errorHandler.js';
+
+type HelmetFactory = () => RequestHandler;
+
+// O builder da Vercel resolve os tipos do helmet como namespace; o fallback
+// garante a chamada tanto em ESM quanto em CJS.
+const helmet: HelmetFactory =
+    (helmetModule as unknown as { default?: HelmetFactory }).default ??
+    (helmetModule as unknown as HelmetFactory);
 
 const app = express();
 
@@ -23,6 +32,10 @@ app.use(routes);
 // Middleware Global de Tratamento de Erros (Obrigatório vir após as rotas)
 app.use(errorHandler);
 
-app.listen(env.PORT, () => {
-    console.log(`🚀 StudioFy API rodando com sucesso em http://localhost:${env.PORT}`);
-});
+export default app;
+
+if (!process.env.VERCEL) {
+    app.listen(env.PORT, () => {
+        console.log(`🚀 StudioFy API rodando com sucesso em http://localhost:${env.PORT}`);
+    });
+}
