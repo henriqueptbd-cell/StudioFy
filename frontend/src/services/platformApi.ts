@@ -1,4 +1,5 @@
 import axios from 'axios';
+import toast from 'react-hot-toast';
 import {
   PlatformLoginResponse,
   PlatformTenant,
@@ -25,6 +26,29 @@ platformApi.interceptors.request.use((config) => {
   else delete config.headers.Authorization;
   return config;
 });
+
+let handlingPlatformSessionExpiry = false;
+
+platformApi.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (
+      axios.isAxiosError(error) &&
+      error.response?.status === 401 &&
+      !error.config?.url?.startsWith('/platform/auth/') &&
+      typeof window !== 'undefined' &&
+      window.location.pathname !== '/superadmin/login' &&
+      !handlingPlatformSessionExpiry
+    ) {
+      handlingPlatformSessionExpiry = true;
+      sessionStorage.removeItem(PLATFORM_TOKEN_KEY);
+      sessionStorage.removeItem(PLATFORM_ADMIN_KEY);
+      toast.error('Sua sessão expirou. Entre novamente.');
+      window.location.assign('/superadmin/login');
+    }
+    return Promise.reject(error);
+  },
+);
 
 export async function platformLogin(
   email: string,

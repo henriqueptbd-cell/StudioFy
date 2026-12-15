@@ -21,6 +21,32 @@ api.interceptors.request.use((config) => {
     return config;
 });
 
+let handlingSessionExpiry = false;
+
+// Token expirado (ou inválido) encerra a sessão do painel em vez de deixar as
+// telas travarem com mensagens genéricas de erro.
+api.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        if (
+            axios.isAxiosError(error) &&
+            error.response?.status === 401 &&
+            !error.config?.url?.startsWith('/auth/') &&
+            typeof window !== 'undefined' &&
+            window.location.pathname !== '/admin/login' &&
+            !handlingSessionExpiry
+        ) {
+            handlingSessionExpiry = true;
+            localStorage.removeItem(TOKEN_KEY);
+            localStorage.removeItem('@StudioFy:user');
+            delete api.defaults.headers.Authorization;
+            toast.error('Sua sessão expirou. Entre novamente.');
+            window.location.assign('/admin/login');
+        }
+        return Promise.reject(error);
+    },
+);
+
 // Normaliza os erros retornados pela API para uma mensagem amigável.
 export function extractErrorMessage(error: unknown): string {
     if (axios.isAxiosError(error)) {
