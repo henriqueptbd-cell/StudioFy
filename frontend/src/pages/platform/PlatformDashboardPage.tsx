@@ -523,9 +523,6 @@ const TenantManagementDialog: React.FC<TenantManagementDialogProps> = ({
   return (
     <div
       className="animate-overlay-in fixed inset-0 z-50 flex items-end justify-center bg-zinc-950/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-5"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
     >
       <section
         role="dialog"

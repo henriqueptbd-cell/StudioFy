@@ -396,11 +396,9 @@ export const ProvisionPage: React.FC = () => {
       {open && (
         <div
           className="animate-overlay-in fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/40 p-4 backdrop-blur-sm"
-          onClick={() => closeAllowed && setOpen(false)}
         >
           <div
             className="animate-dialog-in w-full max-w-md overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between border-b border-zinc-100 px-5 py-4">
               <div>
