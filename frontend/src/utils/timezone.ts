@@ -77,3 +77,29 @@ export function endOfZonedDayIso(dateStr: string, timeZone: string): string {
     new Date(zonedToUtcIso(nextDateStr, '00:00', timeZone)).getTime() - 1,
   ).toISOString();
 }
+
+/** Converte um instante ISO para data 'YYYY-MM-DD' e hora 'HH:mm' no fuso informado. */
+export function zonedDateAndTime(
+  iso: string,
+  timeZone: string = DEFAULT_TZ,
+): { date: string; time: string } {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(new Date(iso));
+
+  const values: Record<string, string> = {};
+  for (const part of parts) {
+    values[part.type] = part.value;
+  }
+  const hour = String(Number(values.hour) % 24).padStart(2, '0');
+  return {
+    date: `${values.year}-${values.month}-${values.day}`,
+    time: `${hour}:${values.minute}`,
+  };
+}

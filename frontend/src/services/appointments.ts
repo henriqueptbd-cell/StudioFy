@@ -5,6 +5,7 @@ import {
   CreateAppointmentPayload,
   CreateAssistedAppointmentPayload,
   PublicSlotsResponse,
+  UpdateAppointmentPayload,
 } from '@/types';
 
 /** Cria um agendamento público. */
@@ -16,9 +17,14 @@ export function createPublicAppointment(slug: string, payload: CreateAppointment
 export async function fetchAdminAvailableSlots(
   date: string,
   serviceId: string,
+  excludeAppointmentId?: string,
 ): Promise<PublicSlotsResponse> {
   const res = await api.get('/admin/appointments/available-slots', {
-    params: { date, serviceId },
+    params: {
+      date,
+      serviceId,
+      ...(excludeAppointmentId ? { excludeAppointmentId } : {}),
+    },
   });
   return res.data.data;
 }
@@ -39,6 +45,15 @@ export async function listAdminAppointments(params: {
   professionalId?: string;
 }): Promise<AdminAppointment[]> {
   const res = await api.get('/admin/appointments', { params });
+  return res.data.data;
+}
+
+/** Edita serviço, horário e/ou profissional de um agendamento. */
+export async function updateAppointment(
+  id: string,
+  payload: UpdateAppointmentPayload,
+): Promise<AdminAppointment> {
+  const res = await api.patch(`/admin/appointments/${id}`, payload);
   return res.data.data;
 }
 

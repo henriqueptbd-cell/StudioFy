@@ -1,6 +1,15 @@
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, X, CalendarCheck2, CalendarPlus, MessageCircle } from 'lucide-react';
+import {
+  Check,
+  X,
+  CalendarCheck2,
+  CalendarDays,
+  CalendarPlus,
+  Clock,
+  MessageCircle,
+  Pencil,
+} from 'lucide-react';
 import toast from 'react-hot-toast';
 import { listAdminAppointments, updateAppointmentStatus } from '@/services/appointments';
 import { fetchTeamMembers } from '@/services/team';
@@ -10,6 +19,8 @@ import { AppointmentStatus, AdminAppointment } from '@/types';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Button } from '@/components/ui/Button';
 import { AssistedAppointmentDialog } from '@/components/admin/AssistedAppointmentDialog';
+import { EditAppointmentDialog } from '@/components/admin/EditAppointmentDialog';
+import { useAuth } from '@/contexts/AuthContext';
 
 const STATUS_FILTERS: Array<{ value: AppointmentStatus | 'ALL'; label: string }> = [
   { value: 'ALL', label: 'Todos' },
@@ -28,11 +39,13 @@ const TRANSITIONS: Partial<Record<AppointmentStatus, AllowedAction[]>> = {
 
 export const AppointmentsPage: React.FC = () => {
   const queryClient = useQueryClient();
+  const { user } = useAuth();
   const [filter, setFilter] = useState<AppointmentStatus | 'ALL'>('ALL');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [professionalId, setProfessionalId] = useState('');
   const [showAssistedDialog, setShowAssistedDialog] = useState(false);
+  const [editingAppointment, setEditingAppointment] = useState<AdminAppointment | null>(null);
 
   const { data: settings } = useQuery({
     queryKey: ['admin-settings'],
@@ -101,6 +114,13 @@ export const AppointmentsPage: React.FC = () => {
       </header>
 
       {showAssistedDialog && <AssistedAppointmentDialog onClose={() => setShowAssistedDialog(false)} />}
+      {editingAppointment && (
+        <EditAppointmentDialog
+          appointment={editingAppointment}
+          timeZone={timeZone}
+          onClose={() => setEditingAppointment(null)}
+        />
+      )}
 
       <div className="mb-5 flex flex-wrap gap-2">
         {STATUS_FILTERS.map((f) => (
@@ -178,6 +198,14 @@ export const AppointmentsPage: React.FC = () => {
               appointment={a}
               actions={TRANSITIONS[a.status] ?? []}
               onAction={(status) => mutation.mutate({ id: a.id, status })}
+              onEdit={
+                (a.status === 'PENDENTE' || a.status === 'CONFIRMADO') &&
+                (user?.role === 'ADMIN' ||
+                  !a.professional ||
+                  a.professional.id === user?.id)
+                  ? () => setEditingAppointment(a)
+                  : undefined
+              }
             />
           ))}
         </div>
@@ -190,9 +218,11 @@ const AppointmentCard: React.FC<{
   appointment: AdminAppointment;
   actions: AllowedAction[];
   onAction: (status: AppointmentStatus) => void;
-}> = ({ appointment, actions, onAction }) => {
+  onEdit?: () => void;
+}> = ({ appointment, actions, onAction, onEdit }) => {
   const start = new Date(appointment.startTime);
   const date = start.toLocaleDateString('pt-BR');
+  const weekday = start.toLocaleDateString('pt-BR', { weekday: 'short' });
   const time = start.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
   return (
@@ -204,21 +234,30 @@ const AppointmentCard: React.FC<{
           </span>
           <div>
             <p className="font-semibold text-zinc-900">{appointment.customer.name}</p>
-            <p className="text-xs text-zinc-400">
-              {date} às {time}
-            </p>
+            <div className="mt-1 flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center gap-1 rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-semibold text-zinc-700">
+                <CalendarDays className="size-3.5 text-zinc-500" />
+                {weekday}, {date}
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-sm font-bold text-emerald-800">
+                <Clock className="size-3.5" />
+                {time}
+              </span>
+            </div>
           </div>
         </div>
         <StatusBadge status={appointment.status} />
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl bg-zinc-50 px-3 py-2 text-xs">
-        <span className="font-medium text-zinc-700">{appointment.service.name}</span>
-        <span className="text-zinc-400">{appointment.service.durationMinutes} min</span>
+        <span className="font-semibold text-zinc-800">{appointment.service.name}</span>
+        <span className="font-medium text-zinc-600">{appointment.service.durationMinutes} min</span>
         {appointment.professional ? (
-          <span className="text-zinc-400">Profissional: {appointment.professional.name}</span>
+          <span className="font-medium text-zinc-600">
+            Profissional: {appointment.professional.name}
+          </span>
         ) : (
-          <span className="text-zinc-300">Sem profissional atribuído</span>
+          <span className="text-zinc-500">Sem profissional atribuído</span>
         )}
       </div>
 
@@ -232,8 +271,14 @@ const AppointmentCard: React.FC<{
           <MessageCircle className="size-3.5" /> WhatsApp
         </a>
 
-        <div className="flex flex-wrap gap-2">
-          {actions.length === 0 ? (
+        <div className="flex flex-wrap items-center gap-2">
+          {onEdit && (
+            <Button size="sm" variant="outline" onClick={onEdit}>
+              <Pencil className="size-3.5" />
+              Editar
+            </Button>
+          )}
+          {actions.length === 0 && !onEdit ? (
             <span className="text-[11px] text-zinc-400">Sem ações disponíveis</span>
           ) : (
             actions.map((action) => (

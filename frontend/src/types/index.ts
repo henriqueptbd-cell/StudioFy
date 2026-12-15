@@ -211,3 +211,9 @@ export type CreateAssistedAppointmentPayload = AssistedAppointmentBasePayload &
     | { customerId: string; customer?: never }
     | { customer: { name: string; phone: string }; customerId?: never }
   );
+
+export interface UpdateAppointmentPayload {
+  serviceId?: string;
+  startTime?: string;
+  professionalId?: string | null;
+}

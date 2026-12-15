@@ -35,6 +35,18 @@ NODE_ENV=test npm run test:e2e
 
 Na raiz, `npm test` executa os typechecks do backend e do frontend e, em seguida, a suíte Vitest do backend. Os testes de integração exigem PostgreSQL configurado com uma role de aplicação restrita, sem `SUPERUSER` e sem `BYPASSRLS`.
 
+A suíte **falha fechada**: `backend/src/test/requireLocalDatabase.ts` é carregado como `setupFiles` e aborta a execução se `DATABASE_URL` não apontar para um host loopback (`127.0.0.1`, `localhost`, `::1`) com banco terminado em `_test` ou `_e2e`. Isso evita que uma execução local polua um banco remoto — inclusive o Neon de desenvolvimento.
+
+Para preparar um banco local descartável do zero (apaga os schemas `drizzle` e `public`, aplica migrations, RLS, constraints, grants e, opcionalmente, o seed):
+
+```bash
+MIGRATION_DATABASE_URL='postgresql://postgres:senha@127.0.0.1:5432/studiofy_test' \
+DATABASE_URL='postgresql://studiofy_app:senha@127.0.0.1:5432/studiofy_test' \
+npm run db:reset -- --seed
+```
+
+O helper prefere `MIGRATION_DATABASE_URL` e, se ela não existir, tenta `DATABASE_URL` depois de um preflight de ownership; aceita `--dry-run` e `--check-only` e pede a confirmação digitada `EXCLUIR <host>/<banco>`. A credencial de exclusão precisa ser dona dos schemas `public` e `drizzle` e ser diferente da role de aplicação — senão as tabelas nasceriam sob posse dela e o RLS não valeria.
+
 Para executar somente os testes do backend:
 
 ```bash
@@ -49,7 +61,7 @@ npm run test --prefix backend -- src/modules/auth/useCases/login/loginAndProvisi
 
 ## Suíte atual
 
-**A suíte validada contém 14 arquivos Vitest e 91 testes aprovados**, além de **3 cenários E2E Playwright**. Vitest cobre autenticação e provisionamento, gestão de serviços e equipe, clientes, regras de agendamento público e assistido, janela progressiva, expiração manual tenant-scoped e endpoint de cron protegido, segurança do helper de migration, conversão de fuso horário, concorrência, isolamento RLS entre tenants e a console da plataforma. A integração verifica que `PROFESSIONAL` pode consultar recursos permitidos, executar transições válidas e editar a abertura da agenda pública, mas recebe 403 ao tentar alterar serviços, equipe, perfil ou horários. Os testes de banco conectam ao PostgreSQL diretamente e devem usar uma role que não seja proprietária das tabelas e não tenha `SUPERUSER` nem `BYPASSRLS`.
+**A suíte validada contém 15 arquivos Vitest e 101 testes aprovados**, além de **3 cenários E2E Playwright**. Vitest cobre autenticação e provisionamento, gestão de serviços e equipe, clientes, regras de agendamento público e assistido, edição de agendamento pelo painel, janela progressiva, expiração manual tenant-scoped e endpoint de cron protegido, segurança do helper de migration, conversão de fuso horário, concorrência, isolamento RLS entre tenants e a console da plataforma. A integração verifica que `PROFESSIONAL` pode consultar recursos permitidos, executar transições válidas e editar a abertura da agenda pública, mas recebe 403 ao tentar alterar serviços, equipe, perfil ou horários. Os testes de banco conectam ao PostgreSQL diretamente e devem usar uma role que não seja proprietária das tabelas e não tenha `SUPERUSER` nem `BYPASSRLS`.
 
 Os cenários de `e2e/booking-flow.spec.ts` validam, pelo navegador: solicitação pública e confirmação; abertura pública inclusiva, bloqueio após o limite e agendamento assistido além da janela; login superadmin e pausa/reativação com motivo. O setup usa somente banco PostgreSQL loopback terminado em `_test` ou `_e2e`; não use produção nem banco compartilhado.
 

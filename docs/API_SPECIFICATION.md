@@ -291,6 +291,8 @@ no lugar de `customerId`. Dados do cliente e agendamento são gravados na mesma 
 
 Consulta horários para o fluxo de agendamento assistido.
 
+- **Query Params:** `date` (`YYYY-MM-DD`), `serviceId` (UUID) e `excludeAppointmentId`
+  (UUID, opcional; ignora o próprio agendamento ao editar).
 - **Acesso:** `ADMIN` e `PROFESSIONAL`.
 - **Tenant:** derivado exclusivamente do JWT; nenhum `tenantId` é necessário ou usado na query.
 - **Regras:** respeita expediente, antecedência mínima de 2 horas e conflitos; não aplica a
@@ -350,6 +352,33 @@ Altera o status de um agendamento (Confirmar, Recusar, Cancelar, Concluir).
   }
 }
 ```
+
+### 3.2.1 `PATCH /api/v1/admin/appointments/:id`
+
+Edita serviço, data/horário e profissional de um agendamento `PENDENTE` ou `CONFIRMADO`.
+
+- **Acesso:** `ADMIN` e `PROFESSIONAL`.
+- **Request Body (estrito, ao menos um campo):**
+
+```json
+{
+  "serviceId": "uuid-v4",
+  "startTime": "2026-09-10T14:00:00Z",
+  "professionalId": "uuid-v4"
+}
+```
+
+`professionalId: null` remove a atribuição (apenas `ADMIN`). `PROFESSIONAL` só edita o
+próprio agendamento ou um sem profissional atribuído, e ao editar recebe a atribuição
+para si; tentar alterar para outro profissional retorna `403
+FORBIDDEN_PROFESSIONAL_ASSIGNMENT`.
+- **Regras:** serviço ativo do próprio tenant (o serviço atual pode ser mantido mesmo
+  inativo), recomputo de `endTime` pela duração do serviço, antecedência mínima de 2
+  horas quando o horário muda, expediente local do tenant e ausência de sobreposição
+  (o próprio agendamento é excluído da checagem). Conflito retorna `409 SLOT_UNAVAILABLE`.
+  Estado fora de `PENDENTE`/`CONFIRMADO` retorna `400 INVALID_STATUS_TRANSITION`; recurso
+  de outro tenant retorna `404`.
+- **Response (200 OK):** `{ "success": true, "data": { ...agendamento atualizado } }`.
 
 ### 3.3 `POST /api/v1/admin/services`
 

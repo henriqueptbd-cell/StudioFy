@@ -1,4 +1,4 @@
-import { and, eq, gt, inArray, lt } from 'drizzle-orm';
+import { and, eq, gt, inArray, lt, ne } from 'drizzle-orm';
 import { db, withTenant } from '../../../../db/client.js';
 import { tenants, services, scheduleConfigs, appointments } from '../../../../db/schema.js';
 import { AppError } from '../../../../shared/errors/AppError.js';
@@ -18,6 +18,7 @@ interface IAssistedRequest {
   tenantId: string;
   dateStr: string;
   serviceId: string;
+  excludeAppointmentId?: string;
 }
 interface ITenantForSlots {
   id: string;
@@ -64,7 +65,12 @@ export class GetAvailableSlotsUseCase {
   }
 
   /** Endpoint assistido: tenantId deve vir do JWT; não consulta nem aplica a janela pública. */
-  async executeAssisted({ tenantId, dateStr, serviceId }: IAssistedRequest): Promise<string[]> {
+  async executeAssisted({
+    tenantId,
+    dateStr,
+    serviceId,
+    excludeAppointmentId,
+  }: IAssistedRequest): Promise<string[]> {
     this.validateDate(dateStr);
     const [tenant] = await withTenant(tenantId, (tx) =>
       tx
@@ -80,7 +86,7 @@ export class GetAvailableSlotsUseCase {
     if (!tenant || tenant.status !== 'ACTIVE') {
       throw new AppError('Estabelecimento não encontrado', 404, 'TENANT_NOT_FOUND');
     }
-    return this.findSlots(tenant, dateStr, serviceId, false);
+    return this.findSlots(tenant, dateStr, serviceId, false, excludeAppointmentId);
   }
 
   private validateDate(dateStr: string): void {
@@ -95,6 +101,7 @@ export class GetAvailableSlotsUseCase {
     dateStr: string,
     serviceId: string,
     enforcePublicWindow: boolean,
+    excludeAppointmentId?: string,
   ): Promise<string[]> {
     const requestedDate = new Date(`${dateStr}T00:00:00.000Z`);
     const today = todayInTimezone(tenant.timezone);
@@ -150,6 +157,7 @@ export class GetAvailableSlotsUseCase {
             inArray(appointments.status, ['PENDENTE', 'CONFIRMADO']),
             lt(appointments.startTime, dayEnd),
             gt(appointments.endTime, dayStart),
+            ...(excludeAppointmentId ? [ne(appointments.id, excludeAppointmentId)] : []),
           ),
         ),
     );

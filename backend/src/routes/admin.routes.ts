@@ -4,6 +4,7 @@ import { ListServicesController } from '../modules/services/useCases/listService
 import { ListCustomersController } from '../modules/customers/useCases/listCustomers/ListCustomersController.js';
 import { UpdateServiceController } from '../modules/services/useCases/updateService/UpdateServiceController.js';
 import { UpdateAppointmentStatusController } from '../modules/appointments/useCases/UpdateAppointmentStatusController.js';
+import { UpdateAppointmentController } from '../modules/appointments/useCases/updateAppointment/UpdateAppointmentController.js';
 import { CreateAssistedAppointmentController } from '../modules/appointments/useCases/CreateAssistedAppointmentController.js';
 import { GetAssistedAvailableSlotsController } from '../modules/appointments/useCases/getAvailableSlots/GetAssistedAvailableSlotsController.js';
 import { ListAppointmentsController } from '../modules/appointments/useCases/listAppointments/ListAppointmentsController.js';
@@ -26,6 +27,7 @@ const listServicesController = new ListServicesController();
 const updateServiceController = new UpdateServiceController();
 const listCustomersController = new ListCustomersController();
 const updateAppointmentStatusController = new UpdateAppointmentStatusController();
+const updateAppointmentController = new UpdateAppointmentController();
 const createAssistedAppointmentController = new CreateAssistedAppointmentController();
 const listAppointmentsController = new ListAppointmentsController();
 const getSettingsController = new GetSettingsController();
@@ -109,6 +111,14 @@ adminRoutes.post('/api/v1/admin/team', authorizeRole(['ADMIN']), (req, res, next
 adminRoutes.patch('/api/v1/admin/team/:id', authorizeRole(['ADMIN']), (req, res, next) => {
   updateTeamMemberController.handle(req, res).catch(next);
 });
+
+adminRoutes.patch(
+  '/api/v1/admin/appointments/:id',
+  authorizeRole(['ADMIN', 'PROFESSIONAL']),
+  (req, res, next) => {
+    updateAppointmentController.handle(req, res).catch(next);
+  },
+);
 
 adminRoutes.patch(
   '/api/v1/admin/appointments/:id/status',
