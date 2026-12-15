@@ -14,7 +14,7 @@ As rotas são separadas por contexto no backend:
 
 - `backend/src/routes/auth.routes.ts`: login e provisionamento inicial.
 - `backend/src/routes/public.routes.ts`: tenant, serviços, profissionais, contato, slots e solicitações públicas.
-- `backend/src/routes/admin.routes.ts`: agenda, serviços, equipe, configurações, transições de status e expiração.
+- `backend/src/routes/admin.routes.ts`: agenda, relatórios, serviços, equipe, configurações, transições de status e expiração.
 - `backend/src/routes/cron.routes.ts`: jobs internos protegidos por segredo próprio, sem JWT de salão.
 - `backend/src/routes/index.ts`: apenas compõe os routers.
 
@@ -438,6 +438,89 @@ retorna `403 FORBIDDEN_PROFESSIONAL_ASSIGNMENT`.
   Estado fora de `PENDENTE`/`CONFIRMADO` retorna `400 INVALID_STATUS_TRANSITION`; recurso
   de outro tenant retorna `404`.
 - **Response (200 OK):** `{ "success": true, "data": { ...agendamento atualizado } }`.
+
+### 3.2.2 `GET /api/v1/admin/reports/overview`
+
+Resumo de trabalho concluído no período, por profissional e por serviço.
+
+- **Acesso:** `ADMIN` e `PROFESSIONAL`.
+- **Query Params:** `from` e `to` (`YYYY-MM-DD`, inclusive, no timezone IANA do
+  tenant) e `professionalId` opcional (UUID).
+- **Regras:** somente agendamentos `CONCLUIDO` entram em horas e valor; os demais
+  status aparecem em `statusCounts`. `ADMIN` vê todos os profissionais e pode
+  filtrar; `PROFESSIONAL` é forçado ao próprio relatório e tentar pedir outro
+  retorna `403 FORBIDDEN_PROFESSIONAL_REPORT`. O período máximo é de 366 dias.
+  Horas e valor usam o snapshot do serviço gravado no agendamento.
+- **Response (200 OK):**
+
+```json
+{
+  "success": true,
+  "data": {
+    "period": {
+      "from": "2026-11-16",
+      "to": "2026-12-15",
+      "timezone": "America/Sao_Paulo",
+      "professionalId": null
+    },
+    "totals": {
+      "completedCount": 4,
+      "completedMinutes": 135,
+      "producedValueCents": 22000,
+      "averageTicketCents": 5500
+    },
+    "statusCounts": {
+      "pending": 0,
+      "confirmed": 1,
+      "completed": 4,
+      "rejected": 0,
+      "cancelled": 0,
+      "total": 5
+    },
+    "byProfessional": [
+      {
+        "professionalId": "uuid-v4",
+        "name": "Ana Profissional",
+        "active": true,
+        "completedCount": 2,
+        "completedMinutes": 75,
+        "producedValueCents": 12000,
+        "averageTicketCents": 6000
+      },
+      {
+        "professionalId": null,
+        "name": "Sem profissional",
+        "active": null,
+        "completedCount": 1,
+        "completedMinutes": 30,
+        "producedValueCents": 5000,
+        "averageTicketCents": 5000
+      }
+    ],
+    "byService": [
+      {
+        "serviceId": "uuid-v4",
+        "name": "Corte",
+        "completedCount": 3,
+        "completedMinutes": 90,
+        "producedValueCents": 15000
+      }
+    ],
+    "daily": [
+      {
+        "date": "2026-12-15",
+        "completedCount": 4,
+        "completedMinutes": 135,
+        "producedValueCents": 22000
+      }
+    ]
+  }
+}
+```
+
+- **Erros:** `400 VALIDATION_ERROR`, `400 INVALID_DATE_RANGE`,
+  `400 DATE_RANGE_TOO_LARGE`, `403 FORBIDDEN_PROFESSIONAL_REPORT`,
+  `404 PROFESSIONAL_NOT_FOUND`.
 
 ### 3.3 `POST /api/v1/admin/services`
 

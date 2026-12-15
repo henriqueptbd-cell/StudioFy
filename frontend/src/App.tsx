@@ -26,6 +26,7 @@ import { ServicesManagementPage } from '@/pages/admin/ServicesManagementPage';
 import { TeamManagementPage } from '@/pages/admin/TeamManagementPage';
 import { CustomersPage } from '@/pages/admin/CustomersPage';
 import { SettingsTabbedPage } from '@/pages/admin/SettingsTabbedPage';
+import { ReportsPage } from '@/pages/admin/ReportsPage';
 import { PlatformLoginPage } from '@/pages/platform/PlatformLoginPage';
 import { PlatformDashboardPage } from '@/pages/platform/PlatformDashboardPage';
 import { PlatformProtectedRoute } from '@/layouts/PlatformProtectedRoute';
@@ -107,6 +108,7 @@ export const App: React.FC = () => {
             <Route path="servicos" element={<ServicesManagementPage />} />
             <Route path="equipe" element={<TeamManagementPage />} />
             <Route path="clientes" element={<CustomersPage />} />
+            <Route path="relatorios" element={<ReportsPage />} />
             <Route path="configuracoes" element={<SettingsTabbedPage />} />
           </Route>
 

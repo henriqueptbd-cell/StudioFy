@@ -167,13 +167,23 @@ export const appointments = pgTable(
     professionalId: uuid('professional_id').references(() => users.id, { onDelete: 'set null' }),
     startTime: timestamp('start_time', { withTimezone: true }).notNull(),
     endTime: timestamp('end_time', { withTimezone: true }).notNull(),
+    // Snapshot do serviço no momento do agendamento: mudar o preço/duração do
+    // serviço depois não pode alterar relatórios históricos.
+    servicePrice: numeric('service_price', { precision: 10, scale: 2 }),
+    serviceDurationMinutes: integer('service_duration_minutes'),
     status: varchar('status', { length: 20 }).notNull().default('PENDENTE'),
     expiresAt: timestamp('expires_at', { withTimezone: true }),
+    completedAt: timestamp('completed_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [
     index('idx_appointments_tenant_time').on(table.tenantId, table.startTime, table.endTime),
     index('idx_appointments_tenant_status').on(table.tenantId, table.status, table.startTime),
+    index('idx_appointments_tenant_professional_time').on(
+      table.tenantId,
+      table.professionalId,
+      table.startTime,
+    ),
   ],
 );

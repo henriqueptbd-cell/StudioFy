@@ -233,3 +233,62 @@ export interface UpdateAppointmentPayload {
   startTime?: string;
   professionalId?: string | null;
 }
+
+// ===== Relatórios =====
+
+export interface ReportPeriod {
+  from: string;
+  to: string;
+  timezone: string;
+  professionalId: string | null;
+}
+
+export interface ReportTotals {
+  completedCount: number;
+  completedMinutes: number;
+  producedValueCents: number;
+  averageTicketCents: number;
+}
+
+export interface ReportStatusCounts {
+  pending: number;
+  confirmed: number;
+  completed: number;
+  rejected: number;
+  cancelled: number;
+  total: number;
+}
+
+export interface ReportProfessionalRow {
+  professionalId: string | null;
+  name: string;
+  active: boolean | null;
+  completedCount: number;
+  completedMinutes: number;
+  producedValueCents: number;
+  averageTicketCents: number;
+}
+
+export interface ReportServiceRow {
+  serviceId: string;
+  name: string;
+  completedCount: number;
+  completedMinutes: number;
+  producedValueCents: number;
+}
+
+export interface ReportDailyRow {
+  date: string;
+  completedCount: number;
+  completedMinutes: number;
+  producedValueCents: number;
+}
+
+export interface ReportOverview {
+  period: ReportPeriod;
+  totals: ReportTotals;
+  statusCounts: ReportStatusCounts;
+  byProfessional: ReportProfessionalRow[];
+  byService: ReportServiceRow[];
+  daily: ReportDailyRow[];
+}

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { NavLink, Outlet, Link, useLocation } from 'react-router-dom';
 import {
+    ChartColumn,
     CalendarDays,
     Contact,
     LayoutDashboard,
@@ -19,6 +20,7 @@ import { HelpWidget } from '@/components/admin/HelpWidget';
 const NAV_ITEMS = [
     { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { to: '/admin/agendamentos', label: 'Agendamentos', icon: CalendarDays },
+    { to: '/admin/relatorios', label: 'Relatórios', icon: ChartColumn },
     { to: '/admin/servicos', label: 'Serviços', icon: Scissors },
     { to: '/admin/equipe', label: 'Equipe', icon: Users },
     { to: '/admin/clientes', label: 'Clientes', icon: Contact },

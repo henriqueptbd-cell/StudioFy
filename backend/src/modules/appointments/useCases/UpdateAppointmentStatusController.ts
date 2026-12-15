@@ -59,7 +59,11 @@ export class UpdateAppointmentStatusController {
 
             const [result] = await tx
                 .update(appointments)
-                .set({ status: newStatus, updatedAt: new Date() })
+                .set({
+                    status: newStatus,
+                    updatedAt: new Date(),
+                    ...(newStatus === 'CONCLUIDO' ? { completedAt: new Date() } : {}),
+                })
                 .where(eq(appointments.id, current.id))
                 .returning();
 

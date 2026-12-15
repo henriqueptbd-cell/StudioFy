@@ -80,8 +80,11 @@ erDiagram
         uuid professional_id FK
         timestamp start_time
         timestamp end_time
+        numeric service_price
+        int service_duration_minutes
         string status
         timestamp expires_at
+        timestamp completed_at
         timestamp created_at
     }
 

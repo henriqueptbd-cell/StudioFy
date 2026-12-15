@@ -16,6 +16,7 @@ import { UpdatePublicBookingUntilController } from '../modules/settings/useCases
 import { CreateTeamMemberController } from '../modules/team/useCases/createTeamMember/CreateTeamMemberController.js';
 import { ListTeamMembersController } from '../modules/team/useCases/listTeamMembers/ListTeamMembersController.js';
 import { UpdateTeamMemberController } from '../modules/team/useCases/updateTeamMember/UpdateTeamMemberController.js';
+import { GetReportOverviewController } from '../modules/reports/useCases/getReportOverview/GetReportOverviewController.js';
 import { ensureAuthenticated } from '../shared/middlewares/ensureAuthenticated.js';
 import { ensureActiveUser } from '../shared/middlewares/ensureActiveUser.js';
 import { setTenantContext } from '../shared/middlewares/setTenantContext.js';
@@ -38,6 +39,7 @@ const getAssistedAvailableSlotsController = new GetAssistedAvailableSlotsControl
 const createTeamMemberController = new CreateTeamMemberController();
 const listTeamMembersController = new ListTeamMembersController();
 const updateTeamMemberController = new UpdateTeamMemberController();
+const getReportOverviewController = new GetReportOverviewController();
 
 adminRoutes.use('/api/v1/admin', ensureAuthenticated, ensureActiveUser, setTenantContext);
 
@@ -149,6 +151,14 @@ adminRoutes.get(
   authorizeRole(['ADMIN', 'PROFESSIONAL']),
   (req, res, next) => {
     listAppointmentsController.handle(req, res).catch(next);
+  },
+);
+
+adminRoutes.get(
+  '/api/v1/admin/reports/overview',
+  authorizeRole(['ADMIN', 'PROFESSIONAL']),
+  (req, res, next) => {
+    getReportOverviewController.handle(req, res).catch(next);
   },
 );
 

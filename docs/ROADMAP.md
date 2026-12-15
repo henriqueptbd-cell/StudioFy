@@ -312,6 +312,13 @@ Console da Plataforma (apos piloto controlado)
 - [x] O envio pelo WhatsApp continua manual via link `wa.me`.
 - [ ] Envio automatico de mensagens via API oficial do WhatsApp.
 - [ ] Revisar a regra de exposicao do telefone (hoje fica publico depois que o cliente seleciona o profissional).
+### Relatorios por profissional (implementado no codigo; migration 0005 pendente em producao)
+
+- [x] Gravar snapshot de preco e duracao do servico no agendamento e `completed_at` na conclusao.
+- [x] Criar `GET /api/v1/admin/reports/overview` com totais, por profissional, por servico, serie diaria e status; ADMIN ve todos, PROFESSIONAL ve o proprio.
+- [x] Criar tela `/admin/relatorios` com periodo, cartoes, barras por profissional, quebra por servico e status.
+- [x] Cobrir agregacao, fuso do tenant, isolamento, permissoes e snapshot nos testes.
+- [ ] Aplicar a migration `0005_lying_maddog.sql` em producao com credencial owner antes do deploy.
 
 ## Backlog pos-MVP
 
