@@ -73,7 +73,7 @@ export const EditAppointmentDialog: React.FC<EditAppointmentDialogProps> = ({
     queryFn: fetchTeamMembers,
     enabled: isAdmin,
   });
-  const professionals = team.filter((member) => member.active && member.role === 'PROFESSIONAL');
+  const professionals = team.filter((member) => member.active);
 
   const {
     data: slotsData,

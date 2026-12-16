@@ -158,7 +158,9 @@ export const TeamManagementPage: React.FC = () => {
           Equipe
         </h1>
         <p className="mt-2 text-base text-zinc-600">
-          Cadastre profissionais, defina o papel de cada pessoa e controle o acesso ao painel.
+          Cadastre profissionais, defina o papel e controle o acesso ao painel. Usuários
+          ativos (ADMIN ou PROFISSIONAL) podem ser escolhidos como profissional; desativar
+          remove o acesso e essa opção.
         </p>
       </header>
 

@@ -7,6 +7,7 @@ import {
   CalendarDays,
   CalendarPlus,
   Clock,
+  List,
   MessageCircle,
   Pencil,
 } from 'lucide-react';
@@ -19,12 +20,14 @@ import {
 import { extractErrorMessage } from '@/services/api';
 import { fetchTeamMembers } from '@/services/team';
 import { fetchTenantSettings } from '@/services/tenantSettings';
-import { DEFAULT_TZ, endOfZonedDayIso, zonedToUtcIso } from '@/utils/timezone';
+import { DEFAULT_TZ, endOfZonedDayIso, todayInTimeZone, zonedDateAndTime, zonedToUtcIso } from '@/utils/timezone';
+import { capitalize, formatDateBR } from '@/utils/format';
 import { AppointmentStatus, AdminAppointment } from '@/types';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Button } from '@/components/ui/Button';
 import { AssistedAppointmentDialog } from '@/components/admin/AssistedAppointmentDialog';
 import { EditAppointmentDialog } from '@/components/admin/EditAppointmentDialog';
+import { AppointmentsCalendar } from '@/components/admin/AppointmentsCalendar';
 import { useAuth } from '@/contexts/AuthContext';
 
 const STATUS_FILTERS: Array<{ value: AppointmentStatus | 'ALL'; label: string }> = [
@@ -45,10 +48,14 @@ const TRANSITIONS: Partial<Record<AppointmentStatus, AllowedAction[]>> = {
 export const AppointmentsPage: React.FC = () => {
   const queryClient = useQueryClient();
   const { user } = useAuth();
+  const isAdmin = user?.role === 'ADMIN';
   const [filter, setFilter] = useState<AppointmentStatus | 'ALL'>('ALL');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [professionalId, setProfessionalId] = useState('');
+  const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
+  const [calendarMonth, setCalendarMonth] = useState<string | null>(null);
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [showAssistedDialog, setShowAssistedDialog] = useState(false);
   const [editingAppointment, setEditingAppointment] = useState<AdminAppointment | null>(null);
 
@@ -61,16 +68,31 @@ export const AppointmentsPage: React.FC = () => {
   const { data: team = [] } = useQuery({
     queryKey: ['admin-team'],
     queryFn: fetchTeamMembers,
+    enabled: isAdmin,
   });
-  const professionals = team.filter(
-    (member) => member.active && member.role === 'PROFESSIONAL',
-  );
+  const professionals = team.filter((member) => member.active);
+
+  const today = todayInTimeZone(timeZone);
+  const todayMonth = today.slice(0, 7);
+  const effectiveCalendarMonth = calendarMonth ?? todayMonth;
+  const effectiveSelectedDate =
+    selectedDate ?? (effectiveCalendarMonth === todayMonth ? today : null);
+  const [calendarYear, calendarMonthNumber] = effectiveCalendarMonth.split('-').map(Number);
+  const lastDayOfMonth = new Date(Date.UTC(calendarYear, calendarMonthNumber, 0)).getUTCDate();
+  const calendarMonthStart = `${effectiveCalendarMonth}-01`;
+  const calendarMonthEnd = `${effectiveCalendarMonth}-${String(lastDayOfMonth).padStart(2, '0')}`;
+  const calendarMonthStartIso = zonedToUtcIso(calendarMonthStart, '00:00', timeZone);
+  const calendarMonthEndIso = endOfZonedDayIso(calendarMonthEnd, timeZone);
 
   const queryParams = {
     ...(filter !== 'ALL' ? { status: filter } : {}),
-    ...(professionalId ? { professionalId } : {}),
-    ...(startDate ? { startDate: zonedToUtcIso(startDate, '00:00', timeZone) } : {}),
-    ...(endDate ? { endDate: endOfZonedDayIso(endDate, timeZone) } : {}),
+    ...(isAdmin && professionalId ? { professionalId } : {}),
+    ...(viewMode === 'calendar'
+      ? { startDate: calendarMonthStartIso, endDate: calendarMonthEndIso }
+      : {
+          ...(startDate ? { startDate: zonedToUtcIso(startDate, '00:00', timeZone) } : {}),
+          ...(endDate ? { endDate: endOfZonedDayIso(endDate, timeZone) } : {}),
+        }),
   };
 
   const {
@@ -83,7 +105,9 @@ export const AppointmentsPage: React.FC = () => {
   });
 
   const hasFilters =
-    filter !== 'ALL' || Boolean(startDate) || Boolean(endDate) || Boolean(professionalId);
+    filter !== 'ALL' ||
+    (viewMode === 'list' && (Boolean(startDate) || Boolean(endDate))) ||
+    (isAdmin && Boolean(professionalId));
 
   const clearFilters = () => {
     setFilter('ALL');
@@ -114,6 +138,59 @@ export const AppointmentsPage: React.FC = () => {
     onError: (err) => toast.error(extractErrorMessage(err)),
   });
 
+  const selectedDayAppointments = effectiveSelectedDate
+    ? appointments
+        .filter(
+          (appointment) =>
+            zonedDateAndTime(appointment.startTime, timeZone).date === effectiveSelectedDate,
+        )
+        .sort(
+          (first, second) =>
+            new Date(first.startTime).getTime() - new Date(second.startTime).getTime(),
+        )
+    : [];
+  const selectedDayLabel = effectiveSelectedDate
+    ? `${capitalize(
+        new Date(`${effectiveSelectedDate}T12:00:00.000Z`).toLocaleDateString('pt-BR', {
+          weekday: 'long',
+          timeZone: 'UTC',
+        }),
+      )}, ${formatDateBR(effectiveSelectedDate)}`
+    : null;
+
+  const renderAppointmentCard = (appointment: AdminAppointment) => (
+    <AppointmentCard
+      key={appointment.id}
+      appointment={appointment}
+      timeZone={timeZone}
+      actions={TRANSITIONS[appointment.status] ?? []}
+      onAction={(status) => mutation.mutate({ id: appointment.id, status })}
+      onEdit={
+        (appointment.status === 'PENDENTE' || appointment.status === 'CONFIRMADO') &&
+        (isAdmin || appointment.professional?.id === user?.id)
+          ? () => setEditingAppointment(appointment)
+          : undefined
+      }
+      onAssign={
+        (appointment.status === 'PENDENTE' || appointment.status === 'CONFIRMADO') &&
+        isAdmin &&
+        !appointment.professional &&
+        professionals.length > 0
+          ? async (assignedProfessionalId) => {
+              await assignMutation.mutateAsync({
+                id: appointment.id,
+                professionalId: assignedProfessionalId,
+              });
+            }
+          : undefined
+      }
+      professionals={professionals}
+      isAssigning={
+        assignMutation.isPending && assignMutation.variables?.id === appointment.id
+      }
+    />
+  );
+
   return (
     <div>
       <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -123,7 +200,9 @@ export const AppointmentsPage: React.FC = () => {
             Agendamentos
           </h1>
           <p className="mt-2 text-base text-zinc-600">
-            Acompanhe as solicitações e gerencie o status de cada horário.
+            {isAdmin
+              ? 'Acompanhe as solicitações e gerencie o status de cada horário.'
+              : 'Acompanhe e organize os seus agendamentos.'}
           </p>
         </div>
         <Button onClick={() => setShowAssistedDialog(true)} className="w-full sm:w-auto">
@@ -140,6 +219,35 @@ export const AppointmentsPage: React.FC = () => {
           onClose={() => setEditingAppointment(null)}
         />
       )}
+
+      <div className="mb-4 flex w-full rounded-2xl bg-white p-1 shadow-sm ring-1 ring-zinc-200 sm:inline-flex sm:w-auto">
+        <button
+          type="button"
+          aria-pressed={viewMode === 'list'}
+          onClick={() => setViewMode('list')}
+          className={`inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition active:scale-95 sm:flex-none ${
+            viewMode === 'list'
+              ? 'bg-zinc-900 text-white'
+              : 'text-zinc-600 hover:bg-zinc-100'
+          }`}
+        >
+          <List className="size-4" />
+          Lista
+        </button>
+        <button
+          type="button"
+          aria-pressed={viewMode === 'calendar'}
+          onClick={() => setViewMode('calendar')}
+          className={`inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition active:scale-95 sm:flex-none ${
+            viewMode === 'calendar'
+              ? 'bg-zinc-900 text-white'
+              : 'text-zinc-600 hover:bg-zinc-100'
+          }`}
+        >
+          <CalendarDays className="size-4" />
+          Calendário
+        </button>
+      </div>
 
       <div className="mb-5 flex flex-wrap gap-2">
         {STATUS_FILTERS.map((f) => (
@@ -159,39 +267,50 @@ export const AppointmentsPage: React.FC = () => {
       </div>
 
       <div className="mb-5 flex flex-wrap items-end gap-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm">
-        <label className="flex flex-col gap-1.5 text-sm font-medium text-zinc-600">
-          De
-          <input
-            type="date"
-            value={startDate}
-            onChange={(e) => setStartDate(e.target.value)}
-            className="h-12 rounded-xl border border-zinc-200 px-3 text-base text-zinc-800 outline-none transition-colors focus:border-zinc-500"
-          />
-        </label>
-        <label className="flex flex-col gap-1.5 text-sm font-medium text-zinc-600">
-          Até
-          <input
-            type="date"
-            value={endDate}
-            onChange={(e) => setEndDate(e.target.value)}
-            className="h-12 rounded-xl border border-zinc-200 px-3 text-base text-zinc-800 outline-none transition-colors focus:border-zinc-500"
-          />
-        </label>
-        <label className="flex flex-col gap-1.5 text-sm font-medium text-zinc-600">
-          Profissional
-          <select
-            value={professionalId}
-            onChange={(e) => setProfessionalId(e.target.value)}
-            className="h-12 min-w-44 rounded-xl border border-zinc-200 bg-white px-3 text-base text-zinc-800 outline-none transition-colors focus:border-zinc-500"
-          >
-            <option value="">Todos</option>
-            {professionals.map((member) => (
-              <option key={member.id} value={member.id}>
-                {member.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        {viewMode === 'list' && (
+          <>
+            <label className="flex flex-col gap-1.5 text-sm font-medium text-zinc-600">
+              De
+              <input
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="h-12 rounded-xl border border-zinc-200 px-3 text-base text-zinc-800 outline-none transition-colors focus:border-zinc-500"
+              />
+            </label>
+            <label className="flex flex-col gap-1.5 text-sm font-medium text-zinc-600">
+              Até
+              <input
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                className="h-12 rounded-xl border border-zinc-200 px-3 text-base text-zinc-800 outline-none transition-colors focus:border-zinc-500"
+              />
+            </label>
+          </>
+        )}
+        {isAdmin && (
+          <label className="flex flex-col gap-1.5 text-sm font-medium text-zinc-600">
+            Profissional
+            <select
+              value={professionalId}
+              onChange={(e) => setProfessionalId(e.target.value)}
+              className="h-12 min-w-44 rounded-xl border border-zinc-200 bg-white px-3 text-base text-zinc-800 outline-none transition-colors focus:border-zinc-500"
+            >
+              <option value="">Todos</option>
+              {professionals.map((member) => (
+                <option key={member.id} value={member.id}>
+                  {member.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {!isAdmin && (
+          <p className="text-sm text-zinc-600">
+            Você está vendo apenas a sua agenda.
+          </p>
+        )}
         {hasFilters && (
           <button
             type="button"
@@ -203,48 +322,70 @@ export const AppointmentsPage: React.FC = () => {
         )}
       </div>
 
-      {isLoading ? (
-        <p className="py-10 text-center text-base text-zinc-500">Carregando agendamentos...</p>
-      ) : error ? (
-        <p className="py-10 text-center text-base text-red-600">Falha ao carregar a agenda.</p>
-      ) : appointments.length === 0 ? (
-        <EmptyState />
+      {viewMode === 'list' ? (
+        isLoading ? (
+          <p className="py-10 text-center text-base text-zinc-500">Carregando agendamentos...</p>
+        ) : error ? (
+          <p className="py-10 text-center text-base text-red-600">Falha ao carregar a agenda.</p>
+        ) : appointments.length === 0 ? (
+          <EmptyState />
+        ) : (
+          <div className="space-y-3">{appointments.map(renderAppointmentCard)}</div>
+        )
       ) : (
-        <div className="space-y-3">
-          {appointments.map((a) => (
-            <AppointmentCard
-              key={a.id}
-              appointment={a}
-              actions={TRANSITIONS[a.status] ?? []}
-              onAction={(status) => mutation.mutate({ id: a.id, status })}
-              onEdit={
-                (a.status === 'PENDENTE' || a.status === 'CONFIRMADO') &&
-                (user?.role === 'ADMIN' ||
-                  !a.professional ||
-                  a.professional.id === user?.id)
-                  ? () => setEditingAppointment(a)
-                  : undefined
-              }
-              onAssign={
-                (a.status === 'PENDENTE' || a.status === 'CONFIRMADO') &&
-                user?.role === 'ADMIN' &&
-                !a.professional &&
-                professionals.length > 0
-                  ? async (assignedProfessionalId) => {
-                      await assignMutation.mutateAsync({
-                        id: a.id,
-                        professionalId: assignedProfessionalId,
-                      });
-                    }
-                  : undefined
-              }
-              professionals={professionals}
-              isAssigning={
-                assignMutation.isPending && assignMutation.variables?.id === a.id
-              }
-            />
-          ))}
-        </div>
+        <>
+          <AppointmentsCalendar
+            month={effectiveCalendarMonth}
+            selectedDate={effectiveSelectedDate}
+            today={today}
+            appointments={appointments}
+            timeZone={timeZone}
+            loading={isLoading}
+            hasError={Boolean(error)}
+            onSelectDate={setSelectedDate}
+            onChangeMonth={(month) => {
+              setCalendarMonth(month);
+              setSelectedDate(null);
+            }}
+            onGoToday={() => {
+              setCalendarMonth(todayMonth);
+              setSelectedDate(today);
+            }}
+          />
+          {error ? (
+            <p className="py-6 text-center text-base text-red-600">Falha ao carregar a agenda.</p>
+          ) : !isLoading ? (
+            <section className="mt-5 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
+              <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">
+                Dia selecionado
+              </p>
+              <h2 className="mt-1 text-lg font-semibold text-zinc-900">
+                {selectedDayLabel ?? 'Escolha um dia no calendário'}
+              </h2>
+              {effectiveSelectedDate && (
+                <p className="mt-1 text-sm text-zinc-500">
+                  {selectedDayAppointments.length} agendamento
+                  {selectedDayAppointments.length === 1 ? '' : 's'} neste dia
+                </p>
+              )}
+              {effectiveSelectedDate ? (
+                selectedDayAppointments.length === 0 ? (
+                  <p className="mt-5 rounded-2xl border border-dashed border-zinc-300 px-4 py-6 text-center text-sm text-zinc-500">
+                    Nenhum agendamento neste dia.
+                  </p>
+                ) : (
+                  <div className="mt-4 space-y-3">
+                    {selectedDayAppointments.map(renderAppointmentCard)}
+                  </div>
+                )
+              ) : (
+                <p className="mt-5 rounded-2xl border border-dashed border-zinc-300 px-4 py-6 text-center text-sm text-zinc-500">
+                  Toque em um dia do calendário para ver os agendamentos.
+                </p>
+              )}
+            </section>
+          ) : null}
+        </>
       )}
     </div>
   );
@@ -252,17 +393,29 @@ export const AppointmentsPage: React.FC = () => {
 
 const AppointmentCard: React.FC<{
   appointment: AdminAppointment;
+  timeZone: string;
   actions: AllowedAction[];
   onAction: (status: AppointmentStatus) => void;
   onEdit?: () => void;
   onAssign?: (professionalId: string) => Promise<void>;
   professionals: Array<{ id: string; name: string }>;
   isAssigning?: boolean;
-}> = ({ appointment, actions, onAction, onEdit, onAssign, professionals, isAssigning }) => {
-  const start = new Date(appointment.startTime);
-  const date = start.toLocaleDateString('pt-BR');
-  const weekday = start.toLocaleDateString('pt-BR', { weekday: 'short' });
-  const time = start.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+}> = ({
+  appointment,
+  timeZone,
+  actions,
+  onAction,
+  onEdit,
+  onAssign,
+  professionals,
+  isAssigning,
+}) => {
+  const { date: localDate, time } = zonedDateAndTime(appointment.startTime, timeZone);
+  const date = formatDateBR(localDate);
+  const weekday = new Date(`${localDate}T12:00:00.000Z`).toLocaleDateString('pt-BR', {
+    weekday: 'short',
+    timeZone: 'UTC',
+  });
 
   return (
     <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">

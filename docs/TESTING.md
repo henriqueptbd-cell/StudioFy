@@ -181,6 +181,20 @@ relogio local do tenant e o instante UTC:
 Os testes fixam o fuso de cada conversao explicitamente, de modo que o resultado
 nao depende do fuso do processo que executa a suite.
 
+### Agenda do profissional
+
+O teste `backend/src/modules/appointments/useCases/agendaAccess.spec.ts` cobre:
+
+- `PROFESSIONAL` lista somente os agendamentos atribuidos a ele;
+- `ADMIN` continua vendo todos os agendamentos do tenant;
+- `PROFESSIONAL` nao pode pedir a agenda de outro profissional;
+- `PROFESSIONAL` so altera status de agendamento atribuido a ele;
+- `ADMIN` pode alterar status de qualquer agendamento.
+
+Os testes de edicao e de criacao assistida tambem verificam que `ADMIN` ativo pode
+ser escolhido como profissional e que o profissional nao assume mais agendamentos
+sem atribuicao.
+
 ### Frontend e operacao
 
 - [x] Testar o fluxo principal: pedido público seguido de confirmação administrativa (Playwright).

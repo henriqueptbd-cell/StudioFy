@@ -168,6 +168,12 @@ describe('Suite de Testes de Integração - FASE 4 (Passo 3 - Fluxo de Agendamen
     });
 
     it('4. [PROFESSIONAL] Deve rejeitar transição inválida CONFIRMADO -> RECUSADO (400 Bad Request)', async () => {
+        const assign = await request(app)
+            .patch(`/api/v1/admin/appointments/${appointmentId}`)
+            .set('Authorization', `Bearer ${adminToken}`)
+            .send({ professionalId });
+        expect(assign.status).toBe(200);
+
         const response = await request(app)
             .patch(`/api/v1/admin/appointments/${appointmentId}/status`)
             .set('Authorization', `Bearer ${professionalToken}`)
@@ -222,6 +228,12 @@ describe('Suite de Testes de Integração - FASE 4 (Passo 3 - Fluxo de Agendamen
     });
 
     it('8. [PROFESSIONAL] Deve confirmar e concluir atendimento (200 OK)', async () => {
+        const assign = await request(app)
+            .patch(`/api/v1/admin/appointments/${replacementAppointmentId}`)
+            .set('Authorization', `Bearer ${adminToken}`)
+            .send({ professionalId });
+        expect(assign.status).toBe(200);
+
         const confirmResponse = await request(app)
             .patch(`/api/v1/admin/appointments/${replacementAppointmentId}/status`)
             .set('Authorization', `Bearer ${professionalToken}`)
@@ -248,8 +260,16 @@ describe('Suite de Testes de Integração - FASE 4 (Passo 3 - Fluxo de Agendamen
             expect(response.status).toBe(201);
             return String(response.body.data.id);
         };
+        const assignToProfessional = async (id: string) => {
+            const response = await request(app)
+                .patch(`/api/v1/admin/appointments/${id}`)
+                .set('Authorization', `Bearer ${adminToken}`)
+                .send({ professionalId });
+            expect(response.status).toBe(200);
+        };
 
         const rejectedId = await createPendingAppointment('Cliente Recusado', '11966664444');
+        await assignToProfessional(rejectedId);
         const rejection = await request(app)
             .patch(`/api/v1/admin/appointments/${rejectedId}/status`)
             .set('Authorization', `Bearer ${professionalToken}`)
@@ -265,6 +285,7 @@ describe('Suite de Testes de Integração - FASE 4 (Passo 3 - Fluxo de Agendamen
         expect(invalidTerminalTransition.body.error.code).toBe('INVALID_STATUS_TRANSITION');
 
         const pendingId = await createPendingAppointment('Cliente Cancelado', '11966663333');
+        await assignToProfessional(pendingId);
         const cancellation = await request(app)
             .patch(`/api/v1/admin/appointments/${pendingId}/status`)
             .set('Authorization', `Bearer ${professionalToken}`)

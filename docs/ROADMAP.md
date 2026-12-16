@@ -281,6 +281,14 @@ Console da Plataforma (apos piloto controlado)
 - [x] Botao flutuante "Ajuda" em todas as telas do painel autenticado, com perguntas e respostas diferentes conforme a pagina.
 - [x] Contato direto com o suporte (WhatsApp e e-mail) escondido no final do painel, atras de "Ainda precisa de ajuda?".
 
+### Agenda em calendario e permissoes (implementada)
+
+- [x] Alternancia Lista/Calendario na tela de Agendamentos, com calendario mensal, contagem por dia, navegacao de mes, botao Hoje e lista do dia selecionado.
+- [x] PROFESSIONAL ve, edita e altera status somente dos proprios agendamentos; ADMIN ve e opera em toda a agenda.
+- [x] ADMIN ativo tambem pode ser escolhido como profissional; usuarios inativos nao aparecem nas opcoes.
+- [ ] Exigir profissional na confirmacao (regra ainda nao aprovada).
+- [ ] Separar "acesso ao painel" de "atende clientes" (ex.: dono continua ADMIN, mas para de atender) — precisa de campo/regra propria.
+
 ## Backlog pos-MVP
 
 ##### 📩 Convite de Profissionais via WhatsApp

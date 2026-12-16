@@ -150,17 +150,19 @@ A profissional terá uma área autenticada própria.
 
 Poderá, conforme suas permissões:
 
-- visualizar a agenda geral unificada do estabelecimento;
-- visualizar solicitações pendentes;
-- confirmar agendamentos;
-- recusar agendamentos;
-- cancelar agendamentos;
-- concluir atendimentos;
+- visualizar somente os agendamentos atribuídos a ele, em lista ou calendário;
+- confirmar os próprios agendamentos;
+- recusar os próprios agendamentos;
+- cancelar os próprios agendamentos;
+- concluir os próprios atendimentos;
 - visualizar informações necessárias das clientes;
 - utilizar o WhatsApp para comunicação;
 - visualizar os horários gerais de atendimento do estabelecimento.
 - registrar rapidamente uma cliente e criar, em seu nome, um agendamento no horário
   disponível; o agendamento assistido já fica confirmado e é associado à profissional.
+
+Pedidos públicos chegam sem profissional e ficam para o `ADMIN` distribuir. O
+`PROFESSIONAL` não vê nem altera agendamentos de outra pessoa.
 
 ### 5.3 Administrador
 
@@ -169,6 +171,7 @@ O administrador terá uma visão mais ampla do estabelecimento.
 Poderá:
 
 - visualizar a agenda geral;
+- ser atribuído como profissional quando estiver ativo;
 - cadastrar profissionais;
 - editar profissionais;
 - ativar ou desativar profissionais;
@@ -510,7 +513,7 @@ A primeira versão deverá se concentrar no problema principal: **organização 
 - solicitação de agendamento;
 - status de agendamento;
 - confirmação/recusa;
-- agenda geral unificada;
+- agenda própria do profissional (lista e calendário) e agenda geral do ADMIN;
 - visão administrativa;
 - geração de links para WhatsApp;
 - autenticação de profissionais/administradores;

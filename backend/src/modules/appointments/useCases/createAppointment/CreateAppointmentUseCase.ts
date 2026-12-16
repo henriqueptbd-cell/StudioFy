@@ -279,7 +279,6 @@ export class CreateAppointmentUseCase {
             and(
               eq(users.id, professionalId),
               eq(users.tenantId, tenantId),
-              eq(users.role, 'PROFESSIONAL'),
               eq(users.active, true),
             ),
           );

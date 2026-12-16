@@ -26,6 +26,7 @@ describe('PATCH /api/v1/admin/appointments/:id — edição de agendamento', () 
   let longServiceId = '';
   let inactiveServiceId = '';
   let adminToken = '';
+  let adminId = '';
   let professional1Token = '';
   let professional1Id = '';
   let professional2Id = '';
@@ -183,6 +184,7 @@ describe('PATCH /api/v1/admin/appointments/:id — edição de agendamento', () 
       }
 
       adminToken = AuthProvider.generateToken({ sub: admin.id, tenantId, role: 'ADMIN' });
+      adminId = admin.id;
       professional1Id = professional1.id;
       professional2Id = professional2.id;
       professional1Token = AuthProvider.generateToken({
@@ -335,7 +337,7 @@ describe('PATCH /api/v1/admin/appointments/:id — edição de agendamento', () 
     expect(response.body.error.code).toBe('APPOINTMENT_NOT_EDITABLE');
   });
 
-  it('PROFESSIONAL edita o próprio agendamento, assume um sem profissional e não edita o de outro', async () => {
+  it('PROFESSIONAL edita o próprio, não assume sem profissional e não edita o de outro', async () => {
     const own = await insertAppointment({
       dayOffset: 5,
       minuteOffset: 0,
@@ -369,8 +371,15 @@ describe('PATCH /api/v1/admin/appointments/:id — edição de agendamento', () 
       { serviceId: longServiceId },
       professional1Token,
     );
-    expect(assumed.status).toBe(200);
-    expect(assumed.body.data.professionalId).toBe(professional1Id);
+    expect(assumed.status).toBe(403);
+    expect(assumed.body.error.code).toBe('FORBIDDEN_APPOINTMENT_EDIT');
+  });
+
+  it('ADMIN ativo também pode ser escolhido como profissional', async () => {
+    const appointment = await insertAppointment({ dayOffset: 30 });
+    const response = await patchAs(appointment.id, { professionalId: adminId }, adminToken);
+    expect(response.status).toBe(200);
+    expect(response.body.data.professionalId).toBe(adminId);
   });
 
   it('ADMIN troca, remove e rejeita profissional de outro tenant', async () => {

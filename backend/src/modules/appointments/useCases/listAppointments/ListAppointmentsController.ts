@@ -24,6 +24,7 @@ export class ListAppointmentsController {
         }
 
         const { startDate, endDate, status, professionalId } = listQuerySchema.parse(request.query);
+        const actor = request.user;
 
         const conditions = [eq(appointments.tenantId, tenantId)];
 
@@ -39,7 +40,16 @@ export class ListAppointmentsController {
             conditions.push(eq(appointments.status, status));
         }
 
-        if (professionalId) {
+        if (actor?.role === 'PROFESSIONAL') {
+            if (professionalId && professionalId !== actor.id) {
+                throw new AppError(
+                    'Profissionais só podem consultar a própria agenda',
+                    403,
+                    'FORBIDDEN_PROFESSIONAL_AGENDA',
+                );
+            }
+            conditions.push(eq(appointments.professionalId, actor.id));
+        } else if (professionalId) {
             conditions.push(eq(appointments.professionalId, professionalId));
         }
 

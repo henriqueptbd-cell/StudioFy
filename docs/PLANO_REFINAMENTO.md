@@ -137,7 +137,13 @@ GET /api/v1/admin/reports/overview
   abrir a edição completa. A obrigatoriedade de profissional para confirmar ainda
   não foi alterada.
 - [ ] Status `FALTOU` (quando aprovado).
-- [ ] Permitir que ADMIN também seja atribuível como profissional (quando aprovado).
+- [x] Permitir que ADMIN também seja atribuível como profissional: qualquer usuário
+  ativo (`ADMIN` ou `PROFESSIONAL`) pode ser escolhido; desativar o usuário remove
+  o acesso e essa opção.
+- [x] Agenda do `PROFESSIONAL` restrita aos próprios agendamentos em lista,
+  calendário, edição e alteração de status; o `ADMIN` vê e opera em todos.
+- [x] Calendário mensal na tela de Agendamentos, com contagem por dia e lista do
+  dia selecionado.
 - [ ] Revisar permissões de relatório para PROFESSIONAL.
 - [ ] Smoke test no deploy com dados reais do uso.
 

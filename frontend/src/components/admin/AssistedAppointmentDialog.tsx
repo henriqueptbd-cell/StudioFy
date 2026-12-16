@@ -98,7 +98,7 @@ export const AssistedAppointmentDialog: React.FC<AssistedAppointmentDialogProps>
     queryFn: fetchTeamMembers,
     enabled: isAdmin,
   });
-  const professionals = team.filter((member) => member.active && member.role === 'PROFESSIONAL');
+  const professionals = team.filter((member) => member.active);
   const timezone = settings?.tenant.timezone || DEFAULT_TZ;
   const {
     data: slotsData,

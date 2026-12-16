@@ -71,9 +71,9 @@ export class UpdateAppointmentUseCase {
 
       let nextProfessionalId = current.professionalId;
       if (actorRole === 'PROFESSIONAL') {
-        if (current.professionalId && current.professionalId !== actorId) {
+        if (current.professionalId !== actorId) {
           throw new AppError(
-            'Profissionais só podem editar agendamentos atribuídos a si mesmos',
+            'Profissionais só podem editar agendamentos atribuídos a eles',
             403,
             'FORBIDDEN_APPOINTMENT_EDIT',
           );
@@ -98,7 +98,6 @@ export class UpdateAppointmentUseCase {
             and(
               eq(users.id, nextProfessionalId),
               eq(users.tenantId, tenantId),
-              eq(users.role, 'PROFESSIONAL'),
               eq(users.active, true),
             ),
           );

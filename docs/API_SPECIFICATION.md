@@ -222,8 +222,10 @@ Lista a agenda do estabelecimento com suporte a filtros de data, status e profis
 
 - **Query Params:** `startDate`, `endDate`, `status`, `professionalId`
 - **Observação:** `startDate`/`endDate` são instantes ISO (UTC). O frontend converte o dia
-  escolhido no fuso do tenant para UTC antes de enviar. `professionalId` é o `id` de um
-  membro da equipe; quando ausente, retorna todos.
+  escolhido no fuso do tenant para UTC antes de enviar. Para `ADMIN`, `professionalId`
+  é o `id` de um membro da equipe e, quando ausente, retorna todos. Para
+  `PROFESSIONAL`, a resposta é sempre limitada aos agendamentos atribuídos a ele;
+  pedir outro `professionalId` retorna `403 FORBIDDEN_PROFESSIONAL_AGENDA`.
 - **Response (200 OK):**
 
 ```json
@@ -263,8 +265,8 @@ em contato por telefone ou presencialmente.
   e exatamente um entre `customerId` (cliente existente do tenant) ou `customer`
   (`name` + `phone`, para cadastro rápido no mesmo fluxo).
 - **Atribuição:** um `PROFESSIONAL` é associado a si mesmo; não pode atribuir outro
-  profissional. `ADMIN` pode atribuir um membro `PROFESSIONAL` ativo do próprio tenant
-  ou deixar o agendamento sem atribuição.
+  profissional. `ADMIN` pode atribuir qualquer usuário ativo do próprio tenant
+  (`ADMIN` ou `PROFESSIONAL`) ou deixar o agendamento sem atribuição.
 - **Regras:** serviço ativo, cliente/profissional do tenant autenticado, antecedência
   mínima de 2 horas, expediente local do tenant e ausência de sobreposição com
   solicitações `PENDENTE` ou agendamentos `CONFIRMADO`. O fluxo assistido não aplica a
@@ -330,7 +332,9 @@ Atualiza a última data que clientes podem reservar. O body é estrito:
 Altera o status de um agendamento (Confirmar, Recusar, Cancelar, Concluir).
 
 - **Acesso:** `ADMIN` e `PROFESSIONAL`.
-- **Regra:** somente transições válidas da máquina de estados do agendamento são aceitas; ambas as roles operam apenas na agenda do próprio tenant.
+- **Regra:** somente transições válidas da máquina de estados do agendamento são aceitas.
+  O `PROFESSIONAL` só altera agendamentos atribuídos a ele; caso contrário retorna
+  `403 FORBIDDEN_APPOINTMENT_STATUS`. O `ADMIN` opera na agenda de todo o tenant.
 
 - **Request Body:**
 
@@ -369,9 +373,9 @@ Edita serviço, data/horário e profissional de um agendamento `PENDENTE` ou `CO
 ```
 
 `professionalId: null` remove a atribuição (apenas `ADMIN`). `PROFESSIONAL` só edita o
-próprio agendamento ou um sem profissional atribuído, e ao editar recebe a atribuição
-para si; tentar alterar para outro profissional retorna `403
-FORBIDDEN_PROFESSIONAL_ASSIGNMENT`.
+próprio agendamento; tentar editar um agendamento de outra pessoa (ou sem atribuição)
+retorna `403 FORBIDDEN_APPOINTMENT_EDIT`; tentar alterar para outro profissional
+retorna `403 FORBIDDEN_PROFESSIONAL_ASSIGNMENT`.
 - **Regras:** serviço ativo do próprio tenant (o serviço atual pode ser mantido mesmo
   inativo), recomputo de `endTime` pela duração do serviço, antecedência mínima de 2
   horas quando o horário muda, expediente local do tenant e ausência de sobreposição

@@ -25,6 +25,7 @@ describe('POST /api/v1/admin/appointments — agendamento assistido', () => {
   let serviceId = '';
   let inactiveServiceId = '';
   let adminToken = '';
+  let adminId = '';
   let professionalToken = '';
   let professionalId = '';
   let otherTenantCustomerId = '';
@@ -137,6 +138,7 @@ describe('POST /api/v1/admin/appointments — agendamento assistido', () => {
         throw new Error('Fixture do tenant não criada');
 
       adminToken = AuthProvider.generateToken({ sub: admin.id, tenantId, role: 'ADMIN' });
+      adminId = admin.id;
       professionalId = professional.id;
       professionalToken = AuthProvider.generateToken({
         sub: professional.id,
@@ -246,6 +248,17 @@ describe('POST /api/v1/admin/appointments — agendamento assistido', () => {
     });
     expect(response.status).toBe(201);
     expect(response.body.data.professionalId).toBe(professionalId);
+  });
+
+  it('ADMIN ativo também pode ser escolhido como profissional', async () => {
+    const response = await postAsAdmin({
+      serviceId,
+      startTime: atMinute(30),
+      customer: { name: 'Cliente Admin Profissional', phone: '11922223333' },
+      professionalId: adminId,
+    });
+    expect(response.status).toBe(201);
+    expect(response.body.data.professionalId).toBe(adminId);
   });
 
   it('rejeita que PROFESSIONAL tente atribuir outro profissional', async () => {

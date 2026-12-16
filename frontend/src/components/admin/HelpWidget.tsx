@@ -30,7 +30,7 @@ const GENERAL_FAQS: HelpTopic[] = [
   {
     question: 'Por que não consigo editar algo?',
     answer:
-      'Algumas ações são exclusivas do ADMIN, como cadastrar serviços, membros e configurações. Também só é possível editar agendamentos PENDENTES ou CONFIRMADOS; os demais ficam como histórico.',
+      'Algumas ações são exclusivas do ADMIN, como cadastrar serviços, membros e configurações. O PROFESSIONAL só edita os próprios agendamentos. Também só é possível editar agendamentos PENDENTES ou CONFIRMADOS; os demais ficam como histórico.',
   },
   {
     question: 'A tela não atualizou. O que faço?',
@@ -70,6 +70,16 @@ const PAGE_HELP: Record<string, PageHelp> = {
         question: 'Como atribuir um profissional a um agendamento?',
         answer:
           'Se o agendamento ainda estiver PENDENTE ou CONFIRMADO e sem profissional, o ADMIN pode escolher a pessoa no seletor "Atribuir" do próprio cartão.',
+      },
+      {
+        question: 'Por que vejo só alguns agendamentos?',
+        answer:
+          'Se você entra como PROFESSIONAL, a agenda mostra apenas os atendimentos atribuídos a você. O ADMIN vê todos. Pedidos sem profissional precisam ser atribuídos pelo ADMIN.',
+      },
+      {
+        question: 'Como ver a agenda em calendário?',
+        answer:
+          'Na tela Agendamentos, toque em "Calendário" para ver o mês. Toque em um dia para abrir os atendimentos daquele dia; o botão "Hoje" volta para o mês atual.',
       },
       {
         question: 'Como mudar serviço, data, horário ou profissional?',
@@ -117,7 +127,7 @@ const PAGE_HELP: Record<string, PageHelp> = {
       {
         question: 'Por que a pessoa não aparece para atribuição?',
         answer:
-          'Ela precisa estar ativa, com a função PROFESSIONAL e com o mesmo vínculo de estabelecimento da agenda.',
+          'Ela precisa estar ativa e no mesmo estabelecimento. ADMIN e PROFESSIONAL ativos podem ser escolhidos como profissional.',
       },
     ],
   },
@@ -231,13 +241,14 @@ export const HelpWidget: React.FC = () => {
       <button
         type="button"
         onClick={() => setOpen(true)}
+        aria-label="Ajuda"
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls="admin-help-panel"
-        className="fixed bottom-5 right-4 z-30 inline-flex min-h-12 items-center gap-2 rounded-full bg-zinc-900 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-zinc-900/20 transition hover:bg-zinc-800 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2"
+        className="fixed bottom-5 right-4 z-30 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-zinc-900 p-3 text-sm font-semibold text-white shadow-lg shadow-zinc-900/20 transition hover:bg-zinc-800 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 sm:px-4"
       >
         <MessageCircleQuestion className="size-5" />
-        Ajuda
+        <span className="hidden sm:inline">Ajuda</span>
       </button>
 
       {open && (

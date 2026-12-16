@@ -21,12 +21,27 @@ export class UpdateAppointmentStatusController {
 
         const updated = await withTenant(tenantId, async (tx) => {
             const [current] = await tx
-                .select({ id: appointments.id, status: appointments.status })
+                .select({
+                    id: appointments.id,
+                    status: appointments.status,
+                    professionalId: appointments.professionalId,
+                })
                 .from(appointments)
                 .where(and(eq(appointments.id, String(id)), eq(appointments.tenantId, tenantId)));
 
             if (!current) {
                 throw new AppError('Agendamento não encontrado', 404, 'APPOINTMENT_NOT_FOUND');
+            }
+
+            if (
+                request.user?.role === 'PROFESSIONAL' &&
+                current.professionalId !== request.user.id
+            ) {
+                throw new AppError(
+                    'Profissionais só podem alterar agendamentos atribuídos a eles',
+                    403,
+                    'FORBIDDEN_APPOINTMENT_STATUS',
+                );
             }
 
             const validTransitions: Record<string, string[]> = {
