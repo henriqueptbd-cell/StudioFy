@@ -5,6 +5,16 @@
 > permite que uma nova sessão entenda o que foi pedido, o que foi decidido e por quê,
 > sem depender do histórico do chat.
 
+## 2026-12-16 — Ideia registrada: ajuda na página pública de agendamento
+
+- **Status:** Concluído (registro e documentação; nada implementado).
+- **Pedido:** Confirmar que os serviços são da loja e não do profissional, e registrar a ideia de um botão de ajuda na página pública de agendamento, levando o cliente a falar com o admin/profissional certo, inclusive quando há mais de um admin.
+- **Contexto:** O código confirma que `services` pertence ao tenant, sem vínculo com profissional; só ADMIN cadastra/edita e qualquer profissional ativo pode ser atribuído a qualquer serviço ativo. O cliente público não escolhe profissional, então não existe vínculo "cliente do profissional". A API pública só expõe o telefone da loja, não contatos individuais. O botão de ajuda existe apenas no painel autenticado.
+- **Decisão:** Não implementar agora. Registrar três opções: (A) ajuda pública com o telefone/WhatsApp da loja, que já é público e não expõe número pessoal; (B) lista pública de contatos com opt-in e contato principal configurável; (C) escolha de profissional no fluxo público, que é uma mudança de produto maior. Recomendar A primeiro e B depois, se houver necessidade real de escolher uma pessoa.
+- **Mudanças:** Novo `docs/IDEIA_AJUDA_PUBLICA.md`; item no backlog do `docs/ROADMAP.md`; esta entrada.
+- **Validação:** Revisão do schema, controllers de equipe/serviços e página pública; nenhum teste de código necessário.
+- **Pendências:** Decidir contato da loja versus lista individual, quem pode ser público, se com dois admins o cliente escolhe ou existe contato principal, e em quais etapas o botão aparece.
+
 ## 2026-12-16 — Agenda em calendário, agenda própria do profissional e ADMIN atribuível
 
 - **Status:** Concluído e integrado à `main` em 2026-12-16.
