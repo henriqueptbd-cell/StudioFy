@@ -11,7 +11,12 @@ import {
   Pencil,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { listAdminAppointments, updateAppointmentStatus } from '@/services/appointments';
+import {
+  listAdminAppointments,
+  updateAppointment,
+  updateAppointmentStatus,
+} from '@/services/appointments';
+import { extractErrorMessage } from '@/services/api';
 import { fetchTeamMembers } from '@/services/team';
 import { fetchTenantSettings } from '@/services/tenantSettings';
 import { DEFAULT_TZ, endOfZonedDayIso, zonedToUtcIso } from '@/utils/timezone';
@@ -57,7 +62,9 @@ export const AppointmentsPage: React.FC = () => {
     queryKey: ['admin-team'],
     queryFn: fetchTeamMembers,
   });
-  const professionals = team.filter((member) => member.active);
+  const professionals = team.filter(
+    (member) => member.active && member.role === 'PROFESSIONAL',
+  );
 
   const queryParams = {
     ...(filter !== 'ALL' ? { status: filter } : {}),
@@ -95,6 +102,16 @@ export const AppointmentsPage: React.FC = () => {
       toast.success(`Agendamento ${vars.status.toLowerCase()}.`);
     },
     onError: () => toast.error('Não foi possível atualizar o agendamento.'),
+  });
+
+  const assignMutation = useMutation({
+    mutationFn: ({ id, professionalId }: { id: string; professionalId: string }) =>
+      updateAppointment(id, { professionalId }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['admin-appointments'] });
+      toast.success('Profissional atribuído.');
+    },
+    onError: (err) => toast.error(extractErrorMessage(err)),
   });
 
   return (
@@ -208,6 +225,23 @@ export const AppointmentsPage: React.FC = () => {
                   ? () => setEditingAppointment(a)
                   : undefined
               }
+              onAssign={
+                (a.status === 'PENDENTE' || a.status === 'CONFIRMADO') &&
+                user?.role === 'ADMIN' &&
+                !a.professional &&
+                professionals.length > 0
+                  ? async (assignedProfessionalId) => {
+                      await assignMutation.mutateAsync({
+                        id: a.id,
+                        professionalId: assignedProfessionalId,
+                      });
+                    }
+                  : undefined
+              }
+              professionals={professionals}
+              isAssigning={
+                assignMutation.isPending && assignMutation.variables?.id === a.id
+              }
             />
           ))}
         </div>
@@ -221,7 +255,10 @@ const AppointmentCard: React.FC<{
   actions: AllowedAction[];
   onAction: (status: AppointmentStatus) => void;
   onEdit?: () => void;
-}> = ({ appointment, actions, onAction, onEdit }) => {
+  onAssign?: (professionalId: string) => Promise<void>;
+  professionals: Array<{ id: string; name: string }>;
+  isAssigning?: boolean;
+}> = ({ appointment, actions, onAction, onEdit, onAssign, professionals, isAssigning }) => {
   const start = new Date(appointment.startTime);
   const date = start.toLocaleDateString('pt-BR');
   const weekday = start.toLocaleDateString('pt-BR', { weekday: 'short' });
@@ -258,6 +295,12 @@ const AppointmentCard: React.FC<{
           <span className="font-medium text-zinc-600">
             Profissional: {appointment.professional.name}
           </span>
+        ) : onAssign ? (
+          <AssignProfessionalSelect
+            professionals={professionals}
+            onAssign={onAssign}
+            isAssigning={isAssigning}
+          />
         ) : (
           <span className="text-zinc-500">Sem profissional atribuído</span>
         )}
@@ -306,6 +349,47 @@ const AppointmentCard: React.FC<{
         </div>
       </div>
     </div>
+  );
+};
+
+const AssignProfessionalSelect: React.FC<{
+  professionals: Array<{ id: string; name: string }>;
+  onAssign: (professionalId: string) => Promise<void>;
+  isAssigning?: boolean;
+}> = ({ professionals, onAssign, isAssigning }) => {
+  const [value, setValue] = useState('');
+
+  const handleChange = async (event: React.ChangeEvent<HTMLSelectElement>) => {
+    const nextProfessionalId = event.target.value;
+    if (!nextProfessionalId) return;
+    setValue(nextProfessionalId);
+    try {
+      await onAssign(nextProfessionalId);
+    } catch {
+      setValue('');
+    }
+  };
+
+  return (
+    <label className="inline-flex flex-wrap items-center gap-2">
+      <span className="text-sm text-zinc-600">Atribuir:</span>
+      <select
+        value={value}
+        onChange={handleChange}
+        disabled={isAssigning}
+        aria-label="Atribuir profissional ao agendamento"
+        className="h-11 max-w-52 rounded-lg border border-zinc-200 bg-white px-2.5 text-base text-zinc-800 outline-none transition-colors focus:border-zinc-500 disabled:opacity-60"
+      >
+        <option value="" disabled>
+          {isAssigning ? 'Salvando...' : 'Escolher profissional'}
+        </option>
+        {professionals.map((professional) => (
+          <option key={professional.id} value={professional.id}>
+            {professional.name}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 };
 

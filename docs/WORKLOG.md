@@ -5,6 +5,36 @@
 > permite que uma nova sessão entenda o que foi pedido, o que foi decidido e por quê,
 > sem depender do histórico do chat.
 
+## 2026-12-16 — Ideia registrada: múltiplos serviços no mesmo agendamento
+
+- **Status:** Concluído (registro e documentação; nada implementado).
+- **Pedido:** Registrar a possibilidade de a pessoa escolher mais de um serviço no mesmo agendamento (corte + barba + bigode, ou só um deles) e decidir onde guardar isso no banco.
+- **Contexto:** Hoje o estabelecimento já pode cadastrar um combo como um serviço único, com duração e preço totais. O que não existe é selecionar serviços avulsos na mesma reserva.
+- **Decisão:** Não implementar agora. Registrar duas opções: (A) combo como serviço, que já funciona sem mudança de código; (B) tabela `appointment_services` com linhas e snapshots de nome/preço/duração, deixando o total como soma das linhas. Guardar só o valor final foi descartado por dificultar relatório por serviço, auditoria e comissão por item. Também registrado o impacto em agenda, conflitos, edição e nos relatórios (que precisariam somar as linhas).
+- **Mudanças:** Novo `docs/IDEIA_MULTIPLOS_SERVICOS.md`; referência no `docs/PLANO_REFINAMENTO.md` e no backlog do `docs/ROADMAP.md`; esta entrada.
+- **Validação:** Revisão de documentação; nenhum teste de código necessário.
+- **Pendências:** Decidir combo versus combinação livre, regra de preço/desconto, repetição de serviço, momento da escolha dos serviços e regra de relatório/comissão por linha.
+
+## 2026-12-16 — Atribuição rápida de profissional no cartão do agendamento
+
+- **Status:** Concluído no código, na branch local `feat/atribuir-profissional` (ainda não enviada ao GitHub).
+- **Pedido:** Pausar a branch `feat/relatorios` (a migration ainda não foi aplicada pelo proprietário) e seguir com as outras mudanças do plano.
+- **Contexto:** Para atribuir um profissional a um agendamento `PENDENTE`/`CONFIRMADO` era preciso abrir a edição completa. Além disso, o filtro de profissional da agenda listava também usuários `ADMIN` e profissionais inativos, embora a API só aceite profissionais ativos na atribuição.
+- **Decisão:** Adicionar um seletor "Atribuir" no cartão do agendamento, visível apenas para `ADMIN` em agendamentos `PENDENTE`/`CONFIRMADO` sem profissional, usando o `PATCH /api/v1/admin/appointments/:id` já existente. As opções são somente usuários `PROFESSIONAL` ativos. Não foi criada obrigatoriedade de profissional na confirmação, pois é uma regra de negócio ainda não aprovada. Nenhuma migration ou mudança de backend.
+- **Mudanças:** `frontend/src/pages/admin/AppointmentsPage.tsx` (seletor, mutação de atribuição, filtro corrigido para profissionais ativos); `docs/PLANO_REFINAMENTO.md`, `docs/ROADMAP.md` e esta entrada.
+- **Validação:** `npm run typecheck --prefix frontend`, `npm run lint --prefix frontend` (0 erros; 2 avisos `react-refresh` preexistentes) e `npm run build --prefix frontend` aprovados. Em Playwright/Chromium a 390×844, com APIs simuladas: o filtro de profissional mostrou apenas Ana e Bruno (não mostrou o ADMIN nem a profissional inativa); o ADMIN viu o seletor no cartão do agendamento `PENDENTE`, a mudança gerou um único `PATCH` com `professionalId`, o cartão passou a mostrar "Profissional: Ana Souza" e o seletor sumiu; um usuário `PROFESSIONAL` não viu o seletor e continuou vendo "Sem profissional atribuído". Sem rolagem horizontal.
+- **Pendências:** Enviar a branch para o GitHub (aguardando autorização); decidir se o profissional será obrigatório para confirmar um agendamento; os demais itens da Fase 2 (`FALTOU`, ADMIN como profissional) continuam pendentes de regra e migration.
+
+## 2026-12-16 — Cron de expiração está sendo pulado em produção
+
+- **Status:** Diagnóstico concluído; habilitação pendente de configuração.
+- **Pedido:** Conferir as variáveis do workflow de expiração automática, conforme a Fase 0 do plano.
+- **Contexto:** O workflow `Expire pending appointments` está ativo, mas as execuções agendadas recentes terminaram em `skipped` (cerca de 2 segundos). O job só roda com `vars.STUDIOFY_EXPIRY_CRON_ENABLED == 'true'`; `gh variable list` e `gh secret list` não retornaram configurações no repositório. A API `/health` continua respondendo 200.
+- **Decisão:** Não alterar a configuração agora. Para habilitar corretamente são necessários `STUDIOFY_API_URL=https://studiofy-api.vercel.app`, `STUDIOFY_EXPIRY_CRON_ENABLED=true` e o segredo `STUDIOFY_CRON_SECRET` com o mesmo valor do `CRON_SECRET` configurado no projeto da API na Vercel. Como o valor do segredo não está disponível no ambiente, o workflow permanece pulado.
+- **Mudanças:** Nenhum código; anotação na Fase 0 do `docs/PLANO_REFINAMENTO.md` e esta entrada.
+- **Validação:** `gh workflow list` (workflow ativo), `gh run list --workflow=expire-appointments.yml` (últimas execuções `skipped`) e `curl /health` (200).
+- **Pendências:** Configurar os dois variables e o secret no GitHub; opcionalmente, como plano B, chamar o endpoint autenticado de expiração na abertura da agenda do ADMIN, mas isso não substitui o cron.
+
 ## 2026-12-15 — Refinamento visual mobile e transições suaves
 
 - **Status:** Concluído.

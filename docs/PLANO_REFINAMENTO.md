@@ -67,7 +67,10 @@ Objetivo: o painel parecer produto no celular antes dos relatórios.
 - [x] Refinar tipografia, contraste da cor do tenant, toque e transições
   (ver [DESIGN_GUIDELINES.md](./DESIGN_GUIDELINES.md)).
 - [ ] Conferir as variáveis do workflow de expiração e habilitar o cron se ainda não
-  estiver ligado.
+  estiver ligado. **Conferido em 2026-12-16:** o workflow está ativo, mas as
+  execuções agendadas estão sendo puladas porque as variáveis/segredo do repositório
+  não estão configurados (ver WORKLOG). Falta o valor de `STUDIOFY_CRON_SECRET`
+  igual ao `CRON_SECRET` da Vercel.
 - [ ] Atualizar o `ROADMAP.md` com o que já está publicado.
 
 ## 5. Fase 1 — Relatórios (fatia principal)
@@ -129,7 +132,10 @@ GET /api/v1/admin/reports/overview
 
 ## 6. Fase 2 — qualidade dos dados e operação
 
-- [ ] Fluxo para atribuir profissional na confirmação (quando aprovado).
+- [x] Fluxo para atribuir profissional na confirmação: ADMIN agora atribui um
+  profissional ativo direto no cartão do agendamento `PENDENTE`/`CONFIRMADO`, sem
+  abrir a edição completa. A obrigatoriedade de profissional para confirmar ainda
+  não foi alterada.
 - [ ] Status `FALTOU` (quando aprovado).
 - [ ] Permitir que ADMIN também seja atribuível como profissional (quando aprovado).
 - [ ] Revisar permissões de relatório para PROFESSIONAL.
@@ -142,6 +148,14 @@ GET /api/v1/admin/reports/overview
 - [ ] Comparação com período anterior e taxa de ocupação contra os horários do
   estabelecimento.
 - [ ] Caching/otimização quando o volume de agendamentos crescer.
+
+## Ideia futura — múltiplos serviços por agendamento (não iniciada)
+
+Permitir escolher mais de um serviço no mesmo agendamento (ex.: corte + barba +
+bigode), com duração e preço totais. Hoje já é possível cadastrar um combo como
+serviço único; a seleção múltipla precisaria de uma tabela de linhas do atendimento
+e mudanças no fluxo de horários, edição e relatórios. A análise das opções, impactos
+e decisões pendentes está em [IDEIA_MULTIPLOS_SERVICOS.md](./IDEIA_MULTIPLOS_SERVICOS.md).
 
 ## 8. Ordem recomendada
 

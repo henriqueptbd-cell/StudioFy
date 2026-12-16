@@ -267,6 +267,11 @@ Console da Plataforma (apos piloto controlado)
 - [x] Cobrir autorizacao, isolamento por tenant, validacao de datas, inclusividade e fluxo assistido nos 80 testes Vitest e 3 cenarios Playwright.
 - [x] Gerar a migration `0004_public_booking_until.sql`; aplicacao em producao fica sob responsabilidade do proprietario, conforme [guia de migration manual](./MIGRATION_GUIDE_SUPERADMIN.md).
 
+### Atribuicao rapida de profissional (implementada)
+
+- [x] ADMIN pode atribuir um profissional ativo direto no cartao do agendamento `PENDENTE`/`CONFIRMADO`, sem abrir a edicao completa.
+- [ ] Exigir profissional na confirmacao (regra ainda nao aprovada).
+
 ## Backlog pos-MVP
 
 ##### 📩 Convite de Profissionais via WhatsApp
@@ -286,4 +291,5 @@ Console da Plataforma (apos piloto controlado)
 - [ ] Escolha de profissional pelo cliente.
 - [ ] Disponibilidade individual por profissional.
 - [ ] Reagendamento pelo cliente.
+- [ ] Multiplos servicos no mesmo agendamento (ex.: corte + barba + bigode), com preco e duracao totais; analise em `docs/IDEIA_MULTIPLOS_SERVICOS.md`.
 - [ ] Historico detalhado e relatorios financeiros.
