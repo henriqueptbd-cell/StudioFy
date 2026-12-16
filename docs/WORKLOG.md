@@ -5,6 +5,16 @@
 > permite que uma nova sessão entenda o que foi pedido, o que foi decidido e por quê,
 > sem depender do histórico do chat.
 
+## 2026-12-16 — Ajuda contextual flutuante e contato de suporte
+
+- **Status:** Concluído no código, na branch local `feat/dashboard-link-loja` (ainda não enviada ao GitHub).
+- **Pedido:** Adicionar um botão flutuante com perguntas e respostas conforme a página em que o profissional está. Se não encontrar a resposta ou houver bug, ter um direcionamento direto para o suporte (celular/WhatsApp ou e-mail), mas deixando o contato como última opção para ele tentar se resolver primeiro.
+- **Contexto:** O painel não tinha ajuda dentro do produto; qualquer dúvida exigia suporte por fora. O painel é usado por ADMIN e PROFESSIONAL, com permissões diferentes.
+- **Decisão:** Criar o `HelpWidget` dentro do `AdminLayout`, com botão flutuante "Ajuda", perguntas específicas por rota (dashboard, agendamentos, serviços, equipe, clientes, relatórios e configurações) e dúvidas gerais. O contato fica no final, escondido atrás de "Ainda precisa de ajuda?", com WhatsApp e e-mail e mensagem pré-preenchida com a página atual. O painel não fecha ao clicar fora; fecha por X ou Esc. O conteúdo do painel ganhou padding inferior extra para não ficar atrás do botão flutuante.
+- **Mudanças:** Novo `frontend/src/components/admin/HelpWidget.tsx`; `frontend/src/layouts/AdminLayout.tsx`; `docs/ROADMAP.md` e esta entrada.
+- **Validação:** `npm run typecheck --prefix frontend`, `npm run lint --prefix frontend` (0 erros; 2 avisos `react-refresh` preexistentes) e `npm run build --prefix frontend` aprovados. Em Playwright/Chromium a 390×844, com APIs simuladas: o botão apareceu; o painel abriu como "Ajuda — Dashboard"; a pergunta específica da página e as gerais apareceram; o contato ficou escondido até expandir "Ainda precisa de ajuda?"; os links apontaram para `wa.me/5512991831380` e `mailto:henriqueptbd@gmail.com` com a página na mensagem; clique fora manteve o painel aberto; Esc fechou; ao ir para Agendamentos, apareceu a pergunta específica de agendamentos e não a do dashboard; nenhum erro de página.
+- **Pendências:** Enviar a branch para a `main` (aguardando autorização). O contato de suporte está fixo no código do frontend; para trocar no futuro, basta alterar as constantes do componente.
+
 ## 2026-12-16 — Destaque da loja e cópia do convite no dashboard
 
 - **Status:** Concluído no código, na branch local `feat/dashboard-link-loja` (ainda não enviada ao GitHub).

@@ -276,6 +276,11 @@ Console da Plataforma (apos piloto controlado)
 
 - [x] Dashboard do ADMIN exibe o nome da loja no topo, o link publico e um botao que copia o convite com nome + link para enviar a novos clientes.
 
+### Ajuda contextual (implementada)
+
+- [x] Botao flutuante "Ajuda" em todas as telas do painel autenticado, com perguntas e respostas diferentes conforme a pagina.
+- [x] Contato direto com o suporte (WhatsApp e e-mail) escondido no final do painel, atras de "Ainda precisa de ajuda?".
+
 ## Backlog pos-MVP
 
 ##### 📩 Convite de Profissionais via WhatsApp

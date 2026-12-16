@@ -14,6 +14,7 @@ import {
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/utils/cn';
 import { BrandMark } from '@/components/ui/BrandMark';
+import { HelpWidget } from '@/components/admin/HelpWidget';
 
 const NAV_ITEMS = [
     { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -154,12 +155,14 @@ export const AdminLayout: React.FC = () => {
             {/* Conteúdo */}
             <main className="min-w-0 flex-1 md:ml-64">
                 {/* pt-20 reserva o espaço da barra fixa no celular. */}
-                <div className="px-4 pb-8 pt-20 md:px-8 md:py-8">
+                <div className="px-4 pb-24 pt-20 md:px-8 md:pb-24 md:pt-8">
                     <div key={location.pathname} className="animate-page">
                         <Outlet />
                     </div>
                 </div>
             </main>
+
+            <HelpWidget />
         </div>
     );
 };
