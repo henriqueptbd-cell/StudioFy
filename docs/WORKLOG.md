@@ -5,6 +5,16 @@
 > permite que uma nova sessão entenda o que foi pedido, o que foi decidido e por quê,
 > sem depender do histórico do chat.
 
+## 2026-12-16 — Destaque da loja e cópia do convite no dashboard
+
+- **Status:** Concluído no código, na branch local `feat/dashboard-link-loja` (ainda não enviada ao GitHub).
+- **Pedido:** No painel do administrador do negócio, facilitar o envio do link da loja para novos clientes, com um botão que copie o link e dê destaque ao nome da loja no topo da página.
+- **Contexto:** O dashboard mostrava apenas a saudação do usuário e não tinha um atalho para divulgar a página pública. O estabelecimento já carrega `name` e `slug` nas configurações, e a página pública fica em `/{slug}`.
+- **Decisão:** Substituir o cabeçalho da saudação por um bloco escuro no topo com o nome da loja como título, o link público, a saudação do usuário e o botão "Copiar convite". O botão copia `Agende seu horário no <nome>: <link>` e mostra o estado "Copiado!" por alguns segundos; falha de clipboard gera aviso. O link é derivado de `window.location.origin` + slug, sem URL fixa.
+- **Mudanças:** `frontend/src/pages/admin/DashboardPage.tsx`; `docs/ROADMAP.md` e esta entrada.
+- **Validação:** `npm run typecheck --prefix frontend`, `npm run lint --prefix frontend` (0 erros; 2 avisos `react-refresh` preexistentes) e `npm run build --prefix frontend` aprovados. Em Playwright/Chromium a 390×844, com APIs simuladas: o nome "Salão do Zé" apareceu como título, o link público foi exibido, o clique copiou exatamente `Agende seu horário no Salão do Zé: http://127.0.0.1:5173/salao-do-ze` e o botão passou a exibir "Copiado!"; sem rolagem horizontal.
+- **Pendências:** Enviar a branch para a `main` (aguardando autorização); decidir se o mesmo atalho deve aparecer em outras telas do painel.
+
 ## 2026-12-16 — Ideia registrada: múltiplos serviços no mesmo agendamento
 
 - **Status:** Concluído (registro e documentação; nada implementado).

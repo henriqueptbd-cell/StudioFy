@@ -1,13 +1,16 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
     ArrowUpRight,
     CalendarClock,
     CalendarDays,
+    Check,
+    Copy,
     Scissors,
     Users,
 } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { listAdminAppointments } from '@/services/appointments';
 import { fetchAdminCustomers } from '@/services/customers';
@@ -17,11 +20,39 @@ import { DEFAULT_TZ, endOfZonedDayIso, todayInTimeZone, zonedToUtcIso } from '@/
 
 export const DashboardPage: React.FC = () => {
     const { user } = useAuth();
+    const [copied, setCopied] = useState(false);
 
     const { data: settings } = useQuery({
         queryKey: ['admin-settings'],
         queryFn: fetchTenantSettings,
     });
+
+    const storeName = settings?.tenant.name || 'Sua loja';
+    const storeSlug = settings?.tenant.slug;
+    const storeUrl =
+        storeSlug && typeof window !== 'undefined'
+            ? `${window.location.origin}/${storeSlug}`
+            : '';
+    const inviteText = storeUrl
+        ? `Agende seu horário no ${storeName}: ${storeUrl}`
+        : '';
+
+    useEffect(() => {
+        if (!copied) return;
+        const timer = window.setTimeout(() => setCopied(false), 2200);
+        return () => window.clearTimeout(timer);
+    }, [copied]);
+
+    const handleCopyInvite = async () => {
+        if (!inviteText) return;
+        try {
+            await navigator.clipboard.writeText(inviteText);
+            setCopied(true);
+            toast.success('Convite copiado com o nome e o link da loja.');
+        } catch {
+            toast.error('Não foi possível copiar. Copie o link manualmente.');
+        }
+    };
 
     const timeZone = settings?.tenant.timezone ?? DEFAULT_TZ;
     const today = todayInTimeZone(timeZone);
@@ -60,17 +91,39 @@ export const DashboardPage: React.FC = () => {
 
     return (
         <div>
-            <header className="mb-6">
-                <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">
-                    Painel
+            <section className="mb-6 overflow-hidden rounded-3xl bg-zinc-900 p-5 text-white shadow-sm md:p-6">
+                <p className="text-xs font-semibold uppercase tracking-widest text-zinc-300">
+                    Painel da loja
                 </p>
-                <h1 className="mt-1 text-3xl font-bold leading-tight tracking-tight text-zinc-950">
-                    Olá, {user?.name?.split(' ')[0] || 'Admin'} 👋
+                <h1 className="mt-1 break-words text-3xl font-bold leading-tight tracking-tight text-white">
+                    {storeName}
                 </h1>
-                <p className="mt-2 text-base text-zinc-600">
-                    Gerencie sua agenda e seus serviços em um só lugar.
+                {storeUrl ? (
+                    <p className="mt-2 break-all text-sm text-zinc-300">{storeUrl}</p>
+                ) : (
+                    <span className="mt-2 block h-4 w-56 max-w-full animate-pulse rounded bg-zinc-700" />
+                )}
+                <p className="mt-2 text-base text-zinc-300">
+                    Olá, {user?.name?.split(' ')[0] || 'Admin'} 👋
                 </p>
-            </header>
+                <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-sm text-zinc-300">
+                        O convite copia o nome da loja e o link para você enviar aos seus clientes.
+                    </p>
+                    <button
+                        type="button"
+                        onClick={handleCopyInvite}
+                        disabled={!storeUrl}
+                        aria-label={
+                            copied ? 'Convite copiado' : 'Copiar convite com nome e link da loja'
+                        }
+                        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-zinc-900 transition hover:bg-zinc-100 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                    >
+                        {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+                        {copied ? 'Copiado!' : 'Copiar convite'}
+                    </button>
+                </div>
+            </section>
 
             <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
                 <StatCard

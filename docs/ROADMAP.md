@@ -272,6 +272,10 @@ Console da Plataforma (apos piloto controlado)
 - [x] ADMIN pode atribuir um profissional ativo direto no cartao do agendamento `PENDENTE`/`CONFIRMADO`, sem abrir a edicao completa.
 - [ ] Exigir profissional na confirmacao (regra ainda nao aprovada).
 
+### Divulgacao da loja (implementada)
+
+- [x] Dashboard do ADMIN exibe o nome da loja no topo, o link publico e um botao que copia o convite com nome + link para enviar a novos clientes.
+
 ## Backlog pos-MVP
 
 ##### 📩 Convite de Profissionais via WhatsApp
