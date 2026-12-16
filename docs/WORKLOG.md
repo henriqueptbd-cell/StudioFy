@@ -17,13 +17,13 @@
 
 ## 2026-12-16 — Atribuição rápida de profissional no cartão do agendamento
 
-- **Status:** Concluído no código, na branch local `feat/atribuir-profissional` (ainda não enviada ao GitHub).
+- **Status:** Concluído e integrado à `main` em 2026-12-16.
 - **Pedido:** Pausar a branch `feat/relatorios` (a migration ainda não foi aplicada pelo proprietário) e seguir com as outras mudanças do plano.
 - **Contexto:** Para atribuir um profissional a um agendamento `PENDENTE`/`CONFIRMADO` era preciso abrir a edição completa. Além disso, o filtro de profissional da agenda listava também usuários `ADMIN` e profissionais inativos, embora a API só aceite profissionais ativos na atribuição.
 - **Decisão:** Adicionar um seletor "Atribuir" no cartão do agendamento, visível apenas para `ADMIN` em agendamentos `PENDENTE`/`CONFIRMADO` sem profissional, usando o `PATCH /api/v1/admin/appointments/:id` já existente. As opções são somente usuários `PROFESSIONAL` ativos. Não foi criada obrigatoriedade de profissional na confirmação, pois é uma regra de negócio ainda não aprovada. Nenhuma migration ou mudança de backend.
 - **Mudanças:** `frontend/src/pages/admin/AppointmentsPage.tsx` (seletor, mutação de atribuição, filtro corrigido para profissionais ativos); `docs/PLANO_REFINAMENTO.md`, `docs/ROADMAP.md` e esta entrada.
 - **Validação:** `npm run typecheck --prefix frontend`, `npm run lint --prefix frontend` (0 erros; 2 avisos `react-refresh` preexistentes) e `npm run build --prefix frontend` aprovados. Em Playwright/Chromium a 390×844, com APIs simuladas: o filtro de profissional mostrou apenas Ana e Bruno (não mostrou o ADMIN nem a profissional inativa); o ADMIN viu o seletor no cartão do agendamento `PENDENTE`, a mudança gerou um único `PATCH` com `professionalId`, o cartão passou a mostrar "Profissional: Ana Souza" e o seletor sumiu; um usuário `PROFESSIONAL` não viu o seletor e continuou vendo "Sem profissional atribuído". Sem rolagem horizontal.
-- **Pendências:** Enviar a branch para o GitHub (aguardando autorização); decidir se o profissional será obrigatório para confirmar um agendamento; os demais itens da Fase 2 (`FALTOU`, ADMIN como profissional) continuam pendentes de regra e migration.
+- **Pendências:** Decidir se o profissional será obrigatório para confirmar um agendamento; os demais itens da Fase 2 (`FALTOU`, ADMIN como profissional) continuam pendentes de regra e migration.
 
 ## 2026-12-16 — Cron de expiração está sendo pulado em produção
 
