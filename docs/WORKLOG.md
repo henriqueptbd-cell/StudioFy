@@ -7,23 +7,23 @@
 
 ## 2026-12-16 — Ajuda contextual flutuante e contato de suporte
 
-- **Status:** Concluído no código, na branch local `feat/dashboard-link-loja` (ainda não enviada ao GitHub).
+- **Status:** Concluído e integrado à `main` em 2026-12-16.
 - **Pedido:** Adicionar um botão flutuante com perguntas e respostas conforme a página em que o profissional está. Se não encontrar a resposta ou houver bug, ter um direcionamento direto para o suporte (celular/WhatsApp ou e-mail), mas deixando o contato como última opção para ele tentar se resolver primeiro.
 - **Contexto:** O painel não tinha ajuda dentro do produto; qualquer dúvida exigia suporte por fora. O painel é usado por ADMIN e PROFESSIONAL, com permissões diferentes.
 - **Decisão:** Criar o `HelpWidget` dentro do `AdminLayout`, com botão flutuante "Ajuda", perguntas específicas por rota (dashboard, agendamentos, serviços, equipe, clientes, relatórios e configurações) e dúvidas gerais. O contato fica no final, escondido atrás de "Ainda precisa de ajuda?", com WhatsApp e e-mail e mensagem pré-preenchida com a página atual. O painel não fecha ao clicar fora; fecha por X ou Esc. O conteúdo do painel ganhou padding inferior extra para não ficar atrás do botão flutuante.
 - **Mudanças:** Novo `frontend/src/components/admin/HelpWidget.tsx`; `frontend/src/layouts/AdminLayout.tsx`; `docs/ROADMAP.md` e esta entrada.
 - **Validação:** `npm run typecheck --prefix frontend`, `npm run lint --prefix frontend` (0 erros; 2 avisos `react-refresh` preexistentes) e `npm run build --prefix frontend` aprovados. Em Playwright/Chromium a 390×844, com APIs simuladas: o botão apareceu; o painel abriu como "Ajuda — Dashboard"; a pergunta específica da página e as gerais apareceram; o contato ficou escondido até expandir "Ainda precisa de ajuda?"; os links apontaram para `wa.me/5512991831380` e `mailto:henriqueptbd@gmail.com` com a página na mensagem; clique fora manteve o painel aberto; Esc fechou; ao ir para Agendamentos, apareceu a pergunta específica de agendamentos e não a do dashboard; nenhum erro de página.
-- **Pendências:** Enviar a branch para a `main` (aguardando autorização). O contato de suporte está fixo no código do frontend; para trocar no futuro, basta alterar as constantes do componente.
+- **Pendências:** O contato de suporte está fixo no código do frontend; para trocar no futuro, basta alterar as constantes do componente.
 
 ## 2026-12-16 — Destaque da loja e cópia do convite no dashboard
 
-- **Status:** Concluído no código, na branch local `feat/dashboard-link-loja` (ainda não enviada ao GitHub).
+- **Status:** Concluído e integrado à `main` em 2026-12-16.
 - **Pedido:** No painel do administrador do negócio, facilitar o envio do link da loja para novos clientes, com um botão que copie o link e dê destaque ao nome da loja no topo da página.
 - **Contexto:** O dashboard mostrava apenas a saudação do usuário e não tinha um atalho para divulgar a página pública. O estabelecimento já carrega `name` e `slug` nas configurações, e a página pública fica em `/{slug}`.
 - **Decisão:** Substituir o cabeçalho da saudação por um bloco escuro no topo com o nome da loja como título, o link público, a saudação do usuário e o botão "Copiar convite". O botão copia `Agende seu horário no <nome>: <link>` e mostra o estado "Copiado!" por alguns segundos; falha de clipboard gera aviso. O link é derivado de `window.location.origin` + slug, sem URL fixa.
 - **Mudanças:** `frontend/src/pages/admin/DashboardPage.tsx`; `docs/ROADMAP.md` e esta entrada.
 - **Validação:** `npm run typecheck --prefix frontend`, `npm run lint --prefix frontend` (0 erros; 2 avisos `react-refresh` preexistentes) e `npm run build --prefix frontend` aprovados. Em Playwright/Chromium a 390×844, com APIs simuladas: o nome "Salão do Zé" apareceu como título, o link público foi exibido, o clique copiou exatamente `Agende seu horário no Salão do Zé: http://127.0.0.1:5173/salao-do-ze` e o botão passou a exibir "Copiado!"; sem rolagem horizontal.
-- **Pendências:** Enviar a branch para a `main` (aguardando autorização); decidir se o mesmo atalho deve aparecer em outras telas do painel.
+- **Pendências:** Decidir se o mesmo atalho deve aparecer em outras telas do painel.
 
 ## 2026-12-16 — Ideia registrada: múltiplos serviços no mesmo agendamento
 
