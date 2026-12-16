@@ -5,6 +5,16 @@
 > permite que uma nova sessão entenda o que foi pedido, o que foi decidido e por quê,
 > sem depender do histórico do chat.
 
+## 2026-12-16 — Limitação de agenda única com vários profissionais
+
+- **Status:** Análise registrada; nada implementado.
+- **Pedido:** Entender para quem vai o WhatsApp do agendamento público quando a loja tem dois profissionais, já que o cliente não escolhe profissional, e como tratar melhor essa escolha.
+- **Contexto:** Confirmei no código que o trigger de conflito e as consultas de disponibilidade bloqueiam sobreposição por tenant, não por profissional. Com isso, dois profissionais não conseguem atender ao mesmo tempo. O botão de WhatsApp pós-agendamento abre o número da loja (`tenants.phone`) e não envia nada automaticamente; não há escolha aleatória nem telefone de profissional. O cliente público não escolhe profissional e não existe vínculo cliente-profissional. Serviços são da loja e não têm vínculo com profissional.
+- **Decisão:** Não alterar o fluxo agora. Registrar três opções: (A) balcão único da loja, ainda exigindo conflito por profissional para atendimentos simultâneos; (B) cliente escolhe o profissional no agendamento; (C) distribuição automática. Para B/C seriam necessárias mudanças no trigger/consultas de conflito (migration), na consulta de horários, no fluxo público e, se o contato for direto com o profissional, telefone + opt-in e regra de notificação. Recomendado resolver conflito por profissional antes de escolher a etapa de profissional; no curto prazo, deixar explícito que o WhatsApp é da loja.
+- **Mudanças:** Novo `docs/IDEIA_AGENDA_MULTIPROFISSIONAL.md`; item no backlog do `docs/ROADMAP.md`; esta entrada.
+- **Validação:** Revisão do trigger em `database/constraints.sql`, do caso de uso de criação, da consulta de slots e do fluxo público; nenhum teste necessário.
+- **Pendências:** Decidir se dois profissionais precisam atender simultaneamente; se sim, escolher entre B (cliente escolhe), C (distribuição automática) ou A com conflito por profissional; definir se a mensagem vai para a loja ou para o profissional e quem autoriza contato público.
+
 ## 2026-12-16 — Ideia registrada: ajuda na página pública de agendamento
 
 - **Status:** Concluído (registro e documentação; nada implementado).

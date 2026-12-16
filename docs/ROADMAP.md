@@ -310,4 +310,5 @@ Console da Plataforma (apos piloto controlado)
 - [ ] Reagendamento pelo cliente.
 - [ ] Multiplos servicos no mesmo agendamento (ex.: corte + barba + bigode), com preco e duracao totais; analise em `docs/IDEIA_MULTIPLOS_SERVICOS.md`.
 - [ ] Ajuda na pagina publica de agendamento, com FAQ e contato direto; decidir entre WhatsApp da loja ou lista de contatos com opt-in (ver `docs/IDEIA_AJUDA_PUBLICA.md`).
+- [ ] Agenda com varios profissionais: permitir atendimentos simultaneos por profissional, escolha do profissional pelo cliente ou distribuicao automatica, e contato/telefone do profissional com opt-in (ver `docs/IDEIA_AGENDA_MULTIPROFISSIONAL.md`).
 - [ ] Historico detalhado e relatorios financeiros.
