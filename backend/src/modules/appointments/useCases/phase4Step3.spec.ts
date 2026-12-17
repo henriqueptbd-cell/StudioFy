@@ -153,7 +153,7 @@ describe('Suite de Testes de Integração - FASE 4 (Passo 3 - Fluxo de Agendamen
                 .send({ active: false }),
             request(app).post('/api/v1/admin/team')
                 .set('Authorization', `Bearer ${professionalToken}`)
-                .send({ name: 'Não autorizado', email: 'denied@flow.com', password: 'senha_segura_123', role: 'PROFESSIONAL' }),
+                .send({ name: 'Não autorizado', email: 'denied@flow.com', phone: '11999998888', password: 'senha_segura_123', role: 'PROFESSIONAL' }),
             request(app).patch(`/api/v1/admin/team/${professionalId}`)
                 .set('Authorization', `Bearer ${professionalToken}`)
                 .send({ active: false }),

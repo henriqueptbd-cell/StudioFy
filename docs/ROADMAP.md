@@ -31,10 +31,15 @@ Console da Plataforma (apos piloto controlado)
 ## FASE 0: Escopo e regras do MVP
 
 > **Objetivo:** eliminar ambiguidades antes de implementar o calculo de horarios.
+>
+> **Revisao 2026-12-16:** o cliente passou a escolher o profissional no agendamento
+> publico e o conflito passou a ser por profissional. As linhas de escopo abaixo
+> foram atualizadas para refletir a decisao vigente; o restante do roadmap mantem
+> o registro das decisoes historicas.
 
-- [x] Confirmar o escopo: um tenant por operacao, com servicos, horarios gerais e agenda unica unificada.
-- [x] Definir que o cliente nao escolhe a profissional; a distribuicao e responsabilidade interna do estabelecimento.
-- [x] Definir que profissionais acessam a area autenticada para visualizar a agenda geral e confirmar ou recusar solicitacoes.
+- [x] Confirmar o escopo: um tenant por operacao, com servicos, horarios gerais e agenda por profissional.
+- [x] Definir que o cliente escolhe o profissional ativo no agendamento publico; pedidos sem profissional ficam para o ADMIN distribuir.
+- [x] Definir que profissionais acessam a area autenticada para visualizar a propria agenda e confirmar ou recusar solicitacoes atribuidas a eles.
 - [x] Definir o fuso horario do tenant como IANA, com padrao inicial `America/Sao_Paulo`.
 - [x] Definir o armazenamento de agendamentos em UTC usando `TIMESTAMPTZ`; a API converte pelo timezone do tenant e o frontend exibe o horario local.
 - [x] Definir o intervalo base dos slots como 30 minutos.
@@ -42,16 +47,16 @@ Console da Plataforma (apos piloto controlado)
 - [x] Definir antecedencia minima de 2 horas, abertura publica padrao de 30 dias (configuravel ate 90 dias) e inicio baseado em `open_time`.
 - [x] Definir que uma solicitacao `PENDENTE` bloqueia o horario.
 - [x] Definir expiracao automatica do `PENDENTE` em 12 horas ou 1 hora antes do inicio, o que ocorrer primeiro, transicionando para `CANCELADO`.
-- [x] Definir que o MVP usa somente os horarios globais do estabelecimento; disponibilidade individual fica para o pos-MVP.
+- [x] Definir que o MVP usa os horarios globais de funcionamento; a disponibilidade considera a agenda de cada profissional.
 - [x] Definir que nao havera reagendamento pelo sistema no MVP.
 - [x] Definir que o cliente solicita cancelamento pelo WhatsApp; profissional ou admin pode cancelar pelo painel a qualquer momento.
 - [x] Registrar os criterios de aceite do fluxo principal e das transicoes de status abaixo.
 
 ### Decisoes consolidadas
 
-- O tenant possui uma agenda unica. O cliente nunca escolhe profissional durante o agendamento.
+- O tenant possui uma agenda por profissional. O cliente escolhe um profissional ativo durante o agendamento publico; pedidos sem profissional ficam para o ADMIN distribuir.
 - O slot inicial avancara em blocos de 30 minutos, mas o conflito sera calculado por sobreposicao entre `start_time` e `end_time`.
-- A disponibilidade publica considera `schedule_configs`, agendamentos `PENDENTE` e `CONFIRMADO`, antecedencia minima e a janela inclusiva configurada por tenant; ADMIN/PROFESSIONAL podem agendar assistidamente fora dela.
+- A disponibilidade publica considera `schedule_configs`, agendamentos `PENDENTE` e `CONFIRMADO` do profissional escolhido (e os sem profissional), antecedencia minima e a janela inclusiva configurada por tenant; ADMIN/PROFESSIONAL podem agendar assistidamente fora dela.
 
 ## FASE 1: Fundacao do projeto
 
@@ -289,6 +294,25 @@ Console da Plataforma (apos piloto controlado)
 - [ ] Exigir profissional na confirmacao (regra ainda nao aprovada).
 - [ ] Separar "acesso ao painel" de "atende clientes" (ex.: dono continua ADMIN, mas para de atender) — precisa de campo/regra propria.
 
+### Escolha de profissional no agendamento publico (implementada)
+
+- [x] Etapa "Profissional" no fluxo publico, listando somente `ADMIN` e `PROFESSIONAL` ativos, com id e nome (sem e-mail ou telefone).
+- [x] O agendamento publico salva o profissional escolhido; o pedido ja aparece na agenda dele.
+- [x] Conflito e disponibilidade por profissional: profissionais diferentes podem atender no mesmo horario; o mesmo profissional e pedidos sem profissional bloqueiam a sobreposicao.
+- [x] A disponibilidade do agendamento assistido considera o profissional selecionado.
+- [x] Regra de conflito atualizada no trigger `check_appointment_conflict` e nas consultas da API; sem tabela ou coluna nova.
+- [ ] Horario de trabalho individual por profissional (hoje o expediente ainda e o global do estabelecimento).
+
+### Telefone e contato publico (implementada na branch)
+
+- [x] Telefone/WhatsApp obrigatorio no cadastro e na edicao da Equipe; o admin criado no provisionamento recebe o telefone da loja.
+- [x] Migration `0005_users_phone.sql` adiciona `users.phone` e preenche os usuarios existentes com o telefone da loja (ainda nao aplicada em producao).
+- [x] Contato publico usa o telefone do profissional escolhido; sem escolha, usa o primeiro `ADMIN` ativo (principal), com fallback para o telefone da loja.
+- [x] Ajuda publica com FAQ e botao de WhatsApp; a confirmacao do agendamento usa o mesmo contato resolvido.
+- [x] O envio pelo WhatsApp continua manual via link `wa.me`.
+- [ ] Envio automatico de mensagens via API oficial do WhatsApp.
+- [ ] Revisar a regra de exposicao do telefone (hoje fica publico depois que o cliente seleciona o profissional).
+
 ## Backlog pos-MVP
 
 ##### 📩 Convite de Profissionais via WhatsApp
@@ -305,10 +329,7 @@ Console da Plataforma (apos piloto controlado)
 
 - [ ] Notificacoes automaticas via API oficial do WhatsApp.
 - [ ] Pagamentos online de sinal ou reserva.
-- [ ] Escolha de profissional pelo cliente.
-- [ ] Disponibilidade individual por profissional.
+- [ ] Horario de trabalho individual por profissional (o conflito de agenda ja e por profissional).
 - [ ] Reagendamento pelo cliente.
 - [ ] Multiplos servicos no mesmo agendamento (ex.: corte + barba + bigode), com preco e duracao totais; analise em `docs/IDEIA_MULTIPLOS_SERVICOS.md`.
-- [ ] Ajuda na pagina publica de agendamento, com FAQ e contato direto; decidir entre WhatsApp da loja ou lista de contatos com opt-in (ver `docs/IDEIA_AJUDA_PUBLICA.md`).
-- [ ] Agenda com varios profissionais: permitir atendimentos simultaneos por profissional, escolha do profissional pelo cliente ou distribuicao automatica, e contato/telefone do profissional com opt-in (ver `docs/IDEIA_AGENDA_MULTIPROFISSIONAL.md`).
 - [ ] Historico detalhado e relatorios financeiros.

@@ -80,8 +80,9 @@ export const EditAppointmentDialog: React.FC<EditAppointmentDialogProps> = ({
     isLoading: slotsLoading,
     error: slotsError,
   } = useQuery({
-    queryKey: ['edit-appointment-slots', appointment.id, date, serviceId],
-    queryFn: () => fetchAdminAvailableSlots(date, serviceId, appointment.id),
+    queryKey: ['edit-appointment-slots', appointment.id, date, serviceId, professionalId],
+    queryFn: () =>
+      fetchAdminAvailableSlots(date, serviceId, appointment.id, professionalId || undefined),
     enabled: Boolean(date && serviceId),
     staleTime: 30_000,
   });
@@ -261,7 +262,11 @@ export const EditAppointmentDialog: React.FC<EditAppointmentDialogProps> = ({
               </span>
               <select
                 value={professionalId}
-                onChange={(event) => setProfessionalId(event.target.value)}
+                onChange={(event) => {
+                  setProfessionalId(event.target.value);
+                  setSelectedSlot('');
+                  setSaveError('');
+                }}
                 disabled={teamLoading || professionals.length === 0}
                 className="h-12 w-full rounded-xl border border-zinc-200 bg-white px-3 text-base text-zinc-800 outline-none transition-colors focus:border-zinc-500 disabled:bg-zinc-50"
               >

@@ -1,7 +1,15 @@
 # Agenda com vários profissionais — problema e opções
 
 **Data:** 2026-12-16
-**Status:** análise registrada; nada implementado.
+**Status:** implementada na branch `feat/agenda-por-profissional` em 2026-12-16:
+agenda/conflito, etapa pública, telefone obrigatório e contato público. O envio
+automático de mensagens e o horário individual por profissional seguem pendentes.
+
+> **Atualização 2026-12-16:** o fluxo público agora tem a etapa "Profissional" e o
+> conflito de horário é por profissional. O cliente fala com o profissional escolhido
+> pelo link de WhatsApp da ajuda pública e da confirmação; sem escolha, o contato é o
+> principal da loja. O texto abaixo é o registro histórico da análise que originou a
+> decisão.
 
 ## Situação atual
 

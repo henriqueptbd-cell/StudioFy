@@ -12,6 +12,14 @@ const paramsSchema = z.object({
 
 const updateTeamMemberSchema = z.object({
   name: z.string().trim().min(2, 'Nome do profissional é obrigatório').optional(),
+  phone: z
+    .string()
+    .trim()
+    .transform((value) => value.replace(/\D/g, ''))
+    .refine((value) => value.length >= 10 && value.length <= 11, {
+      message: 'Telefone deve conter DDD e ter 10 ou 11 dígitos',
+    })
+    .optional(),
   role: z.enum(['ADMIN', 'PROFESSIONAL']).optional(),
   active: z.boolean().optional(),
   password: z.string().min(6, 'A senha deve ter no mínimo 6 caracteres').optional(),
@@ -90,6 +98,7 @@ export class UpdateTeamMemberController {
         .update(users)
         .set({
           ...(data.name !== undefined ? { name: data.name } : {}),
+          ...(data.phone !== undefined ? { phone: data.phone } : {}),
           ...(data.role !== undefined ? { role: data.role } : {}),
           ...(data.active !== undefined ? { active: data.active } : {}),
           ...(passwordHash ? { passwordHash } : {}),
@@ -100,6 +109,7 @@ export class UpdateTeamMemberController {
           id: users.id,
           name: users.name,
           email: users.email,
+          phone: users.phone,
           role: users.role,
           active: users.active,
           createdAt: users.createdAt,

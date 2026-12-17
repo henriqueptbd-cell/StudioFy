@@ -382,6 +382,22 @@ describe('PATCH /api/v1/admin/appointments/:id — edição de agendamento', () 
     expect(response.body.data.professionalId).toBe(adminId);
   });
 
+  it('permite editar um profissional com outro atendimento no mesmo horário e bloqueia o mesmo profissional', async () => {
+    const first = await insertAppointment({ dayOffset: 11, professionalId: professional1Id });
+    const second = await insertAppointment({ dayOffset: 11, professionalId: professional2Id });
+
+    const editFirst = await patchAs(first.id, { serviceId: longServiceId }, adminToken);
+    expect(editFirst.status).toBe(200);
+
+    const assignSecondToFirst = await patchAs(
+      second.id,
+      { professionalId: professional1Id },
+      adminToken,
+    );
+    expect(assignSecondToFirst.status).toBe(409);
+    expect(assignSecondToFirst.body.error.code).toBe('SLOT_UNAVAILABLE');
+  });
+
   it('ADMIN troca, remove e rejeita profissional de outro tenant', async () => {
     const appointment = await insertAppointment({
       dayOffset: 6,

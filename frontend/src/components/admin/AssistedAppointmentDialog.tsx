@@ -100,13 +100,21 @@ export const AssistedAppointmentDialog: React.FC<AssistedAppointmentDialogProps>
   });
   const professionals = team.filter((member) => member.active);
   const timezone = settings?.tenant.timezone || DEFAULT_TZ;
+  const slotsProfessionalId = isAdmin ? professionalId : user?.id;
   const {
     data: slotsData,
     isLoading: slotsLoading,
     error: slotsError,
   } = useQuery({
-    queryKey: ['assisted-appointment-slots', user?.tenantId, date, serviceId],
-    queryFn: () => fetchAdminAvailableSlots(date, serviceId),
+    queryKey: [
+      'assisted-appointment-slots',
+      user?.tenantId,
+      date,
+      serviceId,
+      slotsProfessionalId,
+    ],
+    queryFn: () =>
+      fetchAdminAvailableSlots(date, serviceId, undefined, slotsProfessionalId || undefined),
     enabled: Boolean(user?.tenantId && date && serviceId),
     staleTime: 30_000,
   });
@@ -422,11 +430,15 @@ export const AssistedAppointmentDialog: React.FC<AssistedAppointmentDialogProps>
               </span>
               <select
                 value={professionalId}
-                onChange={(event) => setProfessionalId(event.target.value)}
+                onChange={(event) => {
+                  setProfessionalId(event.target.value);
+                  setSelectedSlot('');
+                  setSaveError('');
+                }}
                 disabled={teamLoading || professionals.length === 0}
                 className="h-12 w-full rounded-xl border border-zinc-200 bg-white px-3 text-base text-zinc-800 outline-none transition-colors focus:border-zinc-500 disabled:bg-zinc-50"
               >
-                <option value="">Atribuição automática</option>
+                <option value="">Sem profissional (distribuir depois)</option>
                 {professionals.map((member: TeamMember) => (
                   <option key={member.id} value={member.id}>
                     {member.name}

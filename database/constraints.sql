@@ -77,14 +77,22 @@ BEGIN
     END IF;
   END IF;
 
-  -- Verifica sobreposicao apenas para PENDENTE e CONFIRMADO
+  -- Verifica sobreposicao apenas para PENDENTE e CONFIRMADO. Um agendamento
+  -- com profissional conflita com a agenda desse profissional e com pedidos
+  -- ainda sem profissional; profissionais diferentes podem atender em paralelo.
+  -- Um pedido sem profissional continua bloqueando qualquer sobreposicao.
   SELECT COUNT(*) INTO conflict_count
   FROM appointments a
   WHERE a.tenant_id = NEW.tenant_id
     AND a.id <> COALESCE(NEW.id, '00000000-0000-0000-0000-000000000000'::uuid)
     AND a.status IN ('PENDENTE', 'CONFIRMADO')
     AND a.start_time < NEW.end_time
-    AND a.end_time > NEW.start_time;
+    AND a.end_time > NEW.start_time
+    AND (
+      NEW.professional_id IS NULL
+      OR a.professional_id IS NULL
+      OR a.professional_id = NEW.professional_id
+    );
 
   IF conflict_count > 0 THEN
     RAISE EXCEPTION 'Horario em conflito com outro agendamento';

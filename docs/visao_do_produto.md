@@ -282,22 +282,31 @@ As transições entre estados deverão ser controladas pelas regras de negócio 
 
 ---
 
-## 7. Escolha da Profissional
+## 7. Escolha do Profissional
 
-O cliente não deverá precisar escolher uma profissional durante o agendamento.
+Decisão revista em 2026-12-16: o cliente escolhe o profissional durante o agendamento
+público, entre os usuários ativos `ADMIN` e `PROFESSIONAL` do estabelecimento. A
+escolha acontece depois do serviço e antes do horário; o pedido já nasce atribuído.
 
-Essa decisão foi tomada para permitir que o mesmo fluxo funcione para estabelecimentos com:
+Cada profissional tem a própria agenda para conflito e disponibilidade. Profissionais
+diferentes podem atender no mesmo horário. O mesmo profissional não pode ter dois
+atendimentos sobrepostos. Pedidos sem profissional (por exemplo, no agendamento
+assistido sem atribuição) continuam bloqueando qualquer sobreposição e ficam para o
+`ADMIN` distribuir.
 
-- uma profissional;
-- duas profissionais;
-- várias profissionais.
+O catálogo de serviços continua sendo da loja: qualquer profissional ativo pode
+atender qualquer serviço ativo. O horário de funcionamento também continua sendo o
+geral do estabelecimento; ainda não há horário de trabalho individual por profissional.
 
-A distribuição do atendimento ficará sob responsabilidade do estabelecimento.
-
-Isso também permite que o sistema evolua posteriormente para regras mais sofisticadas de distribuição de agenda, caso sejam necessárias.
-
-No MVP, a disponibilidade individual por profissional fica fora do fluxo público
-até que essa regra seja definida. O roadmap trata essa decisão na Fase 0.
+O telefone/WhatsApp é obrigatório no cadastro de todo membro da equipe. O admin
+criado no provisionamento recebe o telefone da loja como telefone inicial, e os
+usuários existentes são preenchidos com o telefone da loja na migration. O contato
+público do agendamento usa o telefone do profissional selecionado; se nenhum
+profissional foi selecionado, usa o primeiro `ADMIN` ativo (o principal da loja),
+com fallback para o telefone do estabelecimento. O botão de ajuda público e a
+confirmação do agendamento usam esse contato. O envio pelo WhatsApp continua sendo
+manual pelo cliente por meio de um link; o StudioFy ainda não envia mensagens
+automaticamente.
 
 ---
 

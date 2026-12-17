@@ -1,6 +1,6 @@
 import { and, eq, gt, inArray, lt, ne } from 'drizzle-orm';
 import { db, withTenant } from '../../../../db/client.js';
-import { tenants, services, scheduleConfigs, appointments } from '../../../../db/schema.js';
+import { tenants, services, scheduleConfigs, appointments, users } from '../../../../db/schema.js';
 import { AppError } from '../../../../shared/errors/AppError.js';
 import {
   addDaysToIsoDate,
@@ -8,16 +8,19 @@ import {
   todayInTimezone,
   zonedToUtc,
 } from '../../../../shared/utils/timezone.js';
+import { professionalConflictCondition } from '../../../../shared/utils/appointmentConflict.js';
 
 interface IPublicRequest {
   slug: string;
   dateStr: string;
   serviceId: string;
+  professionalId?: string;
 }
 interface IAssistedRequest {
   tenantId: string;
   dateStr: string;
   serviceId: string;
+  professionalId?: string;
   excludeAppointmentId?: string;
 }
 interface ITenantForSlots {
@@ -47,7 +50,7 @@ function toHHMM(totalMinutes: number): string {
 
 export class GetAvailableSlotsUseCase {
   /** Endpoint público: sempre aplica o limite atual da janela de agendamento pública. */
-  async execute({ slug, dateStr, serviceId }: IPublicRequest): Promise<string[]> {
+  async execute({ slug, dateStr, serviceId, professionalId }: IPublicRequest): Promise<string[]> {
     this.validateDate(dateStr);
     const [tenant] = await db
       .select({
@@ -61,7 +64,7 @@ export class GetAvailableSlotsUseCase {
     if (!tenant || tenant.status !== 'ACTIVE') {
       throw new AppError('Estabelecimento não encontrado', 404, 'TENANT_NOT_FOUND');
     }
-    return this.findSlots(tenant, dateStr, serviceId, true);
+    return this.findSlots(tenant, dateStr, serviceId, true, undefined, professionalId);
   }
 
   /** Endpoint assistido: tenantId deve vir do JWT; não consulta nem aplica a janela pública. */
@@ -69,6 +72,7 @@ export class GetAvailableSlotsUseCase {
     tenantId,
     dateStr,
     serviceId,
+    professionalId,
     excludeAppointmentId,
   }: IAssistedRequest): Promise<string[]> {
     this.validateDate(dateStr);
@@ -86,7 +90,14 @@ export class GetAvailableSlotsUseCase {
     if (!tenant || tenant.status !== 'ACTIVE') {
       throw new AppError('Estabelecimento não encontrado', 404, 'TENANT_NOT_FOUND');
     }
-    return this.findSlots(tenant, dateStr, serviceId, false, excludeAppointmentId);
+    return this.findSlots(
+      tenant,
+      dateStr,
+      serviceId,
+      false,
+      excludeAppointmentId,
+      professionalId,
+    );
   }
 
   private validateDate(dateStr: string): void {
@@ -102,6 +113,7 @@ export class GetAvailableSlotsUseCase {
     serviceId: string,
     enforcePublicWindow: boolean,
     excludeAppointmentId?: string,
+    professionalId?: string,
   ): Promise<string[]> {
     const requestedDate = new Date(`${dateStr}T00:00:00.000Z`);
     const today = todayInTimezone(tenant.timezone);
@@ -128,6 +140,28 @@ export class GetAvailableSlotsUseCase {
     );
     if (!service || !service.active) {
       throw new AppError('Serviço não encontrado ou inativo', 404, 'SERVICE_NOT_FOUND');
+    }
+
+    if (professionalId) {
+      const [professional] = await withTenant(tenant.id, (tx) =>
+        tx
+          .select({ id: users.id })
+          .from(users)
+          .where(
+            and(
+              eq(users.id, professionalId),
+              eq(users.tenantId, tenant.id),
+              eq(users.active, true),
+            ),
+          ),
+      );
+      if (!professional) {
+        throw new AppError(
+          'Profissional não encontrado ou inativo',
+          404,
+          'PROFESSIONAL_NOT_FOUND',
+        );
+      }
     }
 
     const timezone = tenant.timezone;
@@ -158,6 +192,7 @@ export class GetAvailableSlotsUseCase {
             lt(appointments.startTime, dayEnd),
             gt(appointments.endTime, dayStart),
             ...(excludeAppointmentId ? [ne(appointments.id, excludeAppointmentId)] : []),
+            professionalConflictCondition(professionalId),
           ),
         ),
     );

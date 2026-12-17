@@ -15,10 +15,12 @@ import {
   utcToZoned,
   zonedToUtc,
 } from '../../../../shared/utils/timezone.js';
+import { professionalConflictCondition } from '../../../../shared/utils/appointmentConflict.js';
 
 interface IPublicRequest {
   slug: string;
   serviceId: string;
+  professionalId?: string;
   startTimeIso: string;
   customerName: string;
   customerPhone: string;
@@ -69,7 +71,14 @@ function toHHMM(value: string): string {
 
 export class CreateAppointmentUseCase {
   /** Fluxo público: mantém cadastro por nome/telefone e status PENDENTE. */
-  async execute({ slug, serviceId, startTimeIso, customerName, customerPhone }: IPublicRequest) {
+  async execute({
+    slug,
+    serviceId,
+    professionalId,
+    startTimeIso,
+    customerName,
+    customerPhone,
+  }: IPublicRequest) {
     const [tenant] = await db
       .select({ id: tenants.id, status: tenants.status })
       .from(tenants)
@@ -84,7 +93,7 @@ export class CreateAppointmentUseCase {
       startTimeIso,
       customer: { name: customerName, phone: customerPhone },
       status: 'PENDENTE',
-      professionalId: null,
+      professionalId: professionalId ?? null,
       enforcePublicWindow: true,
     });
   }
@@ -218,6 +227,26 @@ export class CreateAppointmentUseCase {
         );
       }
 
+      if (professionalId) {
+        const [professional] = await tx
+          .select({ id: users.id })
+          .from(users)
+          .where(
+            and(
+              eq(users.id, professionalId),
+              eq(users.tenantId, tenantId),
+              eq(users.active, true),
+            ),
+          );
+        if (!professional) {
+          throw new AppError(
+            'Profissional não encontrado ou inativo',
+            404,
+            'PROFESSIONAL_NOT_FOUND',
+          );
+        }
+      }
+
       const conflictingAppointments = await tx
         .select({ id: appointments.id })
         .from(appointments)
@@ -226,6 +255,7 @@ export class CreateAppointmentUseCase {
             eq(appointments.tenantId, tenantId),
             inArray(appointments.status, ['PENDENTE', 'CONFIRMADO']),
             sql`${appointments.startTime} < ${endTime} AND ${appointments.endTime} > ${startTime}`,
+            professionalConflictCondition(professionalId),
           ),
         );
       if (conflictingAppointments.length > 0) {
@@ -268,26 +298,6 @@ export class CreateAppointmentUseCase {
             throw new AppError('Não foi possível criar o cliente', 500, 'CUSTOMER_CREATION_FAILED');
           }
           customerId = newCustomer.id;
-        }
-      }
-
-      if (professionalId) {
-        const [professional] = await tx
-          .select({ id: users.id })
-          .from(users)
-          .where(
-            and(
-              eq(users.id, professionalId),
-              eq(users.tenantId, tenantId),
-              eq(users.active, true),
-            ),
-          );
-        if (!professional) {
-          throw new AppError(
-            'Profissional não encontrado ou inativo',
-            404,
-            'PROFESSIONAL_NOT_FOUND',
-          );
         }
       }
 

@@ -2,13 +2,15 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check, Send, ArrowLeft, RotateCcw } from 'lucide-react';
 import { useBooking } from '@/contexts/BookingContext';
+import { usePublicContact } from '@/hooks/useTenant';
 import { PublicFooter } from '@/components/public/PublicFooter';
 import { Button } from '@/components/ui/Button';
 import { BrandMark } from '@/components/ui/BrandMark';
 import { buildWhatsAppLink } from '@/utils/format';
 
 export const SuccessConfirmationPage: React.FC = () => {
-    const { tenant, slug, confirmation, reset } = useBooking();
+    const { tenant, slug, professional, confirmation, reset } = useBooking();
+    const { data: contact } = usePublicContact(slug, professional?.id ?? null);
     const navigate = useNavigate();
 
     if (!tenant || !confirmation) {
@@ -28,14 +30,18 @@ export const SuccessConfirmationPage: React.FC = () => {
         );
     }
 
+    const professionalText = confirmation.professionalName
+        ? ` com ${confirmation.professionalName}`
+        : '';
     const waMessage =
         `Olá! Me chamo ${confirmation.customerName}. ` +
-        `Acabei de solicitar um agendamento de ${confirmation.serviceName} ` +
+        `Acabei de solicitar um agendamento de ${confirmation.serviceName}${professionalText} ` +
         `para ${confirmation.dateTimeLabel}.`;
-    const waHref = buildWhatsAppLink(
-        confirmation.tenantPhone || tenant.phone || '',
-        waMessage
-    );
+    const contactPhone = contact?.phone || confirmation.tenantPhone || tenant.phone || '';
+    const waHref = buildWhatsAppLink(contactPhone, waMessage);
+    const contactLabel = professional
+        ? `Falar com ${contact?.name ?? confirmation.professionalName ?? 'o profissional'} no WhatsApp`
+        : 'Falar com a loja no WhatsApp';
 
     const restart = () => {
         reset();
@@ -86,6 +92,9 @@ export const SuccessConfirmationPage: React.FC = () => {
 
                     <div className="mt-6 divide-y divide-zinc-100 rounded-2xl bg-zinc-50 text-left">
                         <DetailRow label="Serviço" value={confirmation.serviceName} />
+                        {confirmation.professionalName && (
+                            <DetailRow label="Profissional" value={confirmation.professionalName} />
+                        )}
                         <DetailRow label="Data e hora" value={confirmation.dateTimeLabel} />
                         <DetailRow label="Cliente" value={confirmation.customerName} />
                     </div>
@@ -99,7 +108,7 @@ export const SuccessConfirmationPage: React.FC = () => {
                             backgroundColor: tenant.primaryColor || 'var(--primary-color)',
                         }}
                     >
-                        <Send className="size-4" /> Enviar mensagem no WhatsApp
+                        <Send className="size-4" /> {contactLabel}
                     </a>
 
                     <Button

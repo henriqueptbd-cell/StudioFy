@@ -11,6 +11,7 @@ import {
   todayInTimezone,
   DEFAULT_TZ,
 } from '../../../../shared/utils/timezone.js';
+import { normalizeLocalPhone } from '../../../../shared/utils/phone.js';
 
 const provisionSchema = z.object({
   tenant: z.object({
@@ -74,6 +75,7 @@ export class ProvisionTenantController {
           tenantId: newTenant.id,
           name: adminData.name,
           email: adminData.email,
+          phone: normalizeLocalPhone(tenantData.phone),
           passwordHash,
           role: 'ADMIN',
         })

@@ -35,7 +35,7 @@ export const LandingPage: React.FC = () => {
                         </span>
                     </h2>
                     <p className="mt-4 text-base leading-7 text-zinc-600">
-                        Escolha um serviço, selecione o dia e o horário disponível e
+                        Escolha um serviço, o profissional, o dia e o horário disponível e
                         pronto. Sem cadastro — apenas seu nome e WhatsApp para a
                         confirmação.
                     </p>

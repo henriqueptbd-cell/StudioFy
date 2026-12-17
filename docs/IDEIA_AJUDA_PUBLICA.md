@@ -1,7 +1,13 @@
 # Ideia — ajuda e contato na página pública de agendamento
 
 **Data:** 2026-12-16
-**Status:** ideia registrada; nada implementado.
+**Status:** implementada na branch `feat/agenda-por-profissional` em 2026-12-16.
+
+> **Atualização 2026-12-16:** a ajuda pública foi implementada com FAQ e link de
+> WhatsApp. O contato é o profissional escolhido no agendamento; se nenhum foi
+> escolhido, é o primeiro `ADMIN` ativo (principal da loja), com fallback para o
+> telefone do estabelecimento. O envio automático de WhatsApp não faz parte desta
+> etapa.
 
 ## Pedido
 

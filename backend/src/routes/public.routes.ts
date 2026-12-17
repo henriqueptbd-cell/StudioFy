@@ -21,6 +21,14 @@ publicRoutes.get('/api/v1/public/tenants/:slug/services', publicRateLimiter, (re
     getPublicTenantController.getServices(req, res).catch(next);
 });
 
+publicRoutes.get('/api/v1/public/tenants/:slug/professionals', publicRateLimiter, (req, res, next) => {
+    getPublicTenantController.getProfessionals(req, res).catch(next);
+});
+
+publicRoutes.get('/api/v1/public/tenants/:slug/contact', publicRateLimiter, (req, res, next) => {
+    getPublicTenantController.getContact(req, res).catch(next);
+});
+
 publicRoutes.get('/api/v1/public/tenants/:slug/slots', publicRateLimiter, (req, res, next) => {
     getAvailableSlotsController.handle(req, res).catch(next);
 });

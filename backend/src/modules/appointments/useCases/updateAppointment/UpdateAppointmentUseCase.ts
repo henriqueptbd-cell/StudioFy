@@ -9,6 +9,7 @@ import {
 } from '../../../../db/schema.js';
 import { AppError } from '../../../../shared/errors/AppError.js';
 import { utcToZoned, zonedToUtc } from '../../../../shared/utils/timezone.js';
+import { professionalConflictCondition } from '../../../../shared/utils/appointmentConflict.js';
 
 interface IUpdateAppointmentRequest {
   tenantId: string;
@@ -202,6 +203,7 @@ export class UpdateAppointmentUseCase {
             ne(appointments.id, current.id),
             inArray(appointments.status, ['PENDENTE', 'CONFIRMADO']),
             sql`${appointments.startTime} < ${nextEndTime} AND ${appointments.endTime} > ${nextStartTime}`,
+            professionalConflictCondition(nextProfessionalId),
           ),
         );
       if (conflictingAppointments.length > 0) {

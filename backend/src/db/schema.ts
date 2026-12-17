@@ -90,6 +90,7 @@ export const users = pgTable(
       .references(() => tenants.id, { onDelete: 'cascade' }),
     name: varchar('name', { length: 255 }).notNull(),
     email: varchar('email', { length: 255 }).notNull(),
+    phone: varchar('phone', { length: 20 }),
     passwordHash: varchar('password_hash', { length: 255 }).notNull(),
     role: varchar('role', { length: 20 }).notNull(),
     active: boolean('active').notNull().default(true),

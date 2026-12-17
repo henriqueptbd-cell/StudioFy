@@ -18,6 +18,7 @@ export class ListTeamMembersController {
           id: users.id,
           name: users.name,
           email: users.email,
+          phone: users.phone,
           role: users.role,
           active: users.active,
           createdAt: users.createdAt,

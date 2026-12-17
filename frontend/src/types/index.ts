@@ -19,6 +19,18 @@ export interface Service {
   price: string;
 }
 
+export interface PublicProfessional {
+  id: string;
+  name: string;
+}
+
+export interface PublicContact {
+  id: string | null;
+  name: string;
+  phone: string | null;
+  isPrimary: boolean;
+}
+
 export type AppointmentStatus = 'PENDENTE' | 'CONFIRMADO' | 'RECUSADO' | 'CONCLUIDO' | 'CANCELADO';
 
 export interface AppointmentSuccessResponse {
@@ -52,6 +64,7 @@ export interface TeamMember {
   id: string;
   name: string;
   email: string;
+  phone?: string | null;
   role: Role;
   active: boolean;
   createdAt: string;
@@ -60,12 +73,14 @@ export interface TeamMember {
 export interface CreateTeamMemberPayload {
   name: string;
   email: string;
+  phone: string;
   password: string;
   role: Role;
 }
 
 export interface UpdateTeamMemberPayload {
   name?: string;
+  phone?: string;
   role?: Role;
   active?: boolean;
   password?: string;
@@ -188,6 +203,7 @@ export interface TenantSettings {
 
 export interface CreateAppointmentPayload {
   serviceId: string;
+  professionalId?: string;
   startTime: string; // ISO
   customer: {
     name: string;

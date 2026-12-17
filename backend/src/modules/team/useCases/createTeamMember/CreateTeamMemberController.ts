@@ -9,6 +9,13 @@ import { AuthProvider } from '../../../../shared/providers/AuthProvider.js';
 const createTeamMemberSchema = z.object({
   name: z.string().trim().min(2, 'Nome do profissional é obrigatório'),
   email: z.string().trim().email('E-mail inválido'),
+  phone: z
+    .string()
+    .trim()
+    .transform((value) => value.replace(/\D/g, ''))
+    .refine((value) => value.length >= 10 && value.length <= 11, {
+      message: 'Telefone deve conter DDD e ter 10 ou 11 dígitos',
+    }),
   password: z.string().min(6, 'A senha deve ter no mínimo 6 caracteres'),
   role: z.enum(['ADMIN', 'PROFESSIONAL']).default('PROFESSIONAL'),
 });
@@ -27,7 +34,7 @@ export class CreateTeamMemberController {
       throw new AppError('Contexto do tenant não informado ou inválido', 400, 'MISSING_TENANT');
     }
 
-    const { name, email, password, role } = createTeamMemberSchema.parse(request.body);
+    const { name, email, phone, password, role } = createTeamMemberSchema.parse(request.body);
     const passwordHash = await AuthProvider.hashPassword(password);
 
     try {
@@ -48,6 +55,7 @@ export class CreateTeamMemberController {
             tenantId,
             name,
             email,
+            phone,
             passwordHash,
             role,
           })
@@ -55,6 +63,7 @@ export class CreateTeamMemberController {
             id: users.id,
             name: users.name,
             email: users.email,
+            phone: users.phone,
             role: users.role,
             active: users.active,
             createdAt: users.createdAt,

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/services/api';
-import { Service, TenantPublicData } from '@/types';
+import { PublicContact, PublicProfessional, Service, TenantPublicData } from '@/types';
 
 export function useTenantBySlug(slug: string) {
     return useQuery<TenantPublicData>({
@@ -27,6 +27,36 @@ export function usePublicServices(slug: string) {
     });
 }
 
+export function usePublicProfessionals(slug: string) {
+    return useQuery<PublicProfessional[]>({
+        queryKey: ['professionals', slug],
+        queryFn: async () => {
+            const res = await api.get(`/public/tenants/${slug}/professionals`);
+            return res.data.data;
+        },
+        enabled: Boolean(slug),
+        staleTime: 1000 * 60 * 5,
+        retry: false,
+    });
+}
+
+export function usePublicContact(slug: string, professionalId: string | null) {
+    return useQuery<PublicContact>({
+        queryKey: ['public-contact', slug, professionalId],
+        queryFn: async () => {
+            const res = await api.get(`/public/tenants/${slug}/contact`, {
+                params: {
+                    ...(professionalId ? { professionalId } : {}),
+                },
+            });
+            return res.data.data;
+        },
+        enabled: Boolean(slug),
+        staleTime: 1000 * 60 * 2,
+        retry: false,
+    });
+}
+
 export interface SlotsPayload {
     date: string;
     availableSlots: string[];
@@ -35,17 +65,22 @@ export interface SlotsPayload {
 export function usePublicSlots(
     slug: string,
     date: string,
-    serviceId: string | null
+    serviceId: string | null,
+    professionalId: string | null
 ) {
     return useQuery<SlotsPayload>({
-        queryKey: ['slots', slug, date, serviceId],
+        queryKey: ['slots', slug, date, serviceId, professionalId],
         queryFn: async () => {
             const res = await api.get(`/public/tenants/${slug}/slots`, {
-                params: { date, serviceId },
+                params: {
+                    date,
+                    serviceId,
+                    ...(professionalId ? { professionalId } : {}),
+                },
             });
             return res.data.data;
         },
-        enabled: Boolean(slug) && Boolean(date) && Boolean(serviceId),
+        enabled: Boolean(slug) && Boolean(date) && Boolean(serviceId) && Boolean(professionalId),
         staleTime: 1000 * 60 * 2,
     });
 }

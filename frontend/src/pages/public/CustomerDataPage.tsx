@@ -14,8 +14,17 @@ import { DEFAULT_TZ, zonedToUtcIso } from '@/utils/timezone';
 import { createPublicAppointment } from '@/services/appointments';
 
 export const CustomerDataPage: React.FC = () => {
-  const { tenant, slug, service, date, time, customer, setCustomer, setConfirmation } =
-    useBooking();
+  const {
+    tenant,
+    slug,
+    service,
+    professional,
+    date,
+    time,
+    customer,
+    setCustomer,
+    setConfirmation,
+  } = useBooking();
   const navigate = useNavigate();
 
   const [digitPhone, setDigitPhone] = useState('');
@@ -24,16 +33,21 @@ export const CustomerDataPage: React.FC = () => {
 
   // Prevê saída caso os dados essenciais não estejam completos.
   useEffect(() => {
-    if (!service || !time) {
+    if (!service) {
       navigate(`/${slug}/agendar/servicos`, { replace: true });
+    } else if (!professional) {
+      navigate(`/${slug}/agendar/profissional`, { replace: true });
+    } else if (!time) {
+      navigate(`/${slug}/agendar/horario`, { replace: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (!tenant || !service || !date || !time) return null;
+  if (!tenant || !service || !professional || !date || !time) return null;
 
   const summaryRows = [
     { label: 'Serviço', value: service.name },
+    { label: 'Profissional', value: professional.name },
     {
       label: 'Duração',
       value: `${service.durationMinutes} min`,
@@ -63,6 +77,7 @@ export const CustomerDataPage: React.FC = () => {
 
       await createPublicAppointment(slug, {
         serviceId: service!.id,
+        professionalId: professional!.id,
         startTime: startTimeIso,
         customer: {
           name: customer.name,
@@ -72,6 +87,7 @@ export const CustomerDataPage: React.FC = () => {
 
       setConfirmation({
         serviceName: service!.name,
+        professionalName: professional!.name,
         dateTimeLabel: `${formatDateBR(date)} às ${time}`,
         customerName: customer.name,
         tenantPhone: tenant.phone,
@@ -96,8 +112,8 @@ export const CustomerDataPage: React.FC = () => {
 
         <div className="mt-7">
           <BookingSteps
-            steps={['Serviço', 'Horário', 'Dados', 'Confirmar']}
-            activeIndex={2}
+            steps={['Serviço', 'Profissional', 'Horário', 'Dados', 'Confirmar']}
+            activeIndex={3}
             tenantColor={tenant.primaryColor}
           />
           <h2 className="text-3xl font-bold leading-tight tracking-tight text-zinc-950">

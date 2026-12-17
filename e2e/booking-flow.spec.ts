@@ -15,6 +15,7 @@ type BookingFixture = {
   adminToken: string;
   serviceName: string;
   serviceId: string;
+  professionalName: string;
   platformEmail: string;
   platformPassword: string;
 };
@@ -120,6 +121,19 @@ test.beforeAll(async () => {
   await expectStatus(serviceResponse, 201, 'Criação do serviço de teste');
   const service = (await serviceResponse.json()) as ApiEnvelope<{ id: string }>;
 
+  const professionalName = `Profissional E2E ${runId}`;
+  const professionalResponse = await api.post('/api/v1/admin/team', {
+    headers: authorization,
+    data: {
+      name: professionalName,
+      email: `pro-${runId}@studiofy.test`,
+      phone: '11987654321',
+      password: `E2E-${runId}-Prof-Password!`,
+      role: 'PROFESSIONAL',
+    },
+  });
+  await expectStatus(professionalResponse, 201, 'Criação do profissional de teste');
+
   const scheduleResponse = await api.put('/api/v1/admin/settings/schedule', {
     headers: authorization,
     data: {
@@ -140,6 +154,7 @@ test.beforeAll(async () => {
     adminToken: provision.data.token,
     serviceName,
     serviceId: service.data.id,
+    professionalName,
     platformEmail: `platform-${runId}@studiofy.test`,
     platformPassword: `E2E-${runId}-Platform-Strong!`,
   };
@@ -172,6 +187,9 @@ test('cliente solicita e equipe confirma; painel também agenda para cliente exi
 
   await page.getByRole('button', { name: new RegExp(fixture.serviceName) }).click();
   await page.getByRole('link', { name: 'Continuar' }).click();
+  await expect(page.getByRole('heading', { name: 'Escolha o profissional' })).toBeVisible();
+  await page.getByRole('button', { name: new RegExp(fixture.professionalName) }).click();
+  await page.getByRole('link', { name: 'Continuar' }).click();
 
   await page.getByRole('button', { name: 'Mostrar próximos 8 dias' }).click();
   const firstDateOnNextPage = Number(tenantDate(8).slice(8, 10));
@@ -203,6 +221,9 @@ test('cliente solicita e equipe confirma; painel também agenda para cliente exi
   const appointmentCard = page
     .getByText(customerName, { exact: true })
     .locator('xpath=../../../..');
+  await expect(
+    appointmentCard.getByText(`Profissional: ${fixture.professionalName}`, { exact: true }),
+  ).toBeVisible();
   await expect(appointmentCard.getByText('PENDENTE', { exact: true })).toBeVisible();
   await appointmentCard.getByRole('button', { name: 'Confirmar' }).click();
   await expect(appointmentCard.getByText('CONFIRMADO', { exact: true })).toBeVisible();

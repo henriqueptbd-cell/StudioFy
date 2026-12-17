@@ -143,7 +143,7 @@ function printTarget(
   );
   if (target.source === 'DATABASE_URL') {
     console.warn(
-      '\nAviso: MIGRATION_DATABASE_URL não está definida. DATABASE_URL será usada apenas para o preflight até que as permissões sejam verificadas; ela pode ser a role restrita da aplicação.',
+      '\nAviso: MIGRATION_DATABASE_URL não está definida; usando DATABASE_URL do .env. Não é necessário criar outra chave se essa role tiver permissões de proprietária; o preflight e as confirmações abaixo validam antes de alterar o banco.',
     );
   }
 }

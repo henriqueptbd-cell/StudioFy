@@ -195,6 +195,37 @@ Os testes de edicao e de criacao assistida tambem verificam que `ADMIN` ativo po
 ser escolhido como profissional e que o profissional nao assume mais agendamentos
 sem atribuicao.
 
+### Escolha de profissional no agendamento publico
+
+O teste `backend/src/modules/appointments/useCases/publicBookingByProfessional.spec.ts`
+cobre:
+
+- a lista publica de profissionais ativos, incluindo `ADMIN`, sem e-mail ou telefone;
+- horarios disponiveis calculados para o profissional escolhido;
+- agendamento publico salvo com `professionalId`;
+- dois profissionais no mesmo horario permitidos e repeticao para o mesmo bloqueada;
+- pedido sem profissional ainda bloqueando qualquer sobreposicao;
+- profissional inativo rejeitado;
+- contato publico pelo profissional escolhido, pelo principal da loja e rejeicao de inativo.
+
+O teste de banco `rlsAndConcurrency.spec.ts` verifica a mesma regra diretamente no
+trigger `check_appointment_conflict`. O E2E `e2e/booking-flow.spec.ts` percorre a
+etapa publica de escolha do profissional e confere que o pedido chega atribuido ao
+ADMIN.
+
+### Telefone dos membros e contato publico
+
+- `backend/src/modules/team/team.spec.ts` exige telefone no cadastro, confere o
+  telefone retornado pela API e rejeita cadastro sem telefone.
+- `backend/src/modules/auth/useCases/login/loginAndProvision.spec.ts` confirma que o
+  provisionamento continua criando o tenant e o admin; o admin recebe o telefone da
+  loja como telefone inicial.
+- A migration `0005_users_phone.sql` adiciona `users.phone` e preenche os usuarios
+  existentes com o telefone da loja. Ela foi aplicada somente em PGlite local.
+- A visualizacao em Playwright/Chromium a 390x844 confirmou que a ajuda publica usa
+  o principal antes da escolha, o profissional depois da escolha e que o WhatsApp da
+  confirmacao aponta para o telefone do profissional escolhido.
+
 ### Frontend e operacao
 
 - [x] Testar o fluxo principal: pedido público seguido de confirmação administrativa (Playwright).

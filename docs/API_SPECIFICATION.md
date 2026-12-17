@@ -13,7 +13,7 @@ A API é dividida em três contextos:
 As rotas são separadas por contexto no backend:
 
 - `backend/src/routes/auth.routes.ts`: login e provisionamento inicial.
-- `backend/src/routes/public.routes.ts`: tenant, serviços, slots e solicitações públicas.
+- `backend/src/routes/public.routes.ts`: tenant, serviços, profissionais, contato, slots e solicitações públicas.
 - `backend/src/routes/admin.routes.ts`: agenda, serviços, equipe, configurações, transições de status e expiração.
 - `backend/src/routes/cron.routes.ts`: jobs internos protegidos por segredo próprio, sem JWT de salão.
 - `backend/src/routes/index.ts`: apenas compõe os routers.
@@ -59,8 +59,9 @@ Cria um tenant e seu primeiro administrador. Retorna um JWT inicial.
 ```
 
 O `slug` deve ser único e usar apenas letras minúsculas, números e hífen. O admin
-criado recebe a role `ADMIN`; profissionais e outros admins são cadastrados depois
-por ele em `POST /api/v1/admin/team`.
+criado recebe a role `ADMIN` e o telefone da loja como telefone inicial; profissionais
+e outros admins são cadastrados depois por ele em `POST /api/v1/admin/team`, com
+telefone obrigatório.
 
 O telefone do estabelecimento é enviado apenas com dígitos (DDD + número); o link
 do WhatsApp adiciona o prefixo `55` quando necessário.
@@ -148,13 +149,58 @@ Lista os serviços ativos oferecidos pelo estabelecimento.
 }
 ```
 
-### 2.3 `GET /api/v1/public/tenants/:slug/slots?date=YYYY-MM-DD&serviceId=UUID`
+### 2.2.1 `GET /api/v1/public/tenants/:slug/professionals`
+
+Lista os usuários ativos que podem atender no estabelecimento, incluindo `ADMIN` e
+`PROFESSIONAL`. Expõe somente `id` e `name`; não expõe e-mail, telefone ou papel.
+Usuários inativos não aparecem.
+
+- **Response (200 OK):**
+
+```json
+{
+  "success": true,
+  "data": [
+    { "id": "uuid-v4", "name": "Ana Souza" }
+  ]
+}
+```
+
+### 2.2.2 `GET /api/v1/public/tenants/:slug/contact?professionalId=UUID`
+
+Resolve o contato público do agendamento. Com `professionalId`, retorna o telefone do
+profissional ativo escolhido. Sem ele, retorna o primeiro `ADMIN` ativo por ordem de
+cadastro (o principal da loja), com fallback para o telefone do estabelecimento.
+
+- **Query Params:** `professionalId` (UUID, opcional).
+- **Response (200 OK):**
+
+```json
+{
+  "success": true,
+  "data": {
+    "id": "uuid-v4",
+    "name": "Ana Souza",
+    "phone": "11988887777",
+    "isPrimary": false
+  }
+}
+```
+
+- Profissional inativo, de outro tenant ou inexistente retorna `404 PROFESSIONAL_NOT_FOUND`.
+
+### 2.3 `GET /api/v1/public/tenants/:slug/slots?date=YYYY-MM-DD&serviceId=UUID&professionalId=UUID`
 
 Retorna os horários disponíveis para agendamento em um determinado dia.
 
 - **Query Params:**
 - `date`: Data no formato `YYYY-MM-DD`
 - `serviceId`: ID do serviço selecionado
+- `professionalId`: ID do profissional escolhido (opcional por compatibilidade; a
+  interface pública atual sempre envia). Quando presente, considera ocupados os
+  agendamentos do próprio profissional e os pedidos sem profissional; profissionais
+  diferentes podem ter horários simultâneos. Sem ele, retorna a disponibilidade
+  geral antiga.
 
 - **Response (200 OK):**
 
@@ -182,6 +228,7 @@ Cria uma nova solicitação de agendamento.
 ```json
 {
   "serviceId": "uuid-v4",
+  "professionalId": "uuid-v4",
   "startTime": "2026-09-10T14:00:00Z",
   "customer": {
     "name": "Ana Souza",
@@ -190,6 +237,12 @@ Cria uma nova solicitação de agendamento.
 }
 ```
 
+- **Profissional:** `professionalId` é opcional por compatibilidade, mas a interface
+  pública exige a escolha de um profissional ativo; o pedido fica atribuído a ele.
+  Quando omitido, o pedido nasce sem profissional e o `ADMIN` distribui depois.
+- **Conflito:** profissionais diferentes podem atender no mesmo horário; o mesmo
+  profissional e pedidos sem profissional bloqueiam a sobreposição. Pedidos sem
+  profissional continuam bloqueando qualquer sobreposição.
 - **Response (201 Created):**
 
 ```json
@@ -198,6 +251,7 @@ Cria uma nova solicitação de agendamento.
   "data": {
     "id": "uuid-v4",
     "status": "PENDENTE",
+    "professionalId": "uuid-v4",
     "startTime": "2026-09-10T14:00:00Z",
     "endTime": "2026-09-10T14:45:00Z",
     "expiresAt": "2026-09-10T02:00:00Z"
@@ -293,8 +347,9 @@ no lugar de `customerId`. Dados do cliente e agendamento são gravados na mesma 
 
 Consulta horários para o fluxo de agendamento assistido.
 
-- **Query Params:** `date` (`YYYY-MM-DD`), `serviceId` (UUID) e `excludeAppointmentId`
-  (UUID, opcional; ignora o próprio agendamento ao editar).
+- **Query Params:** `date` (`YYYY-MM-DD`), `serviceId` (UUID), `excludeAppointmentId`
+  (UUID, opcional; ignora o próprio agendamento ao editar) e `professionalId` (UUID,
+  opcional; calcula a disponibilidade na agenda desse profissional).
 - **Acesso:** `ADMIN` e `PROFESSIONAL`.
 - **Tenant:** derivado exclusivamente do JWT; nenhum `tenantId` é necessário ou usado na query.
 - **Regras:** respeita expediente, antecedência mínima de 2 horas e conflitos; não aplica a
@@ -474,6 +529,7 @@ Lista os membros da equipe do tenant autenticado. Nunca retorna `passwordHash`.
       "id": "uuid-v4",
       "name": "Ana Souza",
       "email": "ana@studio.com",
+      "phone": "11988887777",
       "role": "PROFESSIONAL",
       "active": true,
       "createdAt": "2026-10-18T12:00:00Z"
@@ -493,12 +549,14 @@ Cadastra um membro da equipe com senha inicial.
 {
   "name": "Ana Souza",
   "email": "ana@studio.com",
+  "phone": "11988887777",
   "password": "senha_inicial",
   "role": "PROFESSIONAL"
 }
 ```
 
-- **Response (201 Created):** dados públicos do membro (`id`, `name`, `email`, `role`, `active`, `createdAt`).
+- **Telefone:** obrigatório, com DDD e 10 ou 11 dígitos. A interface envia somente os dígitos.
+- **Response (201 Created):** dados públicos do membro (`id`, `name`, `email`, `phone`, `role`, `active`, `createdAt`).
 - **Erros:** `EMAIL_ALREADY_EXISTS` (409), `VALIDATION_ERROR` (400).
 
 ### 3.8 `PATCH /api/v1/admin/team/:id`
@@ -511,6 +569,7 @@ Atualiza nome, papel, status ou senha de um membro.
 ```json
 {
   "name": "Ana Souza",
+  "phone": "11988887777",
   "role": "ADMIN",
   "active": true,
   "password": "nova_senha"

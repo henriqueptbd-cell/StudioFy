@@ -18,12 +18,19 @@ Este procedimento prepara as migrations da Console da Plataforma e da janela pro
 - define um default SQL de `CURRENT_DATE + 30`; o provisionamento da aplicação calcula
   explicitamente hoje +30 no timezone do novo tenant.
 
+`backend/drizzle/0005_users_phone.sql`:
+
+- adiciona `users.phone` (opcional no banco para compatibilidade);
+- preenche os usuários existentes com o telefone do estabelecimento, normalizado
+  para DDD + número quando o telefone da loja vier com o prefixo `55`;
+- o cadastro e a edição de membros exigem o telefone na API/Equipe.
+
 O comando de aplicação também reaplica `database/rls.sql` e `database/constraints.sql`. Esses scripts são idempotentes para a configuração esperada do StudioFy; o segundo recria os triggers de integridade e o trigger append-only da auditoria. Não rode `npm run db:migrate` para esta etapa, pois esse script também executa `drizzle-kit generate` e pode gerar arquivos novos localmente. O comando manual recomendado é `npm run db:apply:checked`: ele lê `.env` da raiz ou de `backend/`, testa permissões sem alteração e só então chama o runner `db:rls` existente.
 
 ## Antes de começar
 
 1. Faça e valide um backup/snapshot restaurável do banco real. Execute em uma janela de mudança e tenha acesso à pessoa responsável pelo PostgreSQL.
-2. Confirme que o checkout contém o helper `db:apply:checked` e os arquivos `0003_familiar_shockwave.sql`, `0003_snapshot.json`, `0004_public_booking_until.sql`, `0004_snapshot.json` e o journal Drizzle atualizado. Se `0003` já foi aplicado em uma implantação anterior, o helper aplicará somente `0004`; se ainda estiver pendente, aplicará ambas em ordem. Não edite o SQL versionado nem gere migration no servidor.
+2. Confirme que o checkout contém o helper `db:apply:checked` e os arquivos `0003_familiar_shockwave.sql`, `0004_public_booking_until.sql`, `0005_users_phone.sql` e os snapshots/journal Drizzle atualizados. O helper aplica somente as migrations pendentes, em ordem. Não edite o SQL versionado nem gere migration no servidor.
 3. Confirme host e nome do banco sem imprimir a URL completa ou credenciais. Verifique o histórico Drizzle em `drizzle.__drizzle_migrations`; a migration nova deve aparecer somente depois da aplicação. Se o histórico real divergir dos arquivos `backend/drizzle/meta/_journal.json`, pare e reconcilie o estado com a pessoa responsável pelo banco antes de continuar.
 4. Prefira uma URL de migração (`MIGRATION_DATABASE_URL`) com ownership/privilégios suficientes para criar/alterar tabelas e constraints. A URL da aplicação (`DATABASE_URL`) deve continuar usando a role restrita, sem `SUPERUSER` e sem `BYPASSRLS`. Não conceda `BYPASSRLS` à role da aplicação. Se só houver `DATABASE_URL`, o helper tenta primeiro uma checagem somente de leitura; ele aborta antes de migrar se a role não tiver permissões. O helper não concede nem contorna privilégios.
 5. Defina `PLATFORM_JWT_SECRET` com um segredo aleatório forte de pelo menos 32 caracteres, diferente de `JWT_SECRET`, e mantenha `PLATFORM_JWT_EXPIRES_IN=15m`. Configure esses valores no gerenciador de segredos do ambiente, sem commitá-los, copiá-los para tickets ou mostrá-los em logs.
@@ -41,6 +48,12 @@ Se ambas estiverem configuradas, confirme por um método que não exiba usuário
 npm ci --prefix backend
 npm run db:apply:checked
 ```
+
+Se você só tem a credencial que já está no `.env`, não precisa criar outra variável nem
+outra chave no Neon: sem `MIGRATION_DATABASE_URL`, o helper usa `DATABASE_URL`, mostra
+o aviso, faz o preflight e pede as confirmações (incluindo `USAR DATABASE_URL`). A role
+precisa ter permissões de proprietária nas tabelas e funções; se o preflight reprovar,
+pare e providencie uma conexão com ownership, sem dar `BYPASSRLS` à role da API.
 
 O helper mostra somente host/banco/fonte da URL — nunca a URL completa — e não aceita credenciais como argumentos do shell. No fluxo normal ele pede para confirmar `host/banco`, testa permissões de DDL e ownership das tabelas/funções necessárias e exige uma confirmação textual final antes de alterar algo. Ele **não gera migrations**: após aprovação, chama `db:rls` para aplicar migrations pendentes do journal e então executar `database/rls.sql` e `database/constraints.sql`.
 

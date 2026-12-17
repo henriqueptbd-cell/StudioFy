@@ -18,12 +18,14 @@ export async function fetchAdminAvailableSlots(
   date: string,
   serviceId: string,
   excludeAppointmentId?: string,
+  professionalId?: string,
 ): Promise<PublicSlotsResponse> {
   const res = await api.get('/admin/appointments/available-slots', {
     params: {
       date,
       serviceId,
       ...(excludeAppointmentId ? { excludeAppointmentId } : {}),
+      ...(professionalId ? { professionalId } : {}),
     },
   });
   return res.data.data;

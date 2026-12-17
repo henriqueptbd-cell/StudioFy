@@ -3,6 +3,7 @@ import { useParams, Outlet, useLocation } from 'react-router-dom';
 import { useTenantBySlug } from '@/hooks/useTenant';
 import { BookingProvider } from '@/contexts/BookingContext';
 import { getAccessibleColorOnLight, getReadableTextColor } from '@/utils/color';
+import { PublicHelpWidget } from '@/components/public/PublicHelpWidget';
 
 export const PublicScope: React.FC = () => {
   const params = useParams<{ slug: string }>();
@@ -64,6 +65,7 @@ export const PublicScope: React.FC = () => {
       >
         <Outlet />
       </div>
+      <PublicHelpWidget />
     </BookingProvider>
   );
 };

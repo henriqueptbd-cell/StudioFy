@@ -22,7 +22,7 @@ export const ServiceSelectionPage: React.FC = () => {
 
         <div className="mt-7">
           <BookingSteps
-            steps={['Serviço', 'Horário', 'Dados', 'Confirmar']}
+            steps={['Serviço', 'Profissional', 'Horário', 'Dados', 'Confirmar']}
             activeIndex={0}
             tenantColor={tenant.primaryColor}
           />
@@ -63,7 +63,7 @@ export const ServiceSelectionPage: React.FC = () => {
           </Link>
           {chosen ? (
             <Link
-              to={`/${slug}/agendar/horario`}
+              to={`/${slug}/agendar/profissional`}
               className="inline-flex h-12 items-center gap-2 rounded-2xl px-5 text-base font-semibold text-on-primary shadow-sm transition hover:opacity-90 active:scale-[0.98]"
               style={{
                 backgroundColor: tenant.primaryColor || 'var(--primary-color)',

@@ -72,6 +72,11 @@ const PAGE_HELP: Record<string, PageHelp> = {
           'Se o agendamento ainda estiver PENDENTE ou CONFIRMADO e sem profissional, o ADMIN pode escolher a pessoa no seletor "Atribuir" do próprio cartão.',
       },
       {
+        question: 'Como funciona a escolha de profissional pelo cliente?',
+        answer:
+          'No link público, depois de escolher o serviço, o cliente escolhe entre os usuários ativos ADMIN e PROFESSIONAL. O pedido já chega atribuído e aparece na agenda do profissional; o ADMIN continua vendo todos.',
+      },
+      {
         question: 'Por que vejo só alguns agendamentos?',
         answer:
           'Se você entra como PROFESSIONAL, a agenda mostra apenas os atendimentos atribuídos a você. O ADMIN vê todos. Pedidos sem profissional precisam ser atribuídos pelo ADMIN.',
@@ -89,7 +94,7 @@ const PAGE_HELP: Record<string, PageHelp> = {
       {
         question: 'Por que um horário não aparece para os clientes?',
         answer:
-          'Horários ocupados por pedidos PENDENTES ou CONFIRMADOS ficam bloqueados. Também é preciso respeitar o expediente, a duração do serviço e a antecedência mínima de 2 horas.',
+          'Cada profissional tem a própria agenda: o horário fica bloqueado quando há pedido PENDENTE ou CONFIRMADO na agenda dele ou sem profissional. Também é preciso respeitar o expediente, a duração do serviço e a antecedência mínima de 2 horas.',
       },
     ],
   },
@@ -117,7 +122,12 @@ const PAGE_HELP: Record<string, PageHelp> = {
       {
         question: 'Como cadastrar um profissional?',
         answer:
-          'O ADMIN preenche nome, e-mail, senha inicial e papel. A pessoa usa esse e-mail e senha para entrar no painel.',
+          'O ADMIN preenche nome, e-mail, telefone/WhatsApp, senha inicial e papel. A pessoa usa esse e-mail e senha para entrar no painel; o telefone é usado no contato público.',
+      },
+      {
+        question: 'Quem é o contato público da loja?',
+        answer:
+          'É o telefone do primeiro ADMIN ativo (o principal), com fallback para o telefone da loja. Quando o cliente escolhe um profissional no agendamento, o contato público passa a ser o telefone desse profissional.',
       },
       {
         question: 'Como desativar ou reativar alguém?',

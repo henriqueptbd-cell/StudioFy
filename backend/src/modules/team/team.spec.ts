@@ -106,6 +106,7 @@ describe('Suite de Testes de Integração - Fase 6 (Gestão de Equipe)', () => {
       .send({
         name: 'Profissional Teste',
         email: professionalEmail,
+        phone: '11988887777',
         password: professionalPassword,
         role: 'PROFESSIONAL',
       });
@@ -114,9 +115,25 @@ describe('Suite de Testes de Integração - Fase 6 (Gestão de Equipe)', () => {
     expect(response.body.success).toBe(true);
     expect(response.body.data.role).toBe('PROFESSIONAL');
     expect(response.body.data.active).toBe(true);
+    expect(response.body.data.phone).toBe('11988887777');
     expect(response.body.data).not.toHaveProperty('passwordHash');
 
     professionalId = response.body.data.id;
+  });
+
+  it('1a. [ADMIN] Deve rejeitar cadastro de membro sem telefone (400 Bad Request)', async () => {
+    const response = await request(app)
+      .post('/api/v1/admin/team')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        name: 'Profissional Sem Telefone',
+        email: `sem-telefone-${Date.now()}@team.com`,
+        password: professionalPassword,
+        role: 'PROFESSIONAL',
+      });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
   });
 
   it('2. [ADMIN] Deve rejeitar e-mail duplicado no mesmo tenant (409 Conflict)', async () => {
@@ -126,6 +143,7 @@ describe('Suite de Testes de Integração - Fase 6 (Gestão de Equipe)', () => {
       .send({
         name: 'Profissional Duplicado',
         email: professionalEmail,
+        phone: '11988887777',
         password: professionalPassword,
         role: 'PROFESSIONAL',
       });
@@ -180,6 +198,7 @@ describe('Suite de Testes de Integração - Fase 6 (Gestão de Equipe)', () => {
       .send({
         name: 'Sem Permissão',
         email: `sem-permissao-${Date.now()}@team.com`,
+        phone: '11977776666',
         password: 'senha_123',
         role: 'PROFESSIONAL',
       });

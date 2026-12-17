@@ -11,7 +11,7 @@ import { PublicFooter } from '@/components/public/PublicFooter';
 import { DEFAULT_TZ, todayInTimeZone } from '@/utils/timezone';
 
 export const SlotSelectionPage: React.FC = () => {
-  const { tenant, slug, service, date, time, setDate, setTime } = useBooking();
+  const { tenant, slug, service, professional, date, time, setDate, setTime } = useBooking();
   const timezone = tenant?.timezone || DEFAULT_TZ;
   const today = todayInTimeZone(timezone);
   const publicBookingUntil = tenant?.publicBookingUntil || today;
@@ -38,12 +38,34 @@ export const SlotSelectionPage: React.FC = () => {
     }
   }, [date, hasPublicDates, publicBookingUntil, setDate, setTime, tenant, today]);
 
-  const { data: slotHit, isLoading } = usePublicSlots(slug, effectiveDate, service?.id || '');
+  const { data: slotHit, isLoading } = usePublicSlots(
+    slug,
+    effectiveDate,
+    service?.id || '',
+    professional?.id || null,
+  );
 
   if (!tenant) return null;
   if (!service) {
     return (
-      <NoSelectionMessage tenantName={tenant.name} slug={slug} tenantColor={tenant.primaryColor} />
+      <NoSelectionMessage
+        title="Nenhum serviço selecionado"
+        description={`Por favor, escolha um serviço em ${tenant.name} para continuar.`}
+        linkTo={`/${slug}/agendar/servicos`}
+        linkLabel="Escolher serviço"
+        tenantColor={tenant.primaryColor}
+      />
+    );
+  }
+  if (!professional) {
+    return (
+      <NoSelectionMessage
+        title="Nenhum profissional selecionado"
+        description="Escolha quem vai te atender para ver os horários disponíveis."
+        linkTo={`/${slug}/agendar/profissional`}
+        linkLabel="Escolher profissional"
+        tenantColor={tenant.primaryColor}
+      />
     );
   }
 
@@ -56,15 +78,15 @@ export const SlotSelectionPage: React.FC = () => {
 
         <div className="mt-7">
           <BookingSteps
-            steps={['Serviço', 'Horário', 'Dados', 'Confirmar']}
-            activeIndex={1}
+            steps={['Serviço', 'Profissional', 'Horário', 'Dados', 'Confirmar']}
+            activeIndex={2}
             tenantColor={tenant.primaryColor}
           />
           <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-bold text-zinc-950">2. Data e horário</h2>
+          <h2 className="text-2xl font-bold text-zinc-950">Data e horário</h2>
           </div>
           <p className="mt-1 text-sm text-zinc-600">
-            {service.name} · {service.durationMinutes} min
+            {service.name} · {service.durationMinutes} min · com {professional.name}
           </p>
         </div>
 
@@ -94,7 +116,7 @@ export const SlotSelectionPage: React.FC = () => {
 
         <div className="mt-6 flex items-center justify-between gap-3">
           <Link
-            to={`/${slug}/agendar/servicos`}
+            to={`/${slug}/agendar/profissional`}
             className="inline-flex min-h-11 items-center gap-1.5 text-base font-medium text-zinc-600 transition hover:text-zinc-800"
           >
             <ArrowLeft className="size-5" /> Voltar
@@ -127,22 +149,22 @@ const ArrowHint: React.FC = () => (
 );
 
 const NoSelectionMessage: React.FC<{
-  tenantName: string;
-  slug: string;
+  title: string;
+  description: string;
+  linkTo: string;
+  linkLabel: string;
   tenantColor?: string | null;
-}> = ({ tenantName, slug, tenantColor }) => (
+}> = ({ title, description, linkTo, linkLabel, tenantColor }) => (
   <div className="flex min-h-screen items-center justify-center bg-zinc-50 px-6">
     <div className="w-full max-w-xs rounded-3xl border border-zinc-200 bg-white p-6 text-center">
-      <p className="text-base font-semibold text-zinc-800">Nenhum serviço selecionado</p>
-      <p className="mt-1 text-sm text-zinc-600">
-        Por favor, escolha um serviço em {tenantName} para continuar.
-      </p>
+      <p className="text-base font-semibold text-zinc-800">{title}</p>
+      <p className="mt-1 text-sm text-zinc-600">{description}</p>
       <Link
-        to={`/${slug}/agendar/servicos`}
+        to={linkTo}
         className="mt-4 inline-flex h-12 items-center justify-center rounded-xl px-4 text-base font-semibold text-on-primary"
         style={{ backgroundColor: tenantColor || '#15803d' }}
       >
-        Escolher serviço
+        {linkLabel}
       </Link>
     </div>
   </div>

@@ -10,6 +10,7 @@ import { DEV_DEFAULT_SLUG } from '@/config';
 import { PublicScope } from '@/layouts/PublicScope';
 import { LandingPage } from '@/pages/public/LandingPage';
 import { ServiceSelectionPage } from '@/pages/public/ServiceSelectionPage';
+import { ProfessionalSelectionPage } from '@/pages/public/ProfessionalSelectionPage';
 import { SlotSelectionPage } from '@/pages/public/SlotSelectionPage';
 import { CustomerDataPage } from '@/pages/public/CustomerDataPage';
 import { SuccessConfirmationPage } from '@/pages/public/SuccessConfirmationPage';
@@ -84,6 +85,7 @@ export const App: React.FC = () => {
           <Route path="/:slug/*" element={<PublicScope />}>
             <Route index element={<LandingPage />} />
             <Route path="agendar/servicos" element={<ServiceSelectionPage />} />
+            <Route path="agendar/profissional" element={<ProfessionalSelectionPage />} />
             <Route path="agendar/horario" element={<SlotSelectionPage />} />
             <Route path="agendar/dados" element={<CustomerDataPage />} />
             <Route path="agendar/confirmacao" element={<SuccessConfirmationPage />} />

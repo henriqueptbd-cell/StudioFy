@@ -4,6 +4,7 @@ import { CreateAppointmentUseCase } from './createAppointment/CreateAppointmentU
 
 const createAppointmentSchema = z.object({
     serviceId: z.string().uuid('ID de serviço inválido'),
+    professionalId: z.string().uuid('ID de profissional inválido').optional(),
     startTime: z.string().datetime('Data/Hora deve estar em formato ISO (UTC)'),
     customer: z.object({
         name: z.string().min(2, 'Nome do cliente é obrigatório'),
@@ -19,12 +20,13 @@ const createAppointmentSchema = z.object({
 export class CreateAppointmentController {
     async handle(request: Request, response: Response): Promise<Response> {
         const { slug } = request.params;
-        const { serviceId, startTime, customer } = createAppointmentSchema.parse(request.body);
+        const { serviceId, professionalId, startTime, customer } = createAppointmentSchema.parse(request.body);
 
         const createAppointmentUseCase = new CreateAppointmentUseCase();
         const appointment = await createAppointmentUseCase.execute({
             slug: String(slug),
             serviceId,
+            professionalId,
             startTimeIso: startTime,
             customerName: customer.name,
             customerPhone: customer.phone,

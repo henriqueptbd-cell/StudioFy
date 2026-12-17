@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { db, withTenant } from '../../db/client.js';
-import { tenants, services, customers, appointments } from '../../db/schema.js';
+import { tenants, services, customers, appointments, users } from '../../db/schema.js';
 import { eq, sql } from 'drizzle-orm';
 
 describe('Suite de Testes de Banco & Segurança RLS - FASE 2', () => {
@@ -185,5 +185,80 @@ describe('Suite de Testes de Banco & Segurança RLS - FASE 2', () => {
         // Uma operação deve ter sucesso e a concorrente deve falhar ou ser rejeitada
         expect(fulfilled.length).toBe(1);
         expect(rejected.length).toBe(1);
+    });
+
+    it('5. Deve permitir o mesmo horário para profissionais diferentes e bloquear o mesmo profissional', async () => {
+        const slotStartTime = new Date('2026-10-11T14:00:00Z');
+        const slotEndTime = new Date('2026-10-11T14:30:00Z');
+        let serviceId = '';
+        let customerId = '';
+        let professional1Id = '';
+        let professional2Id = '';
+
+        await withTenant(tenantAId, async (tx) => {
+            const [professional1] = await tx
+                .insert(users)
+                .values({
+                    tenantId: tenantAId,
+                    name: 'Profissional Conflito Um',
+                    email: `conflito-um-${Date.now()}@teste.com`,
+                    passwordHash: 'hash-de-teste',
+                    role: 'PROFESSIONAL',
+                })
+                .returning();
+            const [professional2] = await tx
+                .insert(users)
+                .values({
+                    tenantId: tenantAId,
+                    name: 'Profissional Conflito Dois',
+                    email: `conflito-dois-${Date.now()}@teste.com`,
+                    passwordHash: 'hash-de-teste',
+                    role: 'PROFESSIONAL',
+                })
+                .returning();
+            const [service] = await tx
+                .insert(services)
+                .values({
+                    tenantId: tenantAId,
+                    name: 'Serviço Conflito Profissional',
+                    durationMinutes: 30,
+                    price: '50.00',
+                })
+                .returning();
+            const [customer] = await tx
+                .insert(customers)
+                .values({
+                    tenantId: tenantAId,
+                    name: 'Cliente Conflito Profissional',
+                    phone: `119${Date.now().toString().slice(-8)}`,
+                })
+                .returning();
+
+            if (!professional1 || !professional2 || !service || !customer) {
+                throw new Error('Falha ao preparar o teste de conflito por profissional.');
+            }
+            professional1Id = professional1.id;
+            professional2Id = professional2.id;
+            serviceId = service.id;
+            customerId = customer.id;
+        });
+
+        const insertAs = (professionalId: string | null) =>
+            withTenant(tenantAId, (tx) =>
+                tx.insert(appointments).values({
+                    tenantId: tenantAId,
+                    customerId,
+                    serviceId,
+                    professionalId,
+                    startTime: slotStartTime,
+                    endTime: slotEndTime,
+                    status: 'PENDENTE',
+                }),
+            );
+
+        await expect(insertAs(professional1Id)).resolves.toBeDefined();
+        await expect(insertAs(professional2Id)).resolves.toBeDefined();
+        await expect(insertAs(professional1Id)).rejects.toThrow('Horario em conflito');
+        await expect(insertAs(null)).rejects.toThrow('Horario em conflito');
     });
 });

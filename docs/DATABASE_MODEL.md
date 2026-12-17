@@ -38,6 +38,7 @@ erDiagram
         uuid tenant_id FK
         string name
         string email
+        string phone
         string password_hash
         string role
         boolean active
@@ -135,3 +136,27 @@ $$\text{Acesso Autorizado} \iff \text{linha.tenant\_id} = \text{current\_setting
   barreira.
 - O agendamento assistido não aplica esse limite e ainda respeita antecedência mínima,
   expediente e conflitos. Reduzir a janela não altera reservas já existentes.
+
+### Agenda por profissional e conflito
+
+- `appointments.professional_id` é opcional. A função `check_appointment_conflict()`
+  em `database/constraints.sql` e as consultas da API usam a mesma regra:
+  - um agendamento com profissional conflita com agendamentos ativos do mesmo
+    profissional e com pedidos sem profissional;
+  - um agendamento sem profissional conflita com qualquer sobreposição ativa;
+  - profissionais diferentes podem atender no mesmo horário.
+- A regra é validada no banco pelo trigger e novamente nos casos de uso. A alteração
+  não cria tabela nem coluna: atualiza a função do trigger. Em produção, ela é
+  aplicada executando `database/constraints.sql` com a role proprietária pelo fluxo
+  `db:apply:checked` (o mesmo comando reaplica migrations, RLS e constraints).
+
+### Telefone dos usuários e contato público
+
+- `users.phone` guarda o telefone/WhatsApp do membro da equipe, obrigatório no
+  cadastro e na edição pela API/Equipe. A coluna nasceu opcional no banco para
+  compatibilidade; a migration `0005_users_phone.sql` preenche os usuários existentes
+  com o telefone do estabelecimento.
+- O `ADMIN` criado no provisionamento recebe o telefone da loja como telefone inicial.
+- O contato público do agendamento usa o telefone do profissional escolhido; sem
+  escolha, usa o telefone do primeiro `ADMIN` ativo (principal da loja), com fallback
+  para `tenants.phone`.

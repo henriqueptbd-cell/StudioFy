@@ -18,7 +18,9 @@ import { createTeamMember, fetchTeamMembers, updateTeamMember } from '@/services
 import { Role, TeamMember, UpdateTeamMemberPayload } from '@/types';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { PhoneInput } from '@/components/ui/PhoneInput';
 import { Select } from '@/components/ui/Select';
+import { maskPhone } from '@/utils/format';
 
 const ROLE_LABELS: Record<Role, string> = {
   ADMIN: 'Administrador',
@@ -28,6 +30,7 @@ const ROLE_LABELS: Record<Role, string> = {
 interface CreateFormState {
   name: string;
   email: string;
+  phone: string;
   password: string;
   role: Role;
 }
@@ -35,18 +38,21 @@ interface CreateFormState {
 const initialCreateForm: CreateFormState = {
   name: '',
   email: '',
+  phone: '',
   password: '',
   role: 'PROFESSIONAL',
 };
 
 interface EditFormState {
   name: string;
+  phone: string;
   role: Role;
   password: string;
 }
 
 const initialEditForm: EditFormState = {
   name: '',
+  phone: '',
   role: 'PROFESSIONAL',
   password: '',
 };
@@ -94,14 +100,23 @@ export const TeamManagementPage: React.FC = () => {
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!createForm.name.trim() || !createForm.email.trim() || createForm.password.length < 6) {
-      toast.error('Preencha nome, e-mail e uma senha com pelo menos 6 caracteres.');
+    const phoneDigits = createForm.phone.replace(/\D/g, '');
+    if (
+      !createForm.name.trim() ||
+      !createForm.email.trim() ||
+      !createForm.phone.trim() ||
+      phoneDigits.length < 10 ||
+      phoneDigits.length > 11 ||
+      createForm.password.length < 6
+    ) {
+      toast.error('Preencha nome, e-mail, telefone com DDD e uma senha com pelo menos 6 caracteres.');
       return;
     }
 
     createMutation.mutate({
       name: createForm.name.trim(),
       email: createForm.email.trim(),
+      phone: phoneDigits,
       password: createForm.password,
       role: createForm.role,
     });
@@ -109,7 +124,12 @@ export const TeamManagementPage: React.FC = () => {
 
   const startEditing = (member: TeamMember) => {
     setEditingId(member.id);
-    setEditForm({ name: member.name, role: member.role, password: '' });
+    setEditForm({
+      name: member.name,
+      phone: member.phone ? maskPhone(member.phone) : '',
+      role: member.role,
+      password: '',
+    });
   };
 
   const cancelEditing = () => {
@@ -125,8 +145,15 @@ export const TeamManagementPage: React.FC = () => {
       return;
     }
 
+    const phoneDigits = editForm.phone.replace(/\D/g, '');
+    if (phoneDigits.length < 10 || phoneDigits.length > 11) {
+      toast.error('Informe um telefone com DDD válido.');
+      return;
+    }
+
     const payload: UpdateTeamMemberPayload = {
       name: editForm.name.trim(),
+      phone: phoneDigits,
       role: editForm.role,
     };
 
@@ -160,7 +187,8 @@ export const TeamManagementPage: React.FC = () => {
         <p className="mt-2 text-base text-zinc-600">
           Cadastre profissionais, defina o papel e controle o acesso ao painel. Usuários
           ativos (ADMIN ou PROFISSIONAL) podem ser escolhidos como profissional; desativar
-          remove o acesso e essa opção.
+          remove o acesso e essa opção. O telefone/WhatsApp é obrigatório e pode ser usado
+          no contato com o cliente.
         </p>
       </header>
 
@@ -197,6 +225,11 @@ export const TeamManagementPage: React.FC = () => {
               placeholder="ana@studio.com"
               value={createForm.email}
               onChange={(e) => setCreateForm({ ...createForm, email: e.target.value })}
+            />
+            <PhoneInput
+              label="WhatsApp (com DDD)"
+              value={createForm.phone}
+              onChange={(masked) => setCreateForm({ ...createForm, phone: masked })}
             />
             <Input
               label="Senha inicial"
@@ -317,6 +350,16 @@ export const TeamManagementPage: React.FC = () => {
                           setEditForm({
                             ...editForm,
                             name: e.target.value,
+                          })
+                        }
+                      />
+                      <PhoneInput
+                        label="WhatsApp (com DDD)"
+                        value={editForm.phone}
+                        onChange={(masked) =>
+                          setEditForm({
+                            ...editForm,
+                            phone: masked,
                           })
                         }
                       />
