@@ -5,6 +5,16 @@
 > permite que uma nova sessão entenda o que foi pedido, o que foi decidido e por quê,
 > sem depender do histórico do chat.
 
+## 2026-12-16 — Branch publicada e migration preparada para usar o .env existente
+
+- **Status:** Alterações commitadas e enviadas para `origin/feat/agenda-por-profissional`; `main` intacta. Migration e trigger ainda não aplicados no banco real.
+- **Pedido:** Subir a implementação para a branch e facilitar a aplicação da migration usando as credenciais que o usuário já tem no `.env`, sem exigir outra chave no Neon.
+- **Contexto:** O helper `db:apply:checked` já carrega `backend/.env` e, como fallback, o `.env` da raiz. Se `MIGRATION_DATABASE_URL` não existir, ele usa `DATABASE_URL`, avisa, executa o preflight de permissões e pede as confirmações antes de alterar o banco. O helper foi ajustado apenas na mensagem para tornar esse caminho explícito; a validação de ownership continua obrigatória.
+- **Decisão:** Publicar a branch sem abrir PR nem tocar na `main`. Para a migration, usar `npm run db:apply:checked -- --dry-run` e depois `npm run db:apply:checked`; não é necessário criar outra chave se a role do `.env` tiver permissões de proprietária. O helper aplicará a migration pendente `0005_users_phone` e reaplicará RLS/constraints (incluindo o trigger de conflito).
+- **Mudanças:** Mensagem de fallback em `backend/src/db/applyMigrations.ts`; orientação no `docs/MIGRATION_GUIDE_SUPERADMIN.md`; esta entrada. Código funcional foi commitado em `d54514e`.
+- **Validação:** `npm run typecheck`, `lint` e `build` aprovados antes do commit; branch remota confirmada em `d54514e` e `main` inalterada em `b157c62`. Nenhuma migration foi executada em produção; o PGlite local já contém a migration e o trigger para os testes.
+- **Pendências:** Rodar o helper no ambiente com o `.env` (preferencialmente `--dry-run` primeiro), conferir a coluna `users.phone` e o trigger, e depois fazer o smoke test do fluxo público no deploy. A branch de relatórios tem outra migration `0005`; será preciso renumerar uma delas antes de juntar as branches. A quantidade de cortes por profissional segue na branch de relatórios, fora desta entrega.
+
 ## 2026-12-16 — Telefone obrigatório e contato público pelo profissional selecionado
 
 - **Status:** Concluído no código, na branch local `feat/agenda-por-profissional`; ainda sem commit/push e sem aplicar a migration/trigger no banco real.
