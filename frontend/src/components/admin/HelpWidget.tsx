@@ -169,6 +169,11 @@ const PAGE_HELP: Record<string, PageHelp> = {
           'São atendimentos concluídos que não tinham profissional atribuído. Eles entram no total, mas não somam no nome de nenhuma pessoa. Atribua o profissional antes de concluir.',
       },
       {
+        question: 'Por que um administrador aparece como profissional?',
+        answer:
+          'Qualquer ADMIN ou PROFESSIONAL ativo pode atender. Administradores que atendem aparecem no relatório; administradores ativos sem atendimentos aparecem com zero.',
+      },
+      {
         question: 'O valor produzido é o que eu recebi?',
         answer:
           'Não. É a soma dos preços dos serviços concluídos. O StudioFy ainda não registra pagamentos.',

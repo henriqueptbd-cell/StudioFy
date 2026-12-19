@@ -12,5 +12,6 @@ Esta pasta centraliza os documentos de produto, decisões de arquitetura e guias
 - 🧪 **[TESTING.md](./TESTING.md):** Estratégia, comandos e cobertura atual dos testes.
 - ⚙️ **[CI.md](./CI.md):** GitHub Actions, PostgreSQL de teste e checks de CI.
 - 🌐 **[API_SPECIFICATION.md](./API_SPECIFICATION.md):** Catálogo de rotas, contratos, papéis e respostas da API.
+- 📊 **[RELATORIOS.md](./RELATORIOS.md):** Tela de relatórios por profissional, regras de cálculo e prints de desktop/mobile.
 - 🗺️ **[ROADMAP.md](./ROADMAP.md):** Ordem de implementação, critérios de validação e backlog pós-MVP.
 - 🧾 **[WORKLOG.md](./WORKLOG.md):** Registro cronológico de pedidos, decisões e mudanças (memória do projeto entre sessões).

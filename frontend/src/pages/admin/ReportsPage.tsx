@@ -17,6 +17,7 @@ import { fetchTeamMembers } from '@/services/team';
 import { fetchTenantSettings } from '@/services/tenantSettings';
 import { extractErrorMessage } from '@/services/api';
 import {
+  ReportDailyRow,
   ReportProfessionalRow,
   ReportServiceRow,
 } from '@/types';
@@ -82,7 +83,9 @@ export const ReportsPage: React.FC = () => {
     queryFn: fetchTeamMembers,
     enabled: isAdmin,
   });
-  const professionals = team.filter((member) => member.role === 'PROFESSIONAL');
+  const professionals = team.filter(
+    (member) => member.role === 'ADMIN' || member.role === 'PROFESSIONAL',
+  );
 
   const rangeIsValid = Boolean(from && to && from <= to);
   const {
@@ -314,6 +317,23 @@ export const ReportsPage: React.FC = () => {
             )}
           </section>
 
+          {report.daily.length > 0 && (
+            <section className="mt-5 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-semibold text-zinc-900">Evolução por dia</h2>
+                  <p className="mt-1 text-sm text-zinc-500">
+                    Altura = valor produzido; número acima = atendimentos concluídos.
+                  </p>
+                </div>
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-zinc-600">
+                  <CalendarRange className="size-5" />
+                </span>
+              </div>
+              <DailyChart rows={report.daily} />
+            </section>
+          )}
+
           <section className="mt-5 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -443,6 +463,43 @@ const ServiceRow: React.FC<{ row: ReportServiceRow }> = ({ row }) => (
     </p>
   </div>
 );
+
+const DailyChart: React.FC<{ rows: ReportDailyRow[] }> = ({ rows }) => {
+  const maxValue = Math.max(...rows.map((row) => row.producedValueCents), 1);
+  return (
+    <div className="mt-5 overflow-x-auto pb-1">
+      <div className="flex min-w-max items-end gap-2">
+        {rows.map((row) => {
+          const [year, month, day] = row.date.split('-');
+          const height =
+            row.producedValueCents > 0
+              ? Math.max(8, Math.round((row.producedValueCents / maxValue) * 120))
+              : 0;
+          const label = `${day}/${month}/${year}: ${formatCurrencyCents(row.producedValueCents)} · ${row.completedCount} atendimento${row.completedCount === 1 ? '' : 's'} · ${formatDurationMinutes(row.completedMinutes)}`;
+          return (
+            <div key={row.date} className="flex w-12 flex-col items-center gap-1.5">
+              <span className="text-xs font-semibold tabular-nums text-zinc-600">
+                {row.completedCount}
+              </span>
+              <div className="flex h-32 items-end">
+                <div
+                  role="img"
+                  aria-label={label}
+                  title={label}
+                  className="w-8 rounded-t-lg bg-emerald-500"
+                  style={{ height: `${height}px` }}
+                />
+              </div>
+              <span className="text-xs text-zinc-500">
+                {day}/{month}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
 
 const StatusCountChip: React.FC<{
   label: string;

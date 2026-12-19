@@ -1,13 +1,15 @@
-# Guia de aplicação — Console Superadmin e agenda pública
+# Guia de aplicação — Console Superadmin, agenda, telefone e relatórios
 
-Este procedimento documenta a aplicação das migrations da Console da Plataforma, da janela progressiva da agenda e do telefone dos membros no banco real.
+Este procedimento documenta a aplicação das migrations da Console da Plataforma, da janela progressiva da agenda, do telefone dos membros e dos relatórios por profissional no banco real.
 
 > **Estado do banco real em 2026-12-19:** o banco de produção foi recriado com o
-> schema atualizado. As migrations `0003_familiar_shockwave` e
-> `0004_public_booking_until` já constavam no journal, e a `0005_users_phone` foi
-> aplicada com o helper `db:apply:checked`. O trigger `check_appointment_conflict`
-> já estava na versão por profissional e foi reaplicado pelo helper. Antes de
-> supor que `0003`/`0004` estão pendentes em um próximo ciclo, confira
+> schema atualizado. As migrations `0003_familiar_shockwave`,
+> `0004_public_booking_until` e `0005_users_phone` já constavam no journal, e a
+> `0006_report_snapshots` foi aplicada com o helper `db:apply:checked`. O trigger
+> `check_appointment_conflict` já estava na versão por profissional e foi
+> reaplicado pelo helper. A `0006` desativa esse trigger apenas durante o backfill
+> de preço/duração e o reativa dentro da mesma transação. Antes de supor que
+> `0003`/`0004` estão pendentes em um próximo ciclo, confira
 > `drizzle.__drizzle_migrations` no banco real.
 
 ## O que as migrations alteram
@@ -33,12 +35,25 @@ Este procedimento documenta a aplicação das migrations da Console da Plataform
   para DDD + número quando o telefone da loja vier com o prefixo `55`;
 - o cadastro e a edição de membros exigem o telefone na API/Equipe.
 
+`backend/drizzle/0006_report_snapshots.sql`:
+
+- adiciona `appointments.service_price`, `appointments.service_duration_minutes` e
+  `appointments.completed_at`;
+- preenche os agendamentos existentes com o preço e a duração atuais do serviço como
+  aproximação histórica;
+- cria o índice `idx_appointments_tenant_professional_time`;
+- desativa o trigger `trg_appointment_conflict` apenas durante o backfill e o reativa
+  na mesma transação. Sem isso, o `UPDATE` em dados históricos sobrepostos pode ser
+  rejeitado pelo próprio trigger de conflito;
+- deixa `completed_at` nulo nos agendamentos concluídos antes da migration, pois o
+  momento real da conclusão não foi registrado historicamente.
+
 O comando de aplicação também reaplica `database/rls.sql` e `database/constraints.sql`. Esses scripts são idempotentes para a configuração esperada do StudioFy; o segundo recria os triggers de integridade e o trigger append-only da auditoria. Não rode `npm run db:migrate` para esta etapa, pois esse script também executa `drizzle-kit generate` e pode gerar arquivos novos localmente. O comando manual recomendado é `npm run db:apply:checked`: ele lê `.env` da raiz ou de `backend/`, testa permissões sem alteração e só então chama o runner `db:rls` existente.
 
 ## Antes de começar
 
 1. Faça e valide um backup/snapshot restaurável do banco real. Execute em uma janela de mudança e tenha acesso à pessoa responsável pelo PostgreSQL.
-2. Confirme que o checkout contém o helper `db:apply:checked` e os arquivos `0003_familiar_shockwave.sql`, `0004_public_booking_until.sql`, `0005_users_phone.sql` e os snapshots/journal Drizzle atualizados. O helper aplica somente as migrations pendentes, em ordem. Não edite o SQL versionado nem gere migration no servidor.
+2. Confirme que o checkout contém o helper `db:apply:checked` e os arquivos `0003_familiar_shockwave.sql`, `0004_public_booking_until.sql`, `0005_users_phone.sql`, `0006_report_snapshots.sql` e os snapshots/journal Drizzle atualizados. O helper aplica somente as migrations pendentes, em ordem. Não edite o SQL versionado nem gere migration no servidor.
 3. Confirme host e nome do banco sem imprimir a URL completa ou credenciais. Verifique o histórico Drizzle em `drizzle.__drizzle_migrations`; a migration nova deve aparecer somente depois da aplicação. Se o histórico real divergir dos arquivos `backend/drizzle/meta/_journal.json`, pare e reconcilie o estado com a pessoa responsável pelo banco antes de continuar.
 4. Prefira uma URL de migração (`MIGRATION_DATABASE_URL`) com ownership/privilégios suficientes para criar/alterar tabelas e constraints. A URL da aplicação (`DATABASE_URL`) deve continuar usando a role restrita, sem `SUPERUSER` e sem `BYPASSRLS`. Não conceda `BYPASSRLS` à role da aplicação. Se só houver `DATABASE_URL`, o helper tenta primeiro uma checagem somente de leitura; ele aborta antes de migrar se a role não tiver permissões. O helper não concede nem contorna privilégios.
 5. Defina `PLATFORM_JWT_SECRET` com um segredo aleatório forte de pelo menos 32 caracteres, diferente de `JWT_SECRET`, e mantenha `PLATFORM_JWT_EXPIRES_IN=15m`. Configure esses valores no gerenciador de segredos do ambiente, sem commitá-los, copiá-los para tickets ou mostrá-los em logs.
@@ -102,7 +117,7 @@ Conectado ao banco real com uma role de inspeção apropriada, confirme:
 
 ```sql
 SELECT id, created_at FROM drizzle.__drizzle_migrations ORDER BY id;
-SELECT id, created_at FROM drizzle.__drizzle_migrations WHERE created_at IN (1793879291270, 1793890523999, 1797465748479);
+SELECT id, created_at FROM drizzle.__drizzle_migrations WHERE created_at IN (1793879291270, 1793890523999, 1797465748479, 1797691497321);
 
 SELECT column_name, column_default, is_nullable
 FROM information_schema.columns
@@ -121,6 +136,17 @@ SELECT count(*) AS usuarios_sem_telefone
 FROM users
 WHERE phone IS NULL;
 
+SELECT column_name, is_nullable
+FROM information_schema.columns
+WHERE table_schema = 'public'
+  AND table_name = 'appointments'
+  AND column_name IN ('service_price', 'service_duration_minutes', 'completed_at')
+ORDER BY column_name;
+
+SELECT count(*) AS agendamentos_sem_snapshot
+FROM appointments
+WHERE service_price IS NULL OR service_duration_minutes IS NULL;
+
 SELECT count(*) AS tenants_sem_data_publica
 FROM tenants
 WHERE public_booking_until IS NULL;
@@ -133,7 +159,7 @@ WHERE tgrelid = 'public.platform_audit_logs'::regclass
   AND NOT tgisinternal;
 ```
 
-Confirme também que os tenants existentes aparecem com `status = 'ACTIVE'`, que `tenants_sem_data_publica` é zero, que `usuarios_sem_telefone` é zero, que os índices e a constraint de status estão presentes, e que a role da aplicação não tem `SUPERUSER` nem `BYPASSRLS`. Faça um smoke test controlado de login da aplicação, da console e leitura de Configurações > Agenda sem pausar ou arquivar um salão real durante a validação.
+Confirme também que os tenants existentes aparecem com `status = 'ACTIVE'`, que `tenants_sem_data_publica` é zero, que `usuarios_sem_telefone` é zero, que `agendamentos_sem_snapshot` é zero, que os índices e a constraint de status estão presentes, e que a role da aplicação não tem `SUPERUSER` nem `BYPASSRLS`. Faça um smoke test controlado de login da aplicação, da console e leitura de Configurações > Agenda sem pausar ou arquivar um salão real durante a validação.
 
 Para conferir a distribuição dos estados sem exibir dados de clientes:
 

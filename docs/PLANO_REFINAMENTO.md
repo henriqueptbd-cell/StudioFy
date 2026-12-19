@@ -4,8 +4,8 @@
 **Status:** Fase 0 parcialmente implementada em 2026-12-15 (navegação mobile,
 dashboard com dados reais e refinamento visual/movimento — ver
 [DESIGN_GUIDELINES.md](./DESIGN_GUIDELINES.md)). A Fase 1 de relatórios também foi
-implementada no código e validada localmente; a migration `0005` está gerada, mas
-ainda não foi aplicada no banco de produção.
+implementada no código e validada localmente; a migration `0006_report_snapshots`
+foi aplicada no banco de produção em 2026-12-19.
 
 ## 1. Contexto verificado
 
@@ -77,8 +77,8 @@ Objetivo: o painel parecer produto no celular antes dos relatórios.
 ## 5. Fase 1 — Relatórios (fatia principal)
 
 > **Status:** implementada no código e validada em banco local. A migration
-> `0005_lying_maddog.sql` foi gerada, mas **ainda não foi aplicada no banco de
-> produção**; o deploy do backend deve aguardar essa aplicação.
+> `0006_report_snapshots.sql` foi aplicada no banco de produção em 2026-12-19.
+> O deploy do backend pode seguir com essa migration já presente.
 
 ### 5.1 Base de dados
 

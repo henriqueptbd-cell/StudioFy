@@ -5,6 +5,26 @@
 > permite que uma nova sessão entenda o que foi pedido, o que foi decidido e por quê,
 > sem depender do histórico do chat.
 
+## 2026-12-19 — Migration 0006 aplicada e relatórios por profissional integrados à main
+
+- **Status:** Concluído. Migration `0006_report_snapshots` aplicada no Neon via `db:apply:checked`; branch `feat/relatorios` integrada à `main` e publicada para o deploy automático.
+- **Pedido:** Revisar a `feat/relatorios`, aplicar a migration com segurança e colocar a funcionalidade na `main` para os usuários.
+- **Contexto:** A branch foi rebased sobre a `main` atual e a migration antiga `0005` foi regenerada como `0006`. Na primeira tentativa de aplicação no Neon, o backfill de `service_price`/`service_duration_minutes` disparou o trigger `trg_appointment_conflict` em dados históricos sobrepostos e abortou a transação; o journal permaneceu em `0005`. A migration foi ajustada para desativar o trigger apenas durante o backfill e reativá-lo na mesma transação.
+- **Decisão:** Validar a correção em banco novo (sem trigger) e em banco existente com sobreposição histórica, ambos aprovados; depois aplicar novamente no Neon e fazer o merge fast-forward na `main`. Antes do deploy, a migration já estava aplicada.
+- **Mudanças:** `backend/drizzle/0006_report_snapshots.sql` (trigger condicional no backfill), `GetReportOverviewUseCase`, `reports.spec.ts`, `ReportsPage.tsx`, `HelpWidget.tsx` e documentação (`RELATORIOS.md`, `docs/screenshots/`, API, ROADMAP, PLANO, TESTING, guia de migration, readme).
+- **Validação:** Neon com journal até `0006`, sem pendências, `appointments` com as três colunas e 10/10 agendamentos com preço/duração preenchidos. Teste da migration em PostgreSQL 16: banco novo e banco existente com dados sobrepostos, com trigger reativado. Backend: 18 arquivos/122 testes; E2E: 3 cenários; typecheck, lint (0 erros; 2 avisos preexistentes), build, `drizzle-kit check` e `git diff --check`.
+- **Pendências:** Acompanhar o deploy da Vercel e fazer um smoke test autenticado da tela `/admin/relatorios` em produção. Comissão, exportação, status `FALTOU` e campo separado "atende clientes" continuam no backlog.
+
+## 2026-12-19 — Revisão da feat/relatorios, rebase e preparação da migration 0006
+
+- **Status:** Em andamento. Branch rebased sobre a `main` atual, migration `0006` gerada e validada em banco local, melhorias e prints documentados. Nada foi aplicado no Neon, e nada foi commitado/push nesta etapa.
+- **Pedido:** Revisar a `feat/relatorios` (feita antes da agenda por profissional), opinar sobre melhorias, salvar prints como documentação e preparar a aplicação.
+- **Contexto:** A branch estava baseada em uma `main` antiga, com outra migration `0005`, que colidia com `0005_users_phone`. Foi rebaseada sobre a `main` atual; a migration antiga foi removida e regenerada como `0006_report_snapshots`, já incluindo `users.phone` no snapshot.
+- **Decisão:** Rebase em vez de merge para manter histórico linear e gerar snapshot compatível. Além do relatório original, incluir ADMINs ativos no filtro e nas linhas (a agenda agora permite ADMIN atender), usar a série `daily` já retornada pela API em um gráfico "Evolução por dia" e documentar a tela com prints. Ficaram fora do escopo: comissão, exportação, status `FALTOU` e campo separado "atende clientes".
+- **Mudanças:** `backend/drizzle/0006_report_snapshots.sql` e snapshot/journal; `GetReportOverviewUseCase`, `reports.spec.ts`, `ReportsPage.tsx`, `HelpWidget.tsx`; `docs/RELATORIOS.md`, `docs/screenshots/` (4 prints), `docs/API_SPECIFICATION.md`, `docs/ROADMAP.md`, `docs/PLANO_REFINAMENTO.md`, `docs/TESTING.md`, `docs/readme.md`; esta entrada.
+- **Validação:** PostgreSQL 16 descartável com migrations `0000` a `0006`; suíte backend com 18 arquivos/122 testes; E2E com 3 cenários; typecheck, lint (0 erros; 2 avisos preexistentes), build, `drizzle-kit check` e `git diff --check`. Prints em desktop 1440×1000 e mobile 390×844, sem overflow horizontal; filtro por `ADMIN` validado no navegador.
+- **Pendências:** (1) revisar/aprovar as melhorias e os prints; (2) commitar a branch e aplicar a migration `0006` no Neon com `db:apply:checked`; (3) fazer o merge na `main` e push para o deploy; (4) revalidar o fluxo após o deploy.
+
 ## 2026-12-19 — Migration 0005 aplicada no Neon e agenda por profissional integrada à main
 
 - **Status:** Concluído. Migration `0005_users_phone` aplicada no Neon via `db:apply:checked`; branch `feat/agenda-por-profissional` integrada à `main` e publicada para o deploy automático da Vercel.

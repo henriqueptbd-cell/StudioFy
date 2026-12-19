@@ -20,6 +20,7 @@ describe('Suite de Testes de Integração - Relatório por profissional', () => 
   let adminToken = '';
   let professionalAToken = '';
   let otherTenantToken = '';
+  let adminId = '';
   let professionalAId = '';
   let professionalBId = '';
   let professionalCId = '';
@@ -102,6 +103,7 @@ describe('Suite de Testes de Integração - Relatório por profissional', () => 
         throw new Error('Usuários do teste não foram criados');
       }
 
+      adminId = admin.id;
       professionalAId = professionalA.id;
       professionalBId = professionalB.id;
       professionalCId = professionalC.id;
@@ -247,7 +249,7 @@ describe('Suite de Testes de Integração - Relatório por profissional', () => 
     });
 
     const rows = report.byProfessional as Array<Record<string, unknown>>;
-    expect(rows).toHaveLength(4);
+    expect(rows).toHaveLength(5);
     expect(rows).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
@@ -268,6 +270,14 @@ describe('Suite de Testes de Integração - Relatório por profissional', () => 
         }),
         expect.objectContaining({
           professionalId: professionalCId,
+          completedCount: 0,
+          completedMinutes: 0,
+          producedValueCents: 0,
+          active: true,
+        }),
+        expect.objectContaining({
+          professionalId: adminId,
+          name: 'Admin Relatório',
           completedCount: 0,
           completedMinutes: 0,
           producedValueCents: 0,
@@ -332,6 +342,19 @@ describe('Suite de Testes de Integração - Relatório por profissional', () => 
       ]),
     );
     expect(report.daily).toHaveLength(1);
+  });
+
+  it('ADMIN pode filtrar por outro ADMIN que também atende', async () => {
+    const response = await getReport(adminToken, { ...PERIOD, professionalId: adminId });
+    expect(response.status).toBe(200);
+    expect(response.body.data.period.professionalId).toBe(adminId);
+    expect(response.body.data.byProfessional).toHaveLength(1);
+    expect(response.body.data.byProfessional[0]).toMatchObject({
+      professionalId: adminId,
+      name: 'Admin Relatório',
+      completedCount: 0,
+      active: true,
+    });
   });
 
   it('PROFESSIONAL só vê o próprio relatório e não pode escolher outro profissional', async () => {

@@ -447,10 +447,14 @@ Resumo de trabalho concluído no período, por profissional e por serviço.
 - **Query Params:** `from` e `to` (`YYYY-MM-DD`, inclusive, no timezone IANA do
   tenant) e `professionalId` opcional (UUID).
 - **Regras:** somente agendamentos `CONCLUIDO` entram em horas e valor; os demais
-  status aparecem em `statusCounts`. `ADMIN` vê todos os profissionais e pode
-  filtrar; `PROFESSIONAL` é forçado ao próprio relatório e tentar pedir outro
-  retorna `403 FORBIDDEN_PROFESSIONAL_REPORT`. O período máximo é de 366 dias.
-  Horas e valor usam o snapshot do serviço gravado no agendamento.
+  status aparecem em `statusCounts`. `ADMIN` vê todos os profissionais (incluindo
+  `ADMIN` ativos que também atendem) e pode filtrar; `PROFESSIONAL` é forçado ao
+  próprio relatório e tentar pedir outro retorna
+  `403 FORBIDDEN_PROFESSIONAL_REPORT`. O período é aplicado sobre o início do
+  agendamento no fuso do tenant e tem máximo de 366 dias. Horas e valor usam o
+  snapshot do serviço gravado no agendamento. `byProfessional` inclui profissionais
+  ativos com zero e a linha "Sem profissional"; inativos só aparecem quando têm
+  trabalho concluído.
 - **Response (200 OK):**
 
 ```json

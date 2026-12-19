@@ -61,7 +61,7 @@ npm run test --prefix backend -- src/modules/auth/useCases/login/loginAndProvisi
 
 ## Suíte atual
 
-**A suíte validada contém 17 arquivos Vitest e 116 testes aprovados**, além de **3 cenários E2E Playwright**. Vitest cobre autenticação e provisionamento, gestão de serviços e equipe, clientes, regras de agendamento público e assistido, edição de agendamento pelo painel, janela progressiva, expiração manual tenant-scoped e endpoint de cron protegido, segurança do helper de migration, conversão de fuso horário, concorrência, isolamento RLS entre tenants e a console da plataforma. A integração verifica que `PROFESSIONAL` pode consultar recursos permitidos, executar transições válidas e editar a abertura da agenda pública, mas recebe 403 ao tentar alterar serviços, equipe, perfil ou horários. Os testes de banco conectam ao PostgreSQL diretamente e devem usar uma role que não seja proprietária das tabelas e não tenha `SUPERUSER` nem `BYPASSRLS`.
+**A suíte validada contém 18 arquivos Vitest e 122 testes aprovados**, além de **3 cenários E2E Playwright**. Vitest cobre autenticação e provisionamento, gestão de serviços e equipe, clientes, regras de agendamento público e assistido, edição de agendamento pelo painel, janela progressiva, expiração manual tenant-scoped e endpoint de cron protegido, segurança do helper de migration, conversão de fuso horário, concorrência, isolamento RLS entre tenants e a console da plataforma. A integração verifica que `PROFESSIONAL` pode consultar recursos permitidos, executar transições válidas e editar a abertura da agenda pública, mas recebe 403 ao tentar alterar serviços, equipe, perfil ou horários. Os testes de banco conectam ao PostgreSQL diretamente e devem usar uma role que não seja proprietária das tabelas e não tenha `SUPERUSER` nem `BYPASSRLS`.
 
 Os cenários de `e2e/booking-flow.spec.ts` validam, pelo navegador: solicitação pública e confirmação; abertura pública inclusiva, bloqueio após o limite e agendamento assistido além da janela; login superadmin e pausa/reativação com motivo. O setup usa somente banco PostgreSQL loopback terminado em `_test` ou `_e2e`; não use produção nem banco compartilhado.
 
@@ -225,15 +225,16 @@ ADMIN.
 - A visualizacao em Playwright/Chromium a 390x844 confirmou que a ajuda publica usa
   o principal antes da escolha, o profissional depois da escolha e que o WhatsApp da
   confirmacao aponta para o telefone do profissional escolhido.
+
 ### Relatorios por profissional
 
 O teste `backend/src/modules/reports/reports.spec.ts` cobre:
 
 - totais de atendimentos concluidos, minutos, valor produzido em centavos e ticket medio;
-- linha por profissional, profissional ativo com zero, linha "Sem profissional" e exclusao de profissional inativo sem trabalho;
+- linha por profissional, ADMIN ativo com zero, profissional ativo com zero, linha "Sem profissional" e exclusao de profissional inativo sem trabalho;
 - quebra por servico e serie diaria;
 - fronteira de dia no fuso do tenant (23:00 em Sao Paulo nao cai no dia seguinte);
-- filtro por profissional para ADMIN e isolamento entre tenants;
+- filtro por profissional (incluindo outro ADMIN) para ADMIN e isolamento entre tenants;
 - relatorio forcado ao proprio profissional;
 - validacao de periodo e de profissional.
 

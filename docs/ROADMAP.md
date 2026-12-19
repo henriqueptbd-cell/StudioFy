@@ -306,19 +306,21 @@ Console da Plataforma (apos piloto controlado)
 ### Telefone e contato publico (implementada na branch)
 
 - [x] Telefone/WhatsApp obrigatorio no cadastro e na edicao da Equipe; o admin criado no provisionamento recebe o telefone da loja.
-- [x] Migration `0005_users_phone.sql` adiciona `users.phone` e preenche os usuarios existentes com o telefone da loja (ainda nao aplicada em producao).
+- [x] Migration `0005_users_phone.sql` adiciona `users.phone` e preenche os usuarios existentes com o telefone da loja (aplicada em producao em 2026-12-19).
 - [x] Contato publico usa o telefone do profissional escolhido; sem escolha, usa o primeiro `ADMIN` ativo (principal), com fallback para o telefone da loja.
 - [x] Ajuda publica com FAQ e botao de WhatsApp; a confirmacao do agendamento usa o mesmo contato resolvido.
 - [x] O envio pelo WhatsApp continua manual via link `wa.me`.
 - [ ] Envio automatico de mensagens via API oficial do WhatsApp.
 - [ ] Revisar a regra de exposicao do telefone (hoje fica publico depois que o cliente seleciona o profissional).
-### Relatorios por profissional (implementado no codigo; migration 0005 pendente em producao)
+
+### Relatorios por profissional (implementado no codigo; migration 0006 aplicada em producao)
 
 - [x] Gravar snapshot de preco e duracao do servico no agendamento e `completed_at` na conclusao.
 - [x] Criar `GET /api/v1/admin/reports/overview` com totais, por profissional, por servico, serie diaria e status; ADMIN ve todos, PROFESSIONAL ve o proprio.
-- [x] Criar tela `/admin/relatorios` com periodo, cartoes, barras por profissional, quebra por servico e status.
+- [x] Criar tela `/admin/relatorios` com periodo, cartoes, barras por profissional, evolucao por dia, quebra por servico e status.
+- [x] Incluir ADMIN ativo no filtro e nas linhas do relatorio, alem de profissionais ativos com zero e a linha "Sem profissional".
 - [x] Cobrir agregacao, fuso do tenant, isolamento, permissoes e snapshot nos testes.
-- [ ] Aplicar a migration `0005_lying_maddog.sql` em producao com credencial owner antes do deploy.
+- [x] Aplicar a migration `0006_report_snapshots.sql` em producao com credencial owner antes do deploy (aplicada em 2026-12-19).
 
 ## Backlog pos-MVP
 

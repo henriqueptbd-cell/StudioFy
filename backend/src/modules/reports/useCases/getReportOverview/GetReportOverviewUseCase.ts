@@ -1,4 +1,4 @@
-import { and, eq, gte, lt, sql } from 'drizzle-orm';
+import { and, eq, gte, inArray, lt, sql } from 'drizzle-orm';
 import { withTenant } from '../../../../db/client.js';
 import { appointments, services, tenants, users } from '../../../../db/schema.js';
 import { AppError } from '../../../../shared/errors/AppError.js';
@@ -156,7 +156,12 @@ export class GetReportOverviewUseCase {
       const professionals = await tx
         .select({ id: users.id, name: users.name, active: users.active })
         .from(users)
-        .where(and(eq(users.tenantId, tenantId), eq(users.role, 'PROFESSIONAL')));
+        .where(
+          and(
+            eq(users.tenantId, tenantId),
+            inArray(users.role, ['ADMIN', 'PROFESSIONAL']),
+          ),
+        );
 
       const byProfessionalMap = new Map<string | null, ReportProfessional>();
       for (const row of professionalAggregates) {
