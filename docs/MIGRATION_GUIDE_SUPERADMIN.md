@@ -1,6 +1,14 @@
 # Guia de aplicação — Console Superadmin e agenda pública
 
-Este procedimento prepara as migrations da Console da Plataforma e da janela progressiva da agenda para o banco real. **Nenhuma migration foi aplicada em produção**: a validação desta tarefa usou somente o banco local `studiofy_e2e`.
+Este procedimento documenta a aplicação das migrations da Console da Plataforma, da janela progressiva da agenda e do telefone dos membros no banco real.
+
+> **Estado do banco real em 2026-12-19:** o banco de produção foi recriado com o
+> schema atualizado. As migrations `0003_familiar_shockwave` e
+> `0004_public_booking_until` já constavam no journal, e a `0005_users_phone` foi
+> aplicada com o helper `db:apply:checked`. O trigger `check_appointment_conflict`
+> já estava na versão por profissional e foi reaplicado pelo helper. Antes de
+> supor que `0003`/`0004` estão pendentes em um próximo ciclo, confira
+> `drizzle.__drizzle_migrations` no banco real.
 
 ## O que as migrations alteram
 
@@ -94,7 +102,7 @@ Conectado ao banco real com uma role de inspeção apropriada, confirme:
 
 ```sql
 SELECT id, created_at FROM drizzle.__drizzle_migrations ORDER BY id;
-SELECT id, created_at FROM drizzle.__drizzle_migrations WHERE created_at IN (1793879291270, 1793890523999);
+SELECT id, created_at FROM drizzle.__drizzle_migrations WHERE created_at IN (1793879291270, 1793890523999, 1797465748479);
 
 SELECT column_name, column_default, is_nullable
 FROM information_schema.columns
@@ -102,6 +110,16 @@ WHERE table_schema = 'public'
   AND table_name = 'tenants'
   AND column_name IN ('status', 'paused_at', 'archived_at', 'public_booking_until')
 ORDER BY column_name;
+
+SELECT column_name, is_nullable
+FROM information_schema.columns
+WHERE table_schema = 'public'
+  AND table_name = 'users'
+  AND column_name = 'phone';
+
+SELECT count(*) AS usuarios_sem_telefone
+FROM users
+WHERE phone IS NULL;
 
 SELECT count(*) AS tenants_sem_data_publica
 FROM tenants
@@ -115,7 +133,7 @@ WHERE tgrelid = 'public.platform_audit_logs'::regclass
   AND NOT tgisinternal;
 ```
 
-Confirme também que os tenants existentes aparecem com `status = 'ACTIVE'`, que `tenants_sem_data_publica` é zero, que os índices e a constraint de status estão presentes, e que a role da aplicação não tem `SUPERUSER` nem `BYPASSRLS`. Faça um smoke test controlado de login da aplicação, da console e leitura de Configurações > Agenda sem pausar ou arquivar um salão real durante a validação.
+Confirme também que os tenants existentes aparecem com `status = 'ACTIVE'`, que `tenants_sem_data_publica` é zero, que `usuarios_sem_telefone` é zero, que os índices e a constraint de status estão presentes, e que a role da aplicação não tem `SUPERUSER` nem `BYPASSRLS`. Faça um smoke test controlado de login da aplicação, da console e leitura de Configurações > Agenda sem pausar ou arquivar um salão real durante a validação.
 
 Para conferir a distribuição dos estados sem exibir dados de clientes:
 

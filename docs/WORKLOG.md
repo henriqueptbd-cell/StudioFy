@@ -5,6 +5,26 @@
 > permite que uma nova sessão entenda o que foi pedido, o que foi decidido e por quê,
 > sem depender do histórico do chat.
 
+## 2026-12-19 — Migration 0005 aplicada no Neon e agenda por profissional integrada à main
+
+- **Status:** Concluído. Migration `0005_users_phone` aplicada no Neon via `db:apply:checked`; branch `feat/agenda-por-profissional` integrada à `main` e publicada para o deploy automático da Vercel.
+- **Pedido:** Inspecionar o Neon, aplicar a migration pendente com segurança, documentar o estado do banco para evitar verificações repetidas e levar a branch para a `main`.
+- **Contexto:** O banco real foi recriado antes desta etapa com o schema atualizado. A inspeção somente leitura confirmou `0003`/`0004` no journal, a única pendência `0005_users_phone`, as colunas de lifecycle/janela e o trigger `check_appointment_conflict` já na versão por profissional. `users.phone` ainda não existia.
+- **Decisão:** Usar o helper `db:apply:checked` com `MIGRATION_DATABASE_URL`, confirmando host/banco e a frase de aplicação; o helper aplicou somente a migration pendente e reaplicou RLS/constraints. Não foi necessário recriar role nem aplicar migrations antigas. Após a verificação pós-aplicação, fazer o merge fast-forward da branch na `main`.
+- **Mudanças:** Estado documentado em `docs/MIGRATION_GUIDE_SUPERADMIN.md` (status do banco, consulta do timestamp da `0005`, verificação de `users.phone`/nulos) e em `docs/TESTING.md` (contagem 17/116); esta entrada e a entrada anterior de validação local em `docs/WORKLOG.md`.
+- **Validação:** Aplicação no Neon concluiu com código 0; o journal passou a ter 5 entradas (`0000`, `0002`, `0003`, `0004`, `0005`), sem tags pendentes, `users.phone` presente, trigger por profissional ativo e 5/5 usuários com telefone (0 nulos). Localmente, a branch passou em 17 arquivos/116 testes, 3 cenários E2E, typecheck, lint, build e `drizzle-kit check`. O banco descartável e o script temporário de inspeção foram removidos.
+- **Pendências:** A branch `feat/relatorios` ainda usa o número `0005` (`0005_lying_maddog`); ao integrá-la, renumerar para `0006` e atualizar journal/snapshot. O E2E local usou o Chrome do sistema por configuração temporária, não versionada.
+
+## 2026-12-19 — Validação local da migration da agenda por profissional
+
+- **Status:** Em andamento; validação local concluída. Migration/trigger de produção e integração à `main` aguardam decisão; nada foi aplicado no Neon e nenhum commit foi feito nesta etapa.
+- **Pedido:** Revisar a branch `feat/agenda-por-profissional`, testar a migration e o trigger e, se tudo estiver correto, preparar a entrada na `main`.
+- **Contexto:** A branch está 4 commits à frente da `main` e contém a migration `0005_users_phone.sql`, o backfill do telefone a partir da loja, o contato público pelo profissional e a alteração do trigger de conflito em `database/constraints.sql`. O `.env` local aponta para o Neon de produção; para não alterar dados reais, a validação foi feita em PostgreSQL 16 descartável.
+- **Decisão:** Validar primeiro em banco local isolado (`studiofy_e2e`, role restrita `studiofy_app`, sem `SUPERUSER`/`BYPASSRLS`), incluindo o backfill sobre um schema no estado anterior à `0005`. A aplicação no Neon e o merge na `main` só devem ocorrer após confirmação explícita do usuário.
+- **Mudanças:** Apenas esta entrada no `docs/WORKLOG.md`; nenhum código da branch foi alterado nesta etapa. O artefato gerado `frontend/tsconfig.app.tsbuildinfo` foi revertido.
+- **Validação:** Em PostgreSQL 16 descartável, `db:rls` aplicou as migrations `0000` a `0005`, RLS/constraints e o trigger `trg_appointment_conflict`; a suíte completa passou com 17 arquivos e 116 testes. O backfill da `0005` normalizou corretamente telefones com prefixo `55`, máscara e `+55` (ex.: `5511999998888` → `11999998888`). `db:apply:checked -- --check-only` aprovou o preflight no banco local; `npm run typecheck`, `npm run lint` (0 erros; 2 avisos preexistentes de Fast Refresh), `npm run build` e `npx drizzle-kit check` passaram. O E2E Playwright passou nos 3 cenários usando o Chrome do sistema por uma configuração temporária não versionada (removida em seguida); os navegadores do Playwright não estavam em cache.
+- **Pendências:** (1) decidir quando e como aplicar as migrations pendentes no Neon usando `db:apply:checked` (o helper aplica todas as migrations pendentes do journal, não só a `0005`, e exige terminal interativo); (2) confirmar o estado real do journal/permissões no Neon antes de aplicar; (3) autorizar o merge da branch na `main`; (4) quando a branch `feat/relatorios` for integrada, renumerar a migration `0005_lying_maddog` para `0006` e atualizar journal/snapshot, pois as duas branches usam o mesmo número `0005`.
+
 ## 2026-12-16 — Branch publicada e migration preparada para usar o .env existente
 
 - **Status:** Alterações commitadas e enviadas para `origin/feat/agenda-por-profissional`; `main` intacta. Migration e trigger ainda não aplicados no banco real.
