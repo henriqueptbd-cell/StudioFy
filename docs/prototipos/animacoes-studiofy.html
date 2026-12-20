@@ -1,0 +1,968 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <title>StudioFy — Estudo de movimento</title>
+  <style>
+    :root {
+      --primary: #15803d;
+      --primary-soft: #dcfce7;
+      --ink: #18181b;
+      --muted: #71717a;
+      --muted-2: #a1a1aa;
+      --bg: #f7f7f8;
+      --card: #ffffff;
+      --line: #e4e4e7;
+      --dark: #18181b;
+      --dark-2: #27272a;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --motion-instant: 100ms;
+      --motion-fast: 150ms;
+      --motion-base: 220ms;
+      --motion-slow: 350ms;
+      --motion-celebrate: 700ms;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+      --motion-stagger: 60ms;
+      --shadow-card: 0 18px 45px -25px rgba(24, 24, 27, 0.25), 0 2px 6px rgba(24, 24, 27, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    section[id] { scroll-margin-top: 82px; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { width: 1.15rem; height: 1.15rem; flex: 0 0 auto; }
+    .icon-lg { width: 1.5rem; height: 1.5rem; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+
+    /* Ambiente */
+    .ambient { position: fixed; inset: -20vh -10vw; z-index: -1; pointer-events: none; filter: blur(64px); opacity: 0.42; }
+    .blob { position: absolute; border-radius: 50%; filter: blur(24px); animation: ambientFloat 20s ease-in-out infinite alternate; }
+    .blob-1 { width: 42vw; height: 42vw; min-width: 340px; min-height: 340px; top: 8%; left: 4%; background: var(--primary-soft); animation-delay: -4s; }
+    .blob-2 { width: 36vw; height: 36vw; min-width: 280px; min-height: 280px; top: 22%; right: 0; background: #e4e4e7; animation-delay: -11s; animation-direction: alternate-reverse; }
+
+    /* Topo */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      display: flex; align-items: center; justify-content: space-between; gap: 18px;
+      padding: 12px max(20px, calc((100vw - 1180px) / 2));
+      background: rgba(247, 247, 248, 0.82);
+      border-bottom: 1px solid rgba(228, 228, 231, 0.75);
+      backdrop-filter: blur(18px);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+    .brand-mark {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 32px; height: 32px; border-radius: 10px;
+      background: var(--primary); color: white; box-shadow: 0 8px 20px -10px var(--primary);
+      transition: transform var(--motion-fast) var(--ease-spring);
+    }
+    .brand:hover .brand-mark { transform: rotate(-8deg) scale(1.06); }
+    .brand-badge { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); background: white; border-radius: 999px; padding: 4px 8px; }
+    .topnav { display: flex; align-items: center; gap: 4px; font-size: 14px; color: var(--muted); }
+    .topnav a { padding: 8px 10px; border-radius: 10px; transition: background var(--motion-fast), color var(--motion-fast); }
+    .topnav a:hover { background: white; color: var(--ink); }
+    .top-controls { display: flex; align-items: center; gap: 12px; }
+    .swatches { display: flex; align-items: center; gap: 6px; padding: 4px; background: white; border: 1px solid var(--line); border-radius: 999px; }
+    .swatch { width: 20px; height: 20px; padding: 0; border: 2px solid transparent; border-radius: 50%; background: var(--swatch); transition: transform var(--motion-fast) var(--ease-spring), border-color var(--motion-fast); }
+    .swatch:hover { transform: scale(1.12); }
+    .swatch.active { border-color: white; box-shadow: 0 0 0 2px var(--swatch); transform: scale(1.08); }
+    .switch { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); cursor: pointer; user-select: none; }
+    .switch input { position: absolute; opacity: 0; pointer-events: none; }
+    .switch-track { width: 34px; height: 20px; padding: 2px; border-radius: 999px; background: #d4d4d8; transition: background var(--motion-fast) var(--ease-standard); }
+    .switch-thumb { display: block; width: 16px; height: 16px; border-radius: 50%; background: white; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform var(--motion-fast) var(--ease-spring); }
+    .switch input:checked + .switch-track { background: var(--primary); }
+    .switch input:checked + .switch-track .switch-thumb { transform: translateX(14px); }
+    .switch input:focus-visible + .switch-track { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    /* Estrutura */
+    .container { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
+    .section { padding: 84px 0; }
+    .section-head { max-width: 680px; margin-bottom: 30px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--primary); }
+    .section-head h2 { margin: 10px 0 0; font-size: clamp(2rem, 4vw, 3.1rem); line-height: 1; letter-spacing: -0.045em; color: var(--ink); }
+    .section-head p { margin: 14px 0 0; font-size: 16px; line-height: 1.7; color: var(--muted); }
+
+    /* Entrada */
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out); transition-delay: calc(var(--i, 0) * var(--motion-stagger)); }
+    .reveal.in-view { opacity: 1; transform: none; }
+
+    /* Hero */
+    .hero { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(360px, 0.92fr); gap: 64px; align-items: center; padding-top: 70px; }
+    .hero-copy { max-width: 620px; }
+    .hero h1 { margin: 16px 0 0; font-size: clamp(2.7rem, 5.6vw, 4.6rem); line-height: 0.96; letter-spacing: -0.06em; color: var(--ink); }
+    .gradient-text { background: linear-gradient(120deg, var(--primary), #3f3f46 70%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero p { margin: 22px 0 0; max-width: 540px; font-size: 17px; line-height: 1.75; color: var(--muted); }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .trust-row { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 26px; color: var(--muted); font-size: 13px; }
+    .trust-row span { display: inline-flex; align-items: center; gap: 7px; }
+    .trust-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); }
+
+    /* Botões */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 12px 18px; border: 1px solid transparent; border-radius: 14px; font-weight: 700; font-size: 14px; line-height: 1; transition: transform var(--motion-fast) var(--ease-spring), box-shadow var(--motion-fast), background var(--motion-fast), border-color var(--motion-fast), opacity var(--motion-fast); }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: scale(0.97); }
+    .btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+    .btn.primary { background: var(--primary); color: white; box-shadow: 0 14px 26px -14px var(--primary); }
+    .btn.primary:hover { filter: brightness(0.96); box-shadow: 0 18px 30px -14px var(--primary); }
+    .btn.ghost { background: white; color: var(--ink); border-color: var(--line); }
+    .btn.ghost:hover { border-color: #d4d4d8; box-shadow: 0 8px 20px -14px rgba(24,24,27,.35); }
+    .btn.light { background: white; color: var(--dark); box-shadow: 0 10px 22px rgba(0,0,0,.18); }
+    .btn.small { min-height: 40px; padding: 10px 14px; border-radius: 12px; font-size: 13px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    /* Fluxo */
+    .flow-card { position: relative; isolation: isolate; overflow: hidden; padding: 22px; border: 1px solid rgba(228,228,231,.9); border-radius: 28px; background: white; box-shadow: 0 30px 80px -38px color-mix(in srgb, var(--primary) 38%, transparent), 0 22px 50px -30px rgba(24,24,27,.22); }
+    .flow-card::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(circle at 100% 0%, var(--primary-soft), transparent 36%); opacity: .9; }
+    .flow-card-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .flow-brand { display: flex; align-items: center; gap: 10px; }
+    .flow-logo { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 13px; background: var(--primary); color: white; box-shadow: 0 10px 20px -12px var(--primary); }
+    .flow-brand strong { display: block; font-size: 14px; letter-spacing: -0.01em; }
+    .flow-brand small { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); }
+    .flow-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+    .flow-progress { margin-top: 22px; }
+    .flow-progress-track { height: 6px; border-radius: 999px; background: #f4f4f5; overflow: hidden; }
+    .flow-progress-bar { height: 100%; width: 0; border-radius: inherit; background: var(--primary); transition: width 420ms var(--ease-out); }
+    .flow-steps { display: flex; justify-content: space-between; gap: 4px; margin-top: 9px; }
+    .flow-step-label { font-size: 10px; font-weight: 700; letter-spacing: .02em; color: var(--muted-2); transition: color var(--motion-base); }
+    .flow-step-label.active { color: var(--ink); }
+    .flow-step-label.done { color: var(--primary); }
+    .flow-body { min-height: 292px; padding-top: 20px; }
+    .flow-panel { display: none; }
+    .flow-panel.active { display: block; animation: panelIn 380ms var(--ease-out) both; }
+    .flow-panel.panel-back { animation-name: panelInBack; }
+    .flow-panel h3 { margin: 0; font-size: 24px; line-height: 1.12; letter-spacing: -0.035em; }
+    .flow-panel .sub { margin: 7px 0 0; font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .option-list { display: grid; gap: 9px; margin-top: 17px; }
+    .option { display: flex; align-items: center; gap: 12px; width: 100%; padding: 13px; border: 1px solid var(--line); border-radius: 16px; background: white; text-align: left; transition: transform var(--motion-fast) var(--ease-spring), border-color var(--motion-fast), background var(--motion-fast), box-shadow var(--motion-fast); }
+    .option:hover { transform: translateY(-2px); border-color: #d4d4d8; box-shadow: 0 10px 22px -18px rgba(24,24,27,.4); }
+    .option:active { transform: scale(.985); }
+    .option.selected { border-color: var(--primary); background: var(--primary-soft); box-shadow: 0 12px 26px -20px var(--primary); }
+    .option-check { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-left: auto; border: 2px solid #d4d4d8; border-radius: 50%; color: white; transition: border-color var(--motion-fast), background var(--motion-fast), transform var(--motion-fast) var(--ease-spring); }
+    .option.selected .option-check { border-color: var(--primary); background: var(--primary); transform: scale(1.06); }
+    .option-check .icon { width: 12px; height: 12px; opacity: 0; transform: scale(.5); transition: opacity var(--motion-fast), transform var(--motion-fast) var(--ease-spring); }
+    .option.selected .option-check .icon { opacity: 1; transform: scale(1); }
+    .option-main { min-width: 0; flex: 1; }
+    .option-title { display: block; font-size: 14px; font-weight: 700; }
+    .option-meta { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); }
+    .option-value { margin-left: auto; font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .avatar { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 13px; background: var(--primary-soft); color: var(--primary); font-size: 12px; font-weight: 800; }
+    .date-row { display: flex; gap: 8px; margin-top: 17px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .date-row::-webkit-scrollbar { display: none; }
+    .date-chip { flex: 0 0 auto; min-width: 72px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 14px; background: white; text-align: center; color: var(--ink); transition: transform var(--motion-fast) var(--ease-spring), border-color var(--motion-fast), background var(--motion-fast); }
+    .date-chip:hover { transform: translateY(-2px); border-color: #d4d4d8; }
+    .date-chip.selected { border-color: var(--primary); background: var(--primary); color: white; box-shadow: 0 12px 22px -16px var(--primary); }
+    .date-chip small { display: block; margin-top: 2px; font-size: 10px; opacity: .8; }
+    .slot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+    .slot { min-height: 42px; border: 1px solid var(--line); border-radius: 12px; background: white; font-size: 13px; font-weight: 700; color: var(--ink); transition: transform var(--motion-fast) var(--ease-spring), border-color var(--motion-fast), background var(--motion-fast); }
+    .slot:hover { transform: translateY(-2px); border-color: #d4d4d8; }
+    .slot.selected { border-color: var(--primary); background: var(--primary); color: white; }
+    .field-row { display: grid; gap: 12px; margin-top: 17px; }
+    .field label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 700; color: #52525b; }
+    .field input { width: 100%; height: 48px; padding: 0 13px; border: 1px solid var(--line); border-radius: 14px; background: white; color: var(--ink); font-size: 15px; outline: none; transition: border-color var(--motion-fast), box-shadow var(--motion-fast); }
+    .field input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); }
+    .field input.shake { animation: shake 260ms ease-in-out; }
+    .flow-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #f4f4f5; }
+    .flow-footer .btn.primary { margin-left: auto; }
+    .flow-footer[hidden] { display: none; }
+    .success-panel { text-align: center; padding: 6px 4px 2px; }
+    .success-check { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 66px; height: 66px; margin-bottom: 14px; border-radius: 50%; background: var(--primary); color: white; box-shadow: 0 18px 35px -16px var(--primary); animation: checkPop 620ms var(--ease-spring) both; }
+    .success-check::after { content: ""; position: absolute; inset: -10px; border: 2px solid var(--primary); border-radius: 50%; opacity: 0; animation: ringPulse 1100ms ease-out 160ms both; }
+    .success-panel h3 { font-size: 25px; }
+    .status-pill { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 6px 10px; border-radius: 999px; background: var(--amber-soft); color: var(--amber); font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+    .success-summary { margin: 17px 0 0; border-radius: 16px; background: #fafafa; text-align: left; }
+    .summary-row { display: flex; justify-content: space-between; gap: 14px; padding: 10px 12px; border-bottom: 1px solid #f4f4f5; font-size: 12px; }
+    .summary-row:last-child { border-bottom: 0; }
+    .summary-row span { color: var(--muted); }
+    .summary-row strong { text-align: right; }
+    .success-panel .btn { margin-top: 16px; }
+    .confetti-layer { position: absolute; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
+    .confetti { position: absolute; top: 38%; left: 50%; width: 7px; height: 11px; border-radius: 2px; background: var(--confetti-color); animation: confettiFall 900ms var(--ease-out) forwards; }
+
+    /* Painel */
+    .dashboard { display: grid; grid-template-columns: 1.12fr .88fr; gap: 16px; }
+    .dash-hero { grid-column: 1 / -1; position: relative; display: flex; align-items: center; justify-content: space-between; gap: 20px; overflow: hidden; padding: 24px; border-radius: 24px; background: linear-gradient(135deg, #18181b, #27272a); color: white; box-shadow: 0 26px 60px -34px rgba(0,0,0,.65); }
+    .dash-hero::after { content: ""; position: absolute; right: -70px; top: -110px; width: 310px; height: 310px; border-radius: 50%; background: var(--primary); filter: blur(80px); opacity: .28; }
+    .dash-hero > * { position: relative; z-index: 1; }
+    .dash-hero .eyebrow { color: #a1a1aa; }
+    .dash-hero h3 { margin: 8px 0 0; font-size: 28px; line-height: 1; letter-spacing: -0.04em; }
+    .dash-hero p { margin: 8px 0 0; font-size: 13px; color: #d4d4d8; }
+    .stats { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .stat-card { padding: 16px; border: 1px solid var(--line); border-radius: 20px; background: white; box-shadow: var(--shadow-card); transition: transform var(--motion-fast) var(--ease-spring), border-color var(--motion-fast), box-shadow var(--motion-fast); }
+    .stat-card:hover { transform: translateY(-3px); border-color: #d4d4d8; box-shadow: 0 22px 45px -24px rgba(24,24,27,.3); }
+    .stat-icon { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 13px; background: var(--primary-soft); color: var(--primary); }
+    .stat-card .label { display: block; margin-top: 14px; font-size: 12px; color: var(--muted); }
+    .stat-value { display: block; margin-top: 2px; font-size: 30px; line-height: 1; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+    .stat-card small { display: block; margin-top: 7px; font-size: 11px; color: var(--muted-2); }
+    .panel { padding: 20px; border: 1px solid var(--line); border-radius: 24px; background: white; box-shadow: var(--shadow-card); }
+    .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .panel-head h4 { margin: 0; font-size: 17px; letter-spacing: -0.02em; }
+    .panel-head p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+    .panel-icon { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 12px; background: #f4f4f5; color: var(--muted); }
+    .appointment-list { margin-top: 14px; }
+    .appointment-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f4f4f5; }
+    .appointment-row:last-child { border-bottom: 0; }
+    .appointment-time { width: 48px; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--ink); }
+    .appointment-main { min-width: 0; flex: 1; }
+    .appointment-main strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+    .appointment-main small { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); }
+    .appointment-avatar { width: 32px; height: 32px; border-radius: 11px; }
+    .chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; white-space: nowrap; }
+    .chip.confirmed { background: #dcfce7; color: #166534; }
+    .chip.pending { background: #fef3c7; color: #92400e; }
+    .chip.done { background: #e0f2fe; color: #075985; }
+    .chip.cancel { background: #f4f4f5; color: #52525b; }
+    .chart { display: flex; align-items: flex-end; gap: 9px; height: 150px; margin-top: 18px; padding: 0 4px; }
+    .chart-bar { flex: 1; max-width: 30px; height: 0; border-radius: 9px 9px 4px 4px; background: linear-gradient(180deg, var(--primary), color-mix(in srgb, var(--primary) 62%, white)); transition: height 780ms var(--ease-out); transition-delay: calc(var(--i, 0) * 55ms); }
+    .chart.in-view .chart-bar { height: var(--h); }
+    .chart-labels { display: flex; justify-content: space-between; gap: 4px; margin-top: 9px; padding: 0 4px; font-size: 10px; color: var(--muted-2); }
+    .chart-labels span { flex: 1; max-width: 30px; text-align: center; }
+    .chart-note { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid #f4f4f5; font-size: 12px; color: var(--muted); }
+    .chart-note strong { color: var(--ink); font-size: 14px; }
+
+    /* Microinterações */
+    .micro-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .micro-card { display: flex; flex-direction: column; gap: 14px; padding: 20px; border: 1px solid var(--line); border-radius: 22px; background: white; box-shadow: var(--shadow-card); }
+    .micro-card h3 { margin: 0; font-size: 16px; letter-spacing: -0.02em; }
+    .micro-card p { margin: 0; font-size: 12px; line-height: 1.6; color: var(--muted); }
+    .micro-demo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 48px; }
+    .toggle { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; }
+    .toggle input { position: absolute; opacity: 0; pointer-events: none; }
+    .toggle-track { display: inline-flex; align-items: center; width: 46px; height: 26px; padding: 3px; border-radius: 999px; background: #d4d4d8; transition: background var(--motion-fast) var(--ease-standard); }
+    .toggle-thumb { width: 20px; height: 20px; border-radius: 50%; background: white; box-shadow: 0 2px 5px rgba(0,0,0,.2); transition: transform var(--motion-fast) var(--ease-spring); }
+    .toggle input:checked + .toggle-track { background: var(--primary); }
+    .toggle input:checked + .toggle-track .toggle-thumb { transform: translateX(20px); }
+    .toggle input:focus-visible + .toggle-track { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .toggle-label { font-size: 12px; font-weight: 700; color: #52525b; }
+    .skeleton { display: grid; gap: 8px; width: 100%; }
+    .skeleton-line { height: 10px; border-radius: 999px; background: linear-gradient(90deg, #f4f4f5 20%, #e4e4e7 40%, #f4f4f5 60%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+    .skeleton-line.short { width: 64%; }
+    .skeleton-line.medium { width: 82%; }
+    .toast { position: fixed; left: 50%; bottom: 26px; z-index: 80; display: inline-flex; align-items: center; gap: 9px; padding: 13px 16px; border-radius: 14px; background: #18181b; color: white; font-size: 13px; font-weight: 700; box-shadow: 0 20px 40px -18px rgba(0,0,0,.5); opacity: 0; pointer-events: none; transform: translate(-50%, 18px) scale(.96); transition: opacity var(--motion-base) var(--ease-out), transform var(--motion-base) var(--ease-out); }
+    .toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    .modal { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 20px; background: rgba(24,24,27,.45); backdrop-filter: blur(3px); opacity: 0; visibility: hidden; transition: opacity var(--motion-base) var(--ease-out), visibility var(--motion-base); }
+    .modal.open { opacity: 1; visibility: visible; }
+    .modal-card { width: min(440px, 100%); padding: 24px; border-radius: 24px; background: white; box-shadow: 0 40px 90px -30px rgba(0,0,0,.55); transform: translateY(18px) scale(.96); transition: transform var(--motion-base) var(--ease-spring); }
+    .modal.open .modal-card { transform: translateY(0) scale(1); }
+    .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    .modal-head h3 { margin: 0; font-size: 21px; letter-spacing: -0.03em; }
+    .modal-head p { margin: 6px 0 0; font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--muted); transition: background var(--motion-fast), color var(--motion-fast), transform var(--motion-fast); }
+    .icon-btn:hover { background: #f4f4f5; color: var(--ink); }
+    .icon-btn:active { transform: scale(.94); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 22px; }
+
+    /* Rodapé */
+    .footer { padding: 34px 0 42px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .footer-inner strong { color: var(--ink); }
+
+    /* Keyframes */
+    @keyframes ambientFloat {
+      from { transform: translate3d(-2%, -2%, 0) scale(1); }
+      to { transform: translate3d(3%, 4%, 0) scale(1.08); }
+    }
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateY(14px) scale(.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes panelInBack {
+      from { opacity: 0; transform: translateY(-14px) scale(.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes checkPop {
+      0% { opacity: 0; transform: scale(.55) rotate(-8deg); }
+      65% { opacity: 1; transform: scale(1.07) rotate(2deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0); }
+    }
+    @keyframes ringPulse {
+      0% { opacity: .7; transform: scale(.72); }
+      100% { opacity: 0; transform: scale(1.35); }
+    }
+    @keyframes confettiFall {
+      0% { opacity: 0; transform: translate(-50%, -50%) rotate(0deg) scale(.7); }
+      15% { opacity: 1; }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--r)) scale(1); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    @keyframes shimmer {
+      from { background-position: 200% 0; }
+      to { background-position: -200% 0; }
+    }
+
+    /* Responsivo */
+    @media (max-width: 980px) {
+      .hero { grid-template-columns: 1fr; gap: 38px; padding-top: 48px; }
+      .hero-copy { max-width: 720px; }
+      .dashboard { grid-template-columns: 1fr; }
+      .micro-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .topnav { display: none; }
+    }
+    @media (max-width: 720px) {
+      .container { width: min(100% - 32px, 560px); }
+      .section { padding: 58px 0; }
+      .topbar { flex-wrap: wrap; gap: 10px; padding: 10px 16px; }
+      .brand-badge { display: none; }
+      .top-controls { width: 100%; justify-content: space-between; }
+      .hero h1 { font-size: clamp(2.45rem, 12vw, 3.5rem); }
+      .hero p { font-size: 15px; }
+      .flow-card { padding: 18px; border-radius: 24px; }
+      .flow-body { min-height: 300px; }
+      .flow-steps { display: none; }
+      .flow-progress { margin-top: 18px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .stat-value { font-size: 26px; }
+      .dash-hero { align-items: flex-start; flex-direction: column; padding: 20px; }
+      .dash-hero .btn { width: 100%; }
+      .micro-grid { grid-template-columns: 1fr; }
+      .appointment-row { gap: 9px; }
+      .chip { font-size: 9px; }
+      .panel { padding: 17px; border-radius: 20px; }
+      .dash-hero h3 { font-size: 24px; }
+      .modal { padding: 12px; align-items: end; }
+      .modal-card { border-radius: 24px 24px 18px 18px; padding: 20px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+    [data-reduced-motion="true"] *, [data-reduced-motion="true"] *::before, [data-reduced-motion="true"] *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  </style>
+</head>
+<body>
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M8.1 15.9 20 4"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15v3M12 10v8M17 6v12"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  </svg>
+
+  <div class="ambient" aria-hidden="true">
+    <span class="blob blob-1"></span>
+    <span class="blob blob-2"></span>
+  </div>
+
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="StudioFy — início do protótipo">
+      <span class="brand-mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-scissors"/></svg></span>
+      StudioFy <span class="brand-badge">Motion Lab</span>
+    </a>
+    <nav class="topnav" aria-label="Seções do protótipo">
+      <a href="#cliente">Experiência do cliente</a>
+      <a href="#painel">Painel</a>
+      <a href="#micro">Microinterações</a>
+    </nav>
+    <div class="top-controls">
+      <div class="swatches" role="group" aria-label="Cor do estabelecimento">
+        <button class="swatch active" type="button" style="--swatch:#15803d" data-color="#15803d" data-soft="#dcfce7" aria-label="Verde"></button>
+        <button class="swatch" type="button" style="--swatch:#4338ca" data-color="#4338ca" data-soft="#e0e7ff" aria-label="Índigo"></button>
+        <button class="swatch" type="button" style="--swatch:#be123c" data-color="#be123c" data-soft="#ffe4e6" aria-label="Rosa"></button>
+        <button class="swatch" type="button" style="--swatch:#0f766e" data-color="#0f766e" data-soft="#ccfbf1" aria-label="Verde-azulado"></button>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="reduceMotion" />
+        <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+        <span>Reduzir movimento</span>
+      </label>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="section" id="cliente">
+      <div class="container">
+        <div class="hero">
+          <div class="hero-copy reveal">
+            <span class="eyebrow"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-spark"/></svg> Agendamento online</span>
+            <h1>Seu horário, <span class="gradient-text">com aquele toque</span> de app caro.</h1>
+            <p>Um fluxo leve, guiado e memorável. O cliente escolhe o serviço, o profissional e o horário sem se perder — e o StudioFy responde a cada toque.</p>
+            <div class="hero-actions">
+              <a class="btn primary" href="#fluxo">Testar o fluxo <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+              <a class="btn ghost" href="#painel">Ver painel</a>
+            </div>
+            <div class="trust-row">
+              <span><span class="trust-dot"></span> Menos de 1 minuto</span>
+              <span><span class="trust-dot"></span> Sem cadastro</span>
+              <span><span class="trust-dot"></span> Confirmação no WhatsApp</span>
+            </div>
+          </div>
+
+          <div class="flow-card reveal" id="fluxo" style="--i:1">
+            <div class="flow-card-header">
+              <div class="flow-brand">
+                <span class="flow-logo"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-scissors"/></svg></span>
+                <div><strong>Studio Aurora</strong><small>Agende seu momento</small></div>
+              </div>
+              <span class="flow-badge"><span class="trust-dot" style="width:6px;height:6px;box-shadow:none"></span> Online</span>
+            </div>
+
+            <div class="flow-progress">
+              <div class="flow-progress-track"><div class="flow-progress-bar" id="flowProgressBar"></div></div>
+              <div class="flow-steps" id="flowSteps">
+                <span class="flow-step-label active">Serviço</span>
+                <span class="flow-step-label">Profissional</span>
+                <span class="flow-step-label">Horário</span>
+                <span class="flow-step-label">Dados</span>
+                <span class="flow-step-label">Pronto</span>
+              </div>
+            </div>
+
+            <div class="flow-body">
+              <div class="flow-panel active" data-panel>
+                <h3>Escolha o serviço</h3>
+                <p class="sub">Qual experiência combina com o seu momento?</p>
+                <div class="option-list">
+                  <button class="option selected" type="button" data-group="service" data-value="Corte" aria-pressed="true">
+                    <span class="avatar">C</span>
+                    <span class="option-main"><span class="option-title">Corte</span><span class="option-meta">30 min · com finalização</span></span>
+                    <span class="option-value">R$ 45</span>
+                    <span class="option-check"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-check"/></svg></span>
+                  </button>
+                  <button class="option" type="button" data-group="service" data-value="Barba" aria-pressed="false">
+                    <span class="avatar">B</span>
+                    <span class="option-main"><span class="option-title">Barba</span><span class="option-meta">30 min · navalha e toalha quente</span></span>
+                    <span class="option-value">R$ 35</span>
+                    <span class="option-check"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-check"/></svg></span>
+                  </button>
+                  <button class="option" type="button" data-group="service" data-value="Combo Corte + Barba" aria-pressed="false">
+                    <span class="avatar">+</span>
+                    <span class="option-main"><span class="option-title">Combo Corte + Barba</span><span class="option-meta">60 min · o clássico completo</span></span>
+                    <span class="option-value">R$ 70</span>
+                    <span class="option-check"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-check"/></svg></span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="flow-panel" data-panel>
+                <h3>Quem vai te atender?</h3>
+                <p class="sub">Escolha a profissional que combina com o seu estilo.</p>
+                <div class="option-list">
+                  <button class="option selected" type="button" data-group="professional" data-value="Ana Souza" aria-pressed="true">
+                    <span class="avatar">AS</span>
+                    <span class="option-main"><span class="option-title">Ana Souza</span><span class="option-meta">Especialista em cortes e coloração</span></span>
+                    <span class="option-check"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-check"/></svg></span>
+                  </button>
+                  <button class="option" type="button" data-group="professional" data-value="Bruno Lima" aria-pressed="false">
+                    <span class="avatar">BL</span>
+                    <span class="option-main"><span class="option-title">Bruno Lima</span><span class="option-meta">Barba, navalha e cortes clássicos</span></span>
+                    <span class="option-check"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-check"/></svg></span>
+                  </button>
+                  <button class="option" type="button" data-group="professional" data-value="Carla Administradora" aria-pressed="false">
+                    <span class="avatar">CA</span>
+                    <span class="option-main"><span class="option-title">Carla Administradora</span><span class="option-meta">Atende e administra o studio</span></span>
+                    <span class="option-check"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-check"/></svg></span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="flow-panel" data-panel>
+                <h3>Melhor dia e horário</h3>
+                <p class="sub">Os horários disponíveis já consideram a agenda da profissional.</p>
+                <div class="date-row" role="group" aria-label="Dia">
+                  <button class="date-chip selected" type="button" data-group="date" data-value="Hoje" aria-pressed="true">Hoje<small>sex, 19</small></button>
+                  <button class="date-chip" type="button" data-group="date" data-value="Amanhã" aria-pressed="false">Amanhã<small>sáb, 20</small></button>
+                  <button class="date-chip" type="button" data-group="date" data-value="Segunda" aria-pressed="false">Segunda<small>seg, 22</small></button>
+                  <button class="date-chip" type="button" data-group="date" data-value="Terça" aria-pressed="false">Terça<small>ter, 23</small></button>
+                </div>
+                <div class="slot-grid" role="group" aria-label="Horário">
+                  <button class="slot" type="button" data-group="time" data-value="09:00" aria-pressed="false">09:00</button>
+                  <button class="slot" type="button" data-group="time" data-value="10:30" aria-pressed="false">10:30</button>
+                  <button class="slot selected" type="button" data-group="time" data-value="14:00" aria-pressed="true">14:00</button>
+                  <button class="slot" type="button" data-group="time" data-value="15:30" aria-pressed="false">15:30</button>
+                  <button class="slot" type="button" data-group="time" data-value="17:00" aria-pressed="false">17:00</button>
+                  <button class="slot" type="button" data-group="time" data-value="18:30" aria-pressed="false">18:30</button>
+                </div>
+              </div>
+
+              <div class="flow-panel" data-panel>
+                <h3>Seus dados</h3>
+                <p class="sub">Sem cadastro. Só o necessário para confirmar o seu horário.</p>
+                <div class="field-row">
+                  <div class="field"><label for="flowName">Nome completo</label><input id="flowName" value="Mariana Alves" autocomplete="name" /></div>
+                  <div class="field"><label for="flowPhone">WhatsApp (com DDD)</label><input id="flowPhone" value="(11) 98765-4321" inputmode="tel" autocomplete="tel" /></div>
+                </div>
+              </div>
+
+              <div class="flow-panel success-panel" data-panel>
+                <span class="success-check"><svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-check"/></svg></span>
+                <h3>Solicitação enviada!</h3>
+                <p class="sub">A loja vai confirmar pelo WhatsApp. Fique de olho na conversa.</p>
+                <span class="status-pill"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-clock"/></svg> Aguardando confirmação</span>
+                <div class="success-summary">
+                  <div class="summary-row"><span>Serviço</span><strong data-summary="service">Corte</strong></div>
+                  <div class="summary-row"><span>Profissional</span><strong data-summary="professional">Ana Souza</strong></div>
+                  <div class="summary-row"><span>Quando</span><strong data-summary="when">Hoje · 14:00</strong></div>
+                  <div class="summary-row"><span>Cliente</span><strong data-summary="customer">Mariana Alves</strong></div>
+                </div>
+                <button class="btn primary" type="button" id="flowRestart">Fazer outro agendamento</button>
+              </div>
+            </div>
+
+            <div class="flow-footer" id="flowFooter">
+              <button class="btn ghost small" type="button" id="flowBack" hidden><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-left"/></svg> Voltar</button>
+              <button class="btn primary" type="button" id="flowNext">Continuar <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+            </div>
+            <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="painel" style="padding-top: 10px">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Para quem está no balcão</span>
+          <h2>O painel também respira.</h2>
+          <p>Números entram contando, cartões chegam em sequência, o gráfico cresce e cada ação responde na hora. O profissional sente um sistema vivo, não uma planilha.</p>
+        </div>
+
+        <div class="dashboard">
+          <div class="dash-hero reveal">
+            <div>
+              <span class="eyebrow">Painel da loja</span>
+              <h3>Studio Aurora</h3>
+              <p>studiofy.app/studio-aurora</p>
+            </div>
+            <button class="btn light" type="button" id="copyInvite">
+              <span id="copyIcon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-copy"/></svg></span>
+              <span id="copyLabel">Copiar convite</span>
+            </button>
+          </div>
+
+          <div class="stats">
+            <div class="stat-card reveal" style="--i:0">
+              <span class="stat-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+              <span class="label">Hoje</span>
+              <strong class="stat-value" data-count="17">0</strong>
+              <small>atendimentos no dia</small>
+            </div>
+            <div class="stat-card reveal" style="--i:1">
+              <span class="stat-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-bell"/></svg></span>
+              <span class="label">Pendentes</span>
+              <strong class="stat-value" data-count="3">0</strong>
+              <small>aguardando confirmação</small>
+            </div>
+            <div class="stat-card reveal" style="--i:2">
+              <span class="stat-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-users"/></svg></span>
+              <span class="label">Clientes</span>
+              <strong class="stat-value" data-count="128">0</strong>
+              <small>cadastrados na agenda</small>
+            </div>
+            <div class="stat-card reveal" style="--i:3">
+              <span class="stat-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-scissors"/></svg></span>
+              <span class="label">Serviços</span>
+              <strong class="stat-value" data-count="6">0</strong>
+              <small>ativos para agendamento</small>
+            </div>
+          </div>
+
+          <div class="panel reveal">
+            <div class="panel-head">
+              <div><h4>Agenda de hoje</h4><p>Os próximos atendimentos e o que já foi concluído.</p></div>
+              <span class="panel-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+            </div>
+            <div class="appointment-list">
+              <div class="appointment-row reveal" style="--i:0"><span class="appointment-time">09:00</span><span class="avatar appointment-avatar">MA</span><span class="appointment-main"><strong>Mariana Alves</strong><small>Corte · Ana Souza</small></span><span class="chip confirmed">Confirmado</span></div>
+              <div class="appointment-row reveal" style="--i:1"><span class="appointment-time">10:30</span><span class="avatar appointment-avatar">JP</span><span class="appointment-main"><strong>João Pereira</strong><small>Barba · Bruno Lima</small></span><span class="chip pending">Pendente</span></div>
+              <div class="appointment-row reveal" style="--i:2"><span class="appointment-time">14:00</span><span class="avatar appointment-avatar">CS</span><span class="appointment-main"><strong>Camila Souza</strong><small>Coloração · Ana Souza</small></span><span class="chip confirmed">Confirmado</span></div>
+              <div class="appointment-row reveal" style="--i:3"><span class="appointment-time">15:30</span><span class="avatar appointment-avatar">RL</span><span class="appointment-main"><strong>Rafael Lima</strong><small>Combo · Carla Administradora</small></span><span class="chip done">Concluído</span></div>
+              <div class="appointment-row reveal" style="--i:4"><span class="appointment-time">17:00</span><span class="avatar appointment-avatar">AB</span><span class="appointment-main"><strong>Amanda Brito</strong><small>Corte · Bruno Lima</small></span><span class="chip cancel">Cancelado</span></div>
+            </div>
+          </div>
+
+          <div class="panel reveal">
+            <div class="panel-head">
+              <div><h4>Relatórios</h4><p>Valor produzido nos últimos dias.</p></div>
+              <span class="panel-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-chart"/></svg></span>
+            </div>
+            <div class="chart" aria-label="Gráfico de valor produzido por dia" style="--h:64%">
+              <span class="chart-bar" style="--h:44%; --i:0"></span>
+              <span class="chart-bar" style="--h:68%; --i:1"></span>
+              <span class="chart-bar" style="--h:38%; --i:2"></span>
+              <span class="chart-bar" style="--h:82%; --i:3"></span>
+              <span class="chart-bar" style="--h:56%; --i:4"></span>
+              <span class="chart-bar" style="--h:92%; --i:5"></span>
+              <span class="chart-bar" style="--h:72%; --i:6"></span>
+            </div>
+            <div class="chart-labels" aria-hidden="true"><span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span>sáb</span><span>dom</span></div>
+            <div class="chart-note"><span>Valor produzido no período</span><strong>R$ 1.240,00</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="micro" style="padding-top: 10px">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Detalhes que somam</span>
+          <h2>Microinterações com personalidade.</h2>
+          <p>Os mesmos princípios valem para um botão, um toggle, um toast e um modal. É o conjunto que faz o produto parecer cuidado.</p>
+        </div>
+
+        <div class="micro-grid">
+          <div class="micro-card reveal" style="--i:0">
+            <h3>Botão com feedback</h3>
+            <p>Hover eleva de leve; o toque comprime. A ação continua instantânea.</p>
+            <div class="micro-demo">
+              <button class="btn primary small" type="button" data-toast="Ação confirmada.">Ação principal</button>
+              <button class="btn ghost small" type="button" data-toast="Ação secundária.">Secundária</button>
+            </div>
+          </div>
+          <div class="micro-card reveal" style="--i:1">
+            <h3>Toggle com mola</h3>
+            <p>O polegar desliza com um leve overshoot, sem chamar mais atenção que o estado.</p>
+            <div class="micro-demo">
+              <label class="toggle"><input type="checkbox" checked /><span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span><span class="toggle-label">Atendimento online</span></label>
+            </div>
+          </div>
+          <div class="micro-card reveal" style="--i:2">
+            <h3>Toast de confirmação</h3>
+            <p>Entra de baixo com fade, fica alguns segundos e sai sem empurrar o conteúdo.</p>
+            <div class="micro-demo">
+              <button class="btn ghost small" type="button" data-toast="Convite copiado!">Mostrar aviso</button>
+            </div>
+          </div>
+          <div class="micro-card reveal" style="--i:3">
+            <h3>Modal com presença</h3>
+            <p>Overlay com blur e painel com subida suave. Fecha por X, Cancelar ou Esc — não por clique fora.</p>
+            <div class="micro-demo">
+              <button class="btn ghost small" type="button" id="openModal">Abrir modal</button>
+            </div>
+          </div>
+          <div class="micro-card reveal" style="--i:4">
+            <h3>Carregamento com shimmer</h3>
+            <p>O conteúdo futuro já tem forma. A espera parece curta e o layout não salta.</p>
+            <div class="skeleton" aria-label="Exemplo de carregamento">
+              <span class="skeleton-line medium"></span>
+              <span class="skeleton-line"></span>
+              <span class="skeleton-line short"></span>
+            </div>
+          </div>
+          <div class="micro-card reveal" style="--i:5">
+            <h3>Respeito ao usuário</h3>
+            <p>O toggle “Reduzir movimento” no topo desliga o movimento decorativo em todo o protótipo, como o prefers-reduced-motion faz no app.</p>
+            <div class="micro-demo">
+              <span class="chip confirmed"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-check"/></svg> Acessível por padrão</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span><strong>StudioFy</strong> · estudo de movimento · protótipo sem dependências</span>
+      <span>Troque a cor no topo e teste o fluxo, o painel e as microinterações.</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-check"/></svg>
+    <span id="toastText">Feito!</span>
+  </div>
+
+  <div class="modal" id="demoModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="modalTitle">Novo agendamento</h3>
+          <p>Este é um exemplo de modal com entrada suave. Ele fecha pelo X, por Cancelar ou pelo Esc, preservando o que foi digitado.</p>
+        </div>
+        <button class="icon-btn" type="button" id="closeModal" aria-label="Fechar modal"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="modal-actions">
+        <button class="btn ghost small" type="button" id="cancelModal">Cancelar</button>
+        <button class="btn primary small" type="button" data-toast="Agendamento salvo." id="confirmModal">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <noscript>
+    <style>
+      .reveal { opacity: 1 !important; transform: none !important; }
+      .chart-bar { height: var(--h) !important; }
+    </style>
+  </noscript>
+
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const reduceToggle = document.getElementById('reduceMotion');
+
+      const setReduced = (value) => {
+        root.dataset.reducedMotion = value ? 'true' : 'false';
+      };
+      setReduced(motionQuery.matches);
+      reduceToggle.checked = motionQuery.matches;
+      reduceToggle.addEventListener('change', () => setReduced(reduceToggle.checked));
+      motionQuery.addEventListener?.('change', (event) => {
+        reduceToggle.checked = event.matches;
+        setReduced(event.matches);
+      });
+
+      // Cores do estabelecimento (white-label).
+      document.querySelectorAll('.swatch').forEach((swatch) => {
+        swatch.addEventListener('click', () => {
+          root.style.setProperty('--primary', swatch.dataset.color);
+          root.style.setProperty('--primary-soft', swatch.dataset.soft);
+          document.querySelectorAll('.swatch').forEach((item) => item.classList.toggle('active', item === swatch));
+        });
+      });
+
+      // Entradas no viewport e contadores.
+      const animateCount = (element) => {
+        const target = Number(element.dataset.count || 0);
+        const reduced = root.dataset.reducedMotion === 'true';
+        if (reduced) {
+          element.textContent = target.toLocaleString('pt-BR');
+          return;
+        }
+        const duration = 850;
+        const start = performance.now();
+        const tick = (now) => {
+          const progress = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          element.textContent = Math.round(target * eased).toLocaleString('pt-BR');
+          if (progress < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      };
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('in-view');
+          entry.target.querySelectorAll('[data-count]').forEach(animateCount);
+          observer.unobserve(entry.target);
+        });
+      }, { threshold: 0.16 });
+      document.querySelectorAll('.reveal, .chart').forEach((element) => observer.observe(element));
+
+      // Fluxo de agendamento público.
+      const panels = [...document.querySelectorAll('[data-panel]')];
+      const progressBar = document.getElementById('flowProgressBar');
+      const stepLabels = [...document.querySelectorAll('.flow-step-label')];
+      const flowFooter = document.getElementById('flowFooter');
+      const flowBack = document.getElementById('flowBack');
+      const flowNext = document.getElementById('flowNext');
+      const flowRestart = document.getElementById('flowRestart');
+      const confettiLayer = document.getElementById('confettiLayer');
+      const flowName = document.getElementById('flowName');
+      const flowPhone = document.getElementById('flowPhone');
+      const selected = {
+        service: 'Corte',
+        professional: 'Ana Souza',
+        date: 'Hoje',
+        time: '14:00',
+      };
+      let stepIndex = 0;
+      let direction = 'forward';
+
+      const updateSummary = () => {
+        const name = flowName.value.trim() || 'Cliente';
+        const set = (key, value) => {
+          document.querySelectorAll(`[data-summary="${key}"]`).forEach((element) => {
+            element.textContent = value;
+          });
+        };
+        set('service', selected.service);
+        set('professional', selected.professional);
+        set('when', `${selected.date} · ${selected.time}`);
+        set('customer', name);
+      };
+
+      const showStep = (index) => {
+        stepIndex = Math.max(0, Math.min(index, panels.length - 1));
+        panels.forEach((panel, panelIndex) => {
+          const active = panelIndex === stepIndex;
+          panel.classList.toggle('active', active);
+          panel.classList.remove('panel-back');
+          if (active) {
+            panel.classList.remove('active');
+            void panel.offsetWidth;
+            panel.classList.add('active');
+            if (direction === 'back') panel.classList.add('panel-back');
+          }
+        });
+        progressBar.style.width = `${(stepIndex / (panels.length - 1)) * 100}%`;
+        stepLabels.forEach((label, labelIndex) => {
+          label.classList.toggle('active', labelIndex === stepIndex);
+          label.classList.toggle('done', labelIndex < stepIndex);
+        });
+        const isSuccess = stepIndex === panels.length - 1;
+        flowFooter.hidden = isSuccess;
+        flowBack.hidden = stepIndex === 0;
+        flowNext.textContent = stepIndex === panels.length - 2 ? 'Confirmar agendamento' : 'Continuar';
+        if (!isSuccess) {
+          flowNext.insertAdjacentHTML('beforeend', ' <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg>');
+        }
+        if (isSuccess) updateSummary();
+      };
+
+      const burstConfetti = () => {
+        if (root.dataset.reducedMotion === 'true') return;
+        const colors = ['var(--primary)', '#f59e0b', '#38bdf8', '#f43f5e', '#a3e635'];
+        for (let index = 0; index < 26; index += 1) {
+          const piece = document.createElement('span');
+          piece.className = 'confetti';
+          piece.style.setProperty('--x', `${(Math.random() - 0.5) * 260}px`);
+          piece.style.setProperty('--y', `${(Math.random() * 170) + 40}px`);
+          piece.style.setProperty('--r', `${(Math.random() - 0.5) * 760}deg`);
+          piece.style.setProperty('--confetti-color', colors[index % colors.length]);
+          piece.style.animationDelay = `${Math.random() * 120}ms`;
+          piece.style.left = `${48 + Math.random() * 4}%`;
+          confettiLayer.appendChild(piece);
+          window.setTimeout(() => piece.remove(), 1300);
+        }
+      };
+
+      document.querySelectorAll('[data-group]').forEach((option) => {
+        option.addEventListener('click', () => {
+          const group = option.dataset.group;
+          const value = option.dataset.value;
+          if (!group || !value) return;
+          selected[group] = value;
+          document.querySelectorAll(`[data-group="${group}"]`).forEach((item) => {
+            const active = item === option;
+            item.classList.toggle('selected', active);
+            item.setAttribute('aria-pressed', String(active));
+          });
+        });
+      });
+
+      flowNext.addEventListener('click', () => {
+        if (stepIndex === 3) {
+          let invalid = false;
+          if (!flowName.value.trim()) {
+            flowName.classList.remove('shake');
+            void flowName.offsetWidth;
+            flowName.classList.add('shake');
+            flowName.focus();
+            invalid = true;
+          }
+          if (!flowPhone.value.trim()) {
+            flowPhone.classList.remove('shake');
+            void flowPhone.offsetWidth;
+            flowPhone.classList.add('shake');
+            if (!invalid) flowPhone.focus();
+            invalid = true;
+          }
+          if (invalid) return;
+        }
+        direction = 'forward';
+        showStep(stepIndex + 1);
+        if (stepIndex === panels.length - 1) burstConfetti();
+      });
+
+      flowBack.addEventListener('click', () => {
+        direction = 'back';
+        showStep(stepIndex - 1);
+      });
+
+      flowRestart.addEventListener('click', () => {
+        direction = 'back';
+        showStep(0);
+      });
+
+      showStep(0);
+
+      // Copiar convite.
+      const copyInvite = document.getElementById('copyInvite');
+      const copyLabel = document.getElementById('copyLabel');
+      const copyIcon = document.getElementById('copyIcon');
+      copyInvite.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard?.writeText('Agende seu horário no Studio Aurora: studiofy.app/studio-aurora');
+        } catch {
+          // Em file:// o clipboard pode estar bloqueado; o feedback visual continua.
+        }
+        copyInvite.classList.add('copied');
+        copyLabel.textContent = 'Copiado!';
+        copyIcon.innerHTML = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-check"/></svg>';
+        window.setTimeout(() => {
+          copyInvite.classList.remove('copied');
+          copyLabel.textContent = 'Copiar convite';
+          copyIcon.innerHTML = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-copy"/></svg>';
+        }, 2000);
+      });
+
+      // Toast.
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toastText');
+      let toastTimer;
+      const showToast = (message) => {
+        toastText.textContent = message;
+        toast.classList.add('show');
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => toast.classList.remove('show'), 2400);
+      };
+      document.querySelectorAll('[data-toast]').forEach((button) => {
+        button.addEventListener('click', () => showToast(button.dataset.toast));
+      });
+
+      // Modal.
+      const modal = document.getElementById('demoModal');
+      const closeModal = document.getElementById('closeModal');
+      const cancelModal = document.getElementById('cancelModal');
+      const confirmModal = document.getElementById('confirmModal');
+      const openModal = document.getElementById('openModal');
+      const setModal = (open) => {
+        modal.classList.toggle('open', open);
+        modal.setAttribute('aria-hidden', String(!open));
+        if (open) closeModal.focus();
+        if (!open) openModal.focus();
+      };
+      openModal.addEventListener('click', () => setModal(true));
+      closeModal.addEventListener('click', () => setModal(false));
+      cancelModal.addEventListener('click', () => setModal(false));
+      confirmModal.addEventListener('click', () => setModal(false));
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && modal.classList.contains('open')) setModal(false);
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -5,6 +5,16 @@
 > permite que uma nova sessão entenda o que foi pedido, o que foi decidido e por quê,
 > sem depender do histórico do chat.
 
+## 2026-12-20 — Plano de animações e protótipo interativo
+
+- **Status:** Em andamento. Plano e protótipo criados; nenhum código do app foi alterado, e nada foi commitado/push nesta etapa.
+- **Pedido:** Pensar em uma atualização de front-end mais animada para impressionar profissionais e clientes, criando um plano completo e um HTML de demonstração antes de editar o app.
+- **Contexto:** O app já tem movimento discreto (fade de página, modais, gaveta, press, reduced-motion). Para o salto de percepção, o plano propõe níveis de movimento, tokens, componentes reutilizáveis e fases; o protótipo valida a linguagem sem dependências.
+- **Decisão:** Recomendar CSS-first (keyframes/transições/stagger) e avaliar `motion` (Framer Motion) apenas para orquestração (etapas, modais, transições de rota). Prioridade P0: fluxo público e dashboard; P1: relatórios e agendamentos; P2/P3: listas, configurações, ajuda e console. Manter `prefers-reduced-motion`, performance e white-label como restrições obrigatórias.
+- **Mudanças:** `docs/PLANO_ANIMACOES.md`; `docs/prototipos/animacoes-studiofy.html`; prints `docs/prototipos/animacoes-studiofy-desktop.png`, `...-mobile.png` e `...-confirmacao.png`; link no `docs/readme.md`; esta entrada.
+- **Validação:** Protótipo testado no Chrome/Playwright: fluxo de 5 etapas até a confirmação, copiar convite, modal com Esc, troca de cor do tenant, toggle de redução de movimento, `prefers-reduced-motion` automático, zero erros de console e sem overflow horizontal em 390×844. Sem testes do app porque nenhum código de aplicação foi alterado.
+- **Pendências:** Aprovar intensidade, confete/celebração, uso de ambiente animado, adoção de `motion` e tela prioritária; depois iniciar a Fase 0 (tokens + componentes reutilizáveis).
+
 ## 2026-12-19 — Migration 0006 aplicada e relatórios por profissional integrados à main
 
 - **Status:** Concluído. Migration `0006_report_snapshots` aplicada no Neon via `db:apply:checked`; branch `feat/relatorios` integrada à `main` e publicada para o deploy automático.
