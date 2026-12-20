@@ -5,6 +5,16 @@
 > permite que uma nova sessão entenda o que foi pedido, o que foi decidido e por quê,
 > sem depender do histórico do chat.
 
+## 2026-12-20 — Ideia registrada: página de Clientes como mini-CRM
+
+- **Status:** Concluído (registro de ideia; nada implementado).
+- **Pedido:** Registrar para depois uma melhoria na página de Clientes, permitindo ao profissional trabalhar com a lista: botão de WhatsApp com mensagem pronta, informação da última visita e possibilidade de “transmissões”.
+- **Contexto:** Hoje `/admin/clientes` só lista e busca clientes. `customers` tem nome, telefone e `created_at`; `appointments` guarda o histórico, então última visita/serviço/profissional podem ser derivados. O WhatsApp atual é manual via `wa.me`; não há envio automático nem API oficial. O cliente é da loja e não há vínculo automático com o profissional.
+- **Decisão:** Registrar como ideia separada em `IDEIA_CLIENTES_CRM.md`. Primeira versão sem migration: lista enriquecida com última visita, último serviço/profissional, total de visitas, próximo agendamento e botão individual de WhatsApp com modelos de mensagem. “Transmissão” em massa fica para fase futura, apenas com API oficial, consentimento/opt-in e opt-out. Deixar claras as decisões sobre permissão do PROFESSIONAL (todos os clientes ou só os que atendeu) e remetente da mensagem.
+- **Mudanças:** `docs/IDEIA_CLIENTES_CRM.md`; seção 16 no final de `docs/PLANO_ANIMACOES.md`; item no backlog de `docs/ROADMAP.md`; esta entrada.
+- **Validação:** Revisão do schema de `customers`/`appointments`, rotas e fluxo atual de WhatsApp; nenhum código ou teste executado porque é apenas registro.
+- **Pendências:** Decidir permissões do PROFESSIONAL, remetente da mensagem, se “transmissão” é individual ou campanha, regra de opt-in e filtros/modelos prioritários.
+
 ## 2026-12-20 — Logos pré-definidos, Fase 3 de animações e favicon da main integrado
 
 - **Status:** Concluído na branch `feat/motion-ui`; a branch ainda não foi mesclada na `main`. A `main` (commit `4be196c`, favicon neutro/dinâmico) foi integrada à branch e substituiu o favicon de tesoura que existia aqui.

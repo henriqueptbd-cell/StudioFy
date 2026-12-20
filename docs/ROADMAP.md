@@ -336,6 +336,14 @@ Console da Plataforma (apos piloto controlado)
   - [ ] Página pública `/accept-invite?token=...` para definição de senha.
   - [ ] Tratamento de token inválido/expirado.
 
+##### 👥 Clientes como mini-CRM (ideia, não implementada)
+
+- [ ] Enriquecer a lista com última visita, último serviço/profissional, total de visitas e próximo agendamento.
+- [ ] Adicionar botão individual de WhatsApp com mensagem pré-definida (retorno, convite, pós-atendimento).
+- [ ] Avaliar filtros de retorno (“não vem há 30/60/90 dias”) e modelos de mensagem por estabelecimento.
+- [ ] Transmissão em massa somente depois de API oficial, opt-in/opt-out e consentimento.
+- [ ] Detalhes, fases e decisões em [IDEIA_CLIENTES_CRM.md](./IDEIA_CLIENTES_CRM.md).
+
 - [ ] Notificacoes automaticas via API oficial do WhatsApp.
 - [ ] Pagamentos online de sinal ou reserva.
 - [ ] Horario de trabalho individual por profissional (o conflito de agenda ja e por profissional).

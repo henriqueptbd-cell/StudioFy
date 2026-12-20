@@ -305,3 +305,15 @@ fase por vez, com screenshots e validação em mobile.
   refinamentos visuais adicionais no console e na Ajuda.
 - **Dependência nova:** nenhuma. A implementação usa CSS e componentes React; a
   adoção de `motion` continua opcional para uma etapa futura.
+
+## 16. Backlog futuro — página de Clientes como mini-CRM
+
+Ideia registrada para trabalhar depois, fora do escopo de movimento: transformar a
+página de Clientes em uma ferramenta de retorno. A primeira versão mostraria a última
+visita, serviço/profissional do último atendimento, total de visitas e próximo
+agendamento, além de um botão individual para abrir o WhatsApp com uma mensagem
+pronta. “Transmissão” em massa fica para uma fase futura, somente com API oficial do
+WhatsApp, consentimento/opt-in e opt-out.
+
+Detalhes, fases, permissões, possíveis migrations e decisões pendentes em
+[IDEIA_CLIENTES_CRM.md](./IDEIA_CLIENTES_CRM.md).
