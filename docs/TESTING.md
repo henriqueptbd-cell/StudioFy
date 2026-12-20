@@ -61,7 +61,7 @@ npm run test --prefix backend -- src/modules/auth/useCases/login/loginAndProvisi
 
 ## Suíte atual
 
-**A suíte validada contém 18 arquivos Vitest e 122 testes aprovados**, além de **3 cenários E2E Playwright**. Vitest cobre autenticação e provisionamento, gestão de serviços e equipe, clientes, regras de agendamento público e assistido, edição de agendamento pelo painel, janela progressiva, expiração manual tenant-scoped e endpoint de cron protegido, segurança do helper de migration, conversão de fuso horário, concorrência, isolamento RLS entre tenants e a console da plataforma. A integração verifica que `PROFESSIONAL` pode consultar recursos permitidos, executar transições válidas e editar a abertura da agenda pública, mas recebe 403 ao tentar alterar serviços, equipe, perfil ou horários. Os testes de banco conectam ao PostgreSQL diretamente e devem usar uma role que não seja proprietária das tabelas e não tenha `SUPERUSER` nem `BYPASSRLS`.
+**A suíte validada contém 19 arquivos Vitest e 125 testes aprovados**, além de **3 cenários E2E Playwright**. Vitest cobre autenticação e provisionamento, gestão de serviços e equipe, clientes, regras de agendamento público e assistido, edição de agendamento pelo painel, janela progressiva, expiração manual tenant-scoped e endpoint de cron protegido, segurança do helper de migration, conversão de fuso horário, concorrência, isolamento RLS entre tenants e a console da plataforma. A integração verifica que `PROFESSIONAL` pode consultar recursos permitidos, executar transições válidas e editar a abertura da agenda pública, mas recebe 403 ao tentar alterar serviços, equipe, perfil ou horários. Os testes de banco conectam ao PostgreSQL diretamente e devem usar uma role que não seja proprietária das tabelas e não tenha `SUPERUSER` nem `BYPASSRLS`.
 
 Os cenários de `e2e/booking-flow.spec.ts` validam, pelo navegador: solicitação pública e confirmação; abertura pública inclusiva, bloqueio após o limite e agendamento assistido além da janela; login superadmin e pausa/reativação com motivo. O setup usa somente banco PostgreSQL loopback terminado em `_test` ou `_e2e`; não use produção nem banco compartilhado.
 
@@ -240,6 +240,12 @@ O teste `backend/src/modules/reports/reports.spec.ts` cobre:
 
 Os snapshots de preco e duracao do servico sao verificados na criacao de
 agendamentos, e a transicao para `CONCLUIDO` registra `completedAt`.
+
+### Logo do estabelecimento
+
+O teste `backend/src/shared/utils/logo.spec.ts` cobre a validacao do campo
+`logoUrl`: URL http(s) comum, logo pre-definido `studiofy:logo:<id>`, rejeicao de
+valores malformados e remocao com `null`/ausente.
 
 ### Frontend e operacao
 

@@ -1,4 +1,5 @@
 import { getReadableTextColor } from '@/utils/color';
+import { isPresetLogoValue } from '@/utils/logoPresets';
 
 const DEFAULT_TENANT_COLOR = '#15803d';
 const FAVICON_LINK_ID = 'app-favicon';
@@ -124,17 +125,18 @@ export function applyTenantFavicon(tenant: TenantFaviconSource): () => void {
   const originalType = link.getAttribute('type') ?? 'image/svg+xml';
   const monogramHref = buildTenantMonogramFavicon(tenant.name, tenant.primaryColor);
   const logoUrl = tenant.logoUrl?.trim();
+  const customLogoUrl = logoUrl && !isPresetLogoValue(logoUrl) ? logoUrl : undefined;
   let cancelled = false;
 
-  if (logoUrl) {
+  if (customLogoUrl) {
     const image = new Image();
     image.onload = () => {
-      if (!cancelled) setFavicon(link, logoUrl, getImageType(logoUrl));
+      if (!cancelled) setFavicon(link, customLogoUrl, getImageType(customLogoUrl));
     };
     image.onerror = () => {
       if (!cancelled) setFavicon(link, monogramHref, 'image/svg+xml');
     };
-    image.src = logoUrl;
+    image.src = customLogoUrl;
   } else {
     setFavicon(link, monogramHref, 'image/svg+xml');
   }

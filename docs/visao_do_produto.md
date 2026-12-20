@@ -203,7 +203,7 @@ A console permite:
   são suprimidas para reduzir a identificação de grupos pequenos;
 - pausar ou reativar um salão; a pausa impede novos logins e agendamentos públicos,
   preservando os agendamentos e o histórico existentes;
-- editar somente nome, telefone, URL do logo e cor principal, com motivo e registro da alteração;
+- editar somente nome, telefone, logo (URL ou logo pré-definido) e cor principal, com motivo e registro da alteração;
 - arquivar e restaurar salões sem apagar os dados, escolhendo explicitamente o estado de retorno.
 
 O arquivamento é reversível e não inicia exclusão automática. A pausa bloqueia novos

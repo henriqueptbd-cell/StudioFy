@@ -128,6 +128,11 @@ Retorna as informações públicas e identidade visual do estabelecimento.
 }
 ```
 
+`logoUrl` aceita uma URL `http(s)` de imagem, uma data URL de imagem ou um logo
+pré-definido no formato `studiofy:logo:<id>` (`scissors`, `sparkles`, `flower`,
+`heart-pulse`, `gem`, `leaf`, `crown` ou `smile`). O preset é desenhado no frontend
+com a cor principal do estabelecimento; o fallback sem logo é a marca do StudioFy.
+
 ### 2.2 `GET /api/v1/public/tenants/:slug/services`
 
 Lista os serviços ativos oferecidos pelo estabelecimento.
@@ -733,7 +738,7 @@ Contagens entre 1 e 4 são retornadas como `null` para reduzir identificação d
 
 Toda alteração exige `reason` (3–500 caracteres) e registra ator, tenant, finalidade, campos/transição e data em `platform_audit_logs`, na mesma transação da alteração:
 
-- `PATCH /tenants/:tenantId` — altera somente `name`, `phone`, `logoUrl` e `primaryColor`; `slug` e `timezone` não são editáveis pela console.
+- `PATCH /tenants/:tenantId` — altera somente `name`, `phone`, `logoUrl` e `primaryColor`; `slug` e `timezone` não são editáveis pela console. `logoUrl` aceita os mesmos valores do painel: URL `http(s)`, data URL de imagem ou logo pré-definido `studiofy:logo:<id>`.
 - `POST /tenants/:tenantId/pause` e `POST /tenants/:tenantId/reactivate` — corpo `{ "reason": "..." }`; pausa bloqueia login, chamadas autenticadas existentes e rotas públicas, sem apagar histórico.
 - `POST /tenants/:tenantId/archive` — corpo `{ "reason": "..." }`; arquiva sem exclusão automática e retira da lista operacional padrão.
 - `POST /tenants/:tenantId/restore` — corpo `{ "status": "ACTIVE" | "PAUSED", "reason": "..." }`; a escolha de status é obrigatória e restauração não reativa por omissão.

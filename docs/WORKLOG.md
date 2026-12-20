@@ -5,6 +5,16 @@
 > permite que uma nova sessão entenda o que foi pedido, o que foi decidido e por quê,
 > sem depender do histórico do chat.
 
+## 2026-12-20 — Logos pré-definidos, Fase 3 de animações e favicon da main integrado
+
+- **Status:** Concluído na branch `feat/motion-ui`; a branch ainda não foi mesclada na `main`. A `main` (commit `4be196c`, favicon neutro/dinâmico) foi integrada à branch e substituiu o favicon de tesoura que existia aqui.
+- **Pedido:** Seguir com as animações restantes e oferecer logos pré-definidos em Configurações, mantendo o campo de URL; o favicon deveria continuar sendo o entregue na outra conversa e não usar os presets.
+- **Contexto:** O campo `logoUrl` só aceitava uma URL externa, o que dificulta para parte dos profissionais. A `main` já tinha favicon neutro (brilho) e favicon dinâmico por estabelecimento, feito em outra conversa; a branch estava baseada antes desse commit e tinha um favicon próprio de tesoura, descartado no merge. A integração precisou garantir que o favicon dinâmico ignorasse os identificadores de preset.
+- **Decisão:** Reutilizar `logoUrl` sem migration: o backend aceita URL http(s), data URL de imagem ou `studiofy:logo:<id>`; o frontend desenha os presets com a cor principal e contraste via `TenantLogo`. Configurações ganhou prévia, grade de 8 logos, campo de URL e "Usar marca padrão". O favicon ignora presets e usa o logo customizado quando existe ou o monograma pelo nome. A Fase 3 de movimento foi aplicada em Equipe, Serviços, Clientes, Configurações e console. A entrada antiga de estudo do favicon foi removida no merge, mantendo a entrada final da entrega.
+- **Mudanças:** `backend/src/shared/utils/logo.ts` e `logo.spec.ts`; controllers de perfil e platform; `frontend/src/utils/logoPresets.ts`, `TenantLogo`, `PublicHeader`, `SettingsTabbedPage`, `TeamManagementPage`, `ServicesManagementPage`, `CustomersPage`, `PlatformDashboardPage`; `frontend/src/utils/favicon.ts`; merge da `main` (`4be196c`); docs API, DESIGN_GUIDELINES, PLANO_ANIMACOES, TESTING e visão do produto; prints `docs/screenshots/configuracoes-logos.png` e `...-mobile.png`; esta entrada.
+- **Validação:** Backend com 19 arquivos/125 testes; E2E com 3 cenários; typecheck, lint (0 erros; 2 avisos preexistentes) e build aprovados (601,15 kB / 173,40 kB gzip, sem dependência nova). No Chrome/Playwright: 8 presets, seleção, salvar, persistência após recarregar, "Usar marca padrão", logo preset no público, favicon como monograma "SF" e não como `studiofy:logo:*`, telas de Equipe/Serviços/Clientes com animação, Configurações em 390px sem overflow e zero erros de console.
+- **Pendências:** Usuário testar a branch atualizada; depois fazer o merge na `main`. Microinterações dentro de linhas/tabelas e refinamentos do console/Ajuda seguem opcionais.
+
 ## 2026-12-20 — Favicon neutro (brilho) e favicon dinâmico por estabelecimento
 
 - **Status:** Concluído. Implementação validada e enviada diretamente para `origin/main` a pedido explícito do usuário. Nenhuma alteração de animação da branch `feat/motion-ui` foi incluída.

@@ -37,6 +37,22 @@ como neon deixa texto branco ilegível, então o contraste é calculado em códi
 - O `BrandMark` também calcula o contraste do ícone, inclusive na pré-visualização
   de Configurações.
 
+## 2.1 Logo do estabelecimento
+
+- O campo `logoUrl` aceita uma URL `http(s)` de imagem, uma data URL de imagem ou um
+  identificador de logo pré-definido `studiofy:logo:<id>`.
+- Em Configurações > Estética & Tema, o ADMIN continua podendo colar uma URL, mas
+  também vê uma grade de logos prontos (tesoura, brilho, flor, clínica, joia, folha,
+  coroa e sorriso) e um botão para voltar à marca padrão.
+- O logo pré-definido é desenhado com a cor principal do estabelecimento e o
+  contraste calculado; sem logo, o fallback é o `BrandMark`.
+- O favicon dinâmico não usa identificadores de preset: ele usa o favicon neutro da
+  plataforma, o logo customizado do tenant ou um monograma com as iniciais.
+
+![Logos pré-definidos em Configurações](./screenshots/configuracoes-logos.png)
+
+![Logos pré-definidos em Configurações no mobile](./screenshots/configuracoes-logos-mobile.png)
+
 ## 3. Toque e layout mobile
 
 - Meta de toque: 44px. Os botões `size="sm"` têm 44px de altura, os campos 48px e as

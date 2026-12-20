@@ -1,9 +1,9 @@
 # Plano de movimento e animações — StudioFy
 
 **Data:** 2026-12-20
-**Status:** aprovado; primeira implementação na branch `feat/motion-ui` (fundação,
-fluxo público, dashboard, relatórios e agendamentos). O protótipo continua como
-referência visual.
+**Status:** aprovado; implementação na branch `feat/motion-ui` (fundação, fluxo
+público, dashboard, relatórios, agendamentos, Equipe, Serviços, Clientes,
+Configurações e console). O protótipo continua como referência visual.
 **Protótipo:** [docs/prototipos/animacoes-studiofy.html](./prototipos/animacoes-studiofy.html)
 
 ## 1. Objetivo
@@ -297,7 +297,11 @@ fase por vez, com screenshots e validação em mobile.
 - **P1 concluído:** relatórios com contadores, barras animadas, gráfico diário e
   seções com reveal; agendamentos com cartões em sequência e transição
   lista/calendário.
-- **Ainda não aplicado:** animações específicas em Equipe, Serviços, Clientes,
-  Configurações, Ajuda e console da plataforma (Fase 3).
+- **P2/P3 concluído:** Equipe, Serviços, Clientes e Configurações receberam
+  cabeçalho/entrada em sequência, listas com stagger e troca de aba animada; o
+  console ganhou entrada no cabeçalho, cards de resumo e seção de contas. A Ajuda
+  já usava os modais animados existentes.
+- **Ainda não aplicado:** microinterações específicas dentro de linhas/tabelas e
+  refinamentos visuais adicionais no console e na Ajuda.
 - **Dependência nova:** nenhuma. A implementação usa CSS e componentes React; a
   adoção de `motion` continua opcional para uma etapa futura.
