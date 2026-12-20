@@ -115,6 +115,10 @@ html {
         opacity: 1;
         transform: none;
     }
+    details.group[open] > p,
+    details.group[open] > div {
+        animation: rise-in 220ms var(--ease-out) both;
+    }
     /* Texto legível sobre a cor do estabelecimento e texto da marca sobre fundo claro. */
     .text-on-primary {
         color: var(--primary-contrast, #ffffff);

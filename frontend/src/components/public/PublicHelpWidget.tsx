@@ -79,7 +79,8 @@ export const PublicHelpWidget: React.FC = () => {
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls="public-help-panel"
-        className="fixed bottom-5 right-4 z-30 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-zinc-900 p-3 text-sm font-semibold text-white shadow-lg shadow-zinc-900/20 transition hover:bg-zinc-800 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 sm:px-4"
+        className="animate-rise fixed bottom-5 right-4 z-30 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-zinc-900 p-3 text-sm font-semibold text-white shadow-lg shadow-zinc-900/20 transition hover:bg-zinc-800 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 sm:px-4"
+        style={{ animationDelay: '160ms' }}
       >
         <MessageCircleQuestion className="size-5" />
         <span className="hidden sm:inline">Ajuda</span>

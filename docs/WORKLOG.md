@@ -5,6 +5,16 @@
 > permite que uma nova sessão entenda o que foi pedido, o que foi decidido e por quê,
 > sem depender do histórico do chat.
 
+## 2026-12-20 — Refinamentos finais do movimento: console e Ajuda
+
+- **Status:** Concluído na branch `feat/motion-ui`; `main` intacta.
+- **Pedido:** Seguir com o restante do plano de movimento.
+- **Contexto:** O plano já tinha fundação, fluxo público, dashboard, relatórios, agendamentos, Equipe, Serviços, Clientes e Configurações. Faltavam refinamentos específicos do console e da Ajuda.
+- **Decisão:** Usar `AnimatedNumber` nos contadores do resumo do console, animar os itens de auditoria em sequência, fazer o conteúdo dos `details` da Ajuda entrar ao abrir e adicionar entrada discreta aos botões flutuantes. Sem dependência nova e com `prefers-reduced-motion` preservado.
+- **Mudanças:** `frontend/src/pages/platform/PlatformDashboardPage.tsx`, `frontend/src/components/admin/HelpWidget.tsx`, `frontend/src/components/public/PublicHelpWidget.tsx`, `frontend/src/index.css`; `docs/DESIGN_GUIDELINES.md`, `docs/PLANO_ANIMACOES.md`; esta entrada.
+- **Validação:** `typecheck`, `lint` (0 erros; 2 avisos preexistentes), `build` (601,30 kB / 173,42 kB gzip) e E2E com 3 cenários aprovados. Sem mudança de backend.
+- **Pendências:** Usuário testar a branch atualizada e, se aprovado, fazer o merge na `main`. A animação por linha da tabela desktop do console e a adoção opcional de `motion` ficam como refinamentos futuros.
+
 ## 2026-12-20 — Ideia registrada: página de Clientes como mini-CRM
 
 - **Status:** Concluído (registro de ideia; nada implementado).

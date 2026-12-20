@@ -20,6 +20,7 @@ import {
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { TenantLogo } from '@/components/ui/TenantLogo';
+import { AnimatedNumber } from '@/components/motion/AnimatedNumber';
 import { extractErrorMessage } from '@/services/api';
 import {
   archivePlatformTenant,
@@ -407,7 +408,7 @@ const SummaryCard: React.FC<{
       {icon}
     </span>
     <p className="mt-3 text-xl font-bold tabular-nums text-zinc-950">
-      {typeof value === 'number' ? value.toLocaleString('pt-BR') : value}
+      {typeof value === 'number' ? <AnimatedNumber value={value} /> : value}
     </p>
     <p className="mt-0.5 text-xs leading-4 text-zinc-500">{label}</p>
     {note && <p className="mt-1 text-xxs text-amber-700">{note}</p>}
@@ -821,8 +822,12 @@ const TenantManagementDialog: React.FC<TenantManagementDialogProps> = ({
                 </div>
               ) : auditQuery.data?.length ? (
                 <ol className="max-h-72 divide-y divide-zinc-100 overflow-y-auto">
-                  {auditQuery.data.map((entry) => (
-                    <li key={entry.id} className="py-3 first:pt-1 last:pb-1">
+                  {auditQuery.data.map((entry, index) => (
+                    <li
+                      key={entry.id}
+                      className="animate-rise py-3 first:pt-1 last:pb-1"
+                      style={{ animationDelay: `${Math.min(index, 6) * 45}ms` }}
+                    >
                       <div className="flex items-start justify-between gap-3">
                         <p className="text-xs font-semibold text-zinc-800">{entry.action}</p>
                         <time className="shrink-0 text-xxs text-zinc-500">

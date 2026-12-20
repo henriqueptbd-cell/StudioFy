@@ -89,6 +89,8 @@ de duração e easing ficam em `frontend/src/index.css`.
   e somente na confirmação.
 - Ambiente: `AmbientBackground` lento apenas no hero/login; desligado em telas com
   menos de 720px e em `prefers-reduced-motion`. Nada de loop em controles.
+- Ajuda: o conteúdo do FAQ entra ao abrir o `details` e o botão flutuante aparece
+  com a mesma entrada curta dos cards; o modal mantém a animação existente.
 - Modais de formulário não fecham ao clicar/tocar fora da janela: fecham pelo
   "X", por "Cancelar" ou pelo Esc, evitando perda acidental do que foi digitado.
 - `prefers-reduced-motion` desliga animações, transições e atrasos globalmente; os
@@ -106,10 +108,12 @@ Tokens iniciais: `--motion-instant` (100ms), `--motion-fast` (150ms),
   com entrada escalonada; confirmação com check, anel e confete.
 - Painel: dashboard com contadores e cards em sequência; relatórios com contadores,
   barras e reveal; agendamentos com cartões em sequência e transição lista/calendário.
-- Demais telas do painel e a console: mantêm o fade de página e os modais existentes;
-  animações específicas ficam para a Fase 3 do plano.
-- Console da plataforma: tipografia e contraste herdados; modal com animação de
-  entrada.
+- Equipe, Serviços, Clientes e Configurações: cabeçalhos, formulários e listas com
+  entrada em sequência; troca de aba animada em Configurações.
+- Ajuda (painel e público): modal existente, FAQ com entrada do conteúdo ao abrir e
+  botão flutuante com entrada discreta.
+- Console da plataforma: cabeçalho, resumo e contas com entrada, contadores,
+  itens de auditoria em sequência e os modais existentes.
 
 ## 6. Checklist para novas telas
 

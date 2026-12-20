@@ -301,8 +301,10 @@ fase por vez, com screenshots e validação em mobile.
   cabeçalho/entrada em sequência, listas com stagger e troca de aba animada; o
   console ganhou entrada no cabeçalho, cards de resumo e seção de contas. A Ajuda
   já usava os modais animados existentes.
-- **Ainda não aplicado:** microinterações específicas dentro de linhas/tabelas e
-  refinamentos visuais adicionais no console e na Ajuda.
+- **Refinamentos finais:** contadores do console, itens de auditoria em sequência,
+  conteúdo do FAQ da Ajuda ao abrir e botão flutuante com entrada discreta.
+- **Ainda não aplicado:** animação por linha na tabela desktop da console e adoção
+  opcional de `motion`.
 - **Dependência nova:** nenhuma. A implementação usa CSS e componentes React; a
   adoção de `motion` continua opcional para uma etapa futura.
 
