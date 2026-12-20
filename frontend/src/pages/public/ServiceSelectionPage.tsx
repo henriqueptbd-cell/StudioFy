@@ -20,7 +20,7 @@ export const ServiceSelectionPage: React.FC = () => {
       <div className="mx-auto w-full max-w-[520px] px-5 py-6">
         <PublicHeader tenant={tenant} />
 
-        <div className="mt-7">
+        <div className="animate-rise mt-7">
           <BookingSteps
             steps={['Serviço', 'Profissional', 'Horário', 'Dados', 'Confirmar']}
             activeIndex={0}
@@ -42,14 +42,19 @@ export const ServiceSelectionPage: React.FC = () => {
               Este estabelecimento ainda não possui serviços disponíveis para agendamento.
             </p>
           ) : (
-            services.map((service) => (
-              <ServiceCard
+            services.map((service, index) => (
+              <div
                 key={service.id}
-                service={service}
-                selected={chosen?.id === service.id}
-                tenantColor={tenant.primaryColor}
-                onSelect={() => setService(service)}
-              />
+                className="animate-rise"
+                style={{ animationDelay: `${Math.min(index, 5) * 55}ms` }}
+              >
+                <ServiceCard
+                  service={service}
+                  selected={chosen?.id === service.id}
+                  tenantColor={tenant.primaryColor}
+                  onSelect={() => setService(service)}
+                />
+              </div>
             ))
           )}
         </div>
@@ -64,7 +69,7 @@ export const ServiceSelectionPage: React.FC = () => {
           {chosen ? (
             <Link
               to={`/${slug}/agendar/profissional`}
-              className="inline-flex h-12 items-center gap-2 rounded-2xl px-5 text-base font-semibold text-on-primary shadow-sm transition hover:opacity-90 active:scale-[0.98]"
+              className="animate-pop inline-flex h-12 items-center gap-2 rounded-2xl px-5 text-base font-semibold text-on-primary shadow-sm transition hover:opacity-90 active:scale-[0.98]"
               style={{
                 backgroundColor: tenant.primaryColor || 'var(--primary-color)',
               }}

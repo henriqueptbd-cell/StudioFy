@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { login } from '@/services/auth';
 import { DEV_DEFAULT_SLUG } from '@/config';
+import { AmbientBackground } from '@/components/motion/AmbientBackground';
 
 export const LoginPage: React.FC = () => {
     const { signIn } = useAuth();
@@ -38,10 +39,13 @@ export const LoginPage: React.FC = () => {
     };
 
     return (
-        <div className="animate-page flex min-h-screen items-center justify-center bg-zinc-50 px-4 py-8">
-            <div className="w-full max-w-sm">
+        <div className="animate-page relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-zinc-50 px-4 py-8">
+            <AmbientBackground />
+            <div className="animate-rise w-full max-w-sm">
                 <div className="mb-6 flex flex-col items-center gap-3 text-center">
-                    <BrandMark />
+                    <div className="animate-pop">
+                        <BrandMark />
+                    </div>
                     <div>
                         <h1 className="text-2xl font-bold text-zinc-900">
                             Acesso do Estabelecimento

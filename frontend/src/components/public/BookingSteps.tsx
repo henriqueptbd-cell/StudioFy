@@ -22,13 +22,15 @@ export const BookingSteps: React.FC<BookingStepsProps> = ({ steps, activeIndex, 
           return (
             <li key={label} className="flex flex-1 items-center gap-1 last:flex-none">
               <span
-                className={`flex items-center gap-1.5 text-xs font-semibold sm:text-sm ${
+                className={`flex items-center gap-1.5 text-xs font-semibold transition-colors duration-300 sm:text-sm ${
                   isActive || done ? 'text-primary-accessible' : ''
                 }`}
                 aria-current={isActive ? 'step' : undefined}
               >
                 <span
-                  className={`flex size-6 items-center justify-center rounded-full text-xs font-bold ${
+                  className={`flex size-6 items-center justify-center rounded-full text-xs font-bold transition-colors duration-300 ${
+                    isActive ? 'animate-pop' : ''
+                  } ${
                     done || isActive ? 'text-on-primary' : 'text-zinc-600'
                   }`}
                   style={{
@@ -41,7 +43,7 @@ export const BookingSteps: React.FC<BookingStepsProps> = ({ steps, activeIndex, 
               </span>
               {i < steps.length - 1 && (
                 <span
-                  className="mx-1 h-px flex-1"
+                  className="mx-1 h-px flex-1 transition-colors duration-300"
                   style={{
                     backgroundColor: i < activeIndex ? fill : '#e4e4e7',
                   }}

@@ -39,7 +39,7 @@ export const ProfessionalSelectionPage: React.FC = () => {
       <div className="mx-auto w-full max-w-[520px] px-5 py-6">
         <PublicHeader tenant={tenant} />
 
-        <div className="mt-7">
+        <div className="animate-rise mt-7">
           <BookingSteps
             steps={['Serviço', 'Profissional', 'Horário', 'Dados', 'Confirmar']}
             activeIndex={1}
@@ -79,14 +79,19 @@ export const ProfessionalSelectionPage: React.FC = () => {
               Este estabelecimento ainda não possui profissionais disponíveis para agendamento.
             </p>
           ) : (
-            professionals.map((item) => (
-              <ProfessionalCard
+            professionals.map((item, index) => (
+              <div
                 key={item.id}
-                professional={item}
-                selected={professional?.id === item.id}
-                tenantColor={tenant.primaryColor}
-                onSelect={() => setProfessional(item)}
-              />
+                className="animate-rise"
+                style={{ animationDelay: `${Math.min(index, 5) * 55}ms` }}
+              >
+                <ProfessionalCard
+                  professional={item}
+                  selected={professional?.id === item.id}
+                  tenantColor={tenant.primaryColor}
+                  onSelect={() => setProfessional(item)}
+                />
+              </div>
             ))
           )}
         </div>
@@ -101,7 +106,7 @@ export const ProfessionalSelectionPage: React.FC = () => {
           {professional ? (
             <Link
               to={`/${slug}/agendar/horario`}
-              className="inline-flex h-12 items-center gap-2 rounded-2xl px-5 text-base font-semibold text-on-primary shadow-sm transition hover:opacity-90 active:scale-[0.98]"
+              className="animate-pop inline-flex h-12 items-center gap-2 rounded-2xl px-5 text-base font-semibold text-on-primary shadow-sm transition hover:opacity-90 active:scale-[0.98]"
               style={{
                 backgroundColor: tenant.primaryColor || 'var(--primary-color)',
               }}

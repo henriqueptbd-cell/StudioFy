@@ -12,6 +12,8 @@ import {
   Users,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { AnimatedNumber } from '@/components/motion/AnimatedNumber';
+import { Reveal } from '@/components/motion/Reveal';
 import { fetchReportOverview } from '@/services/reports';
 import { fetchTeamMembers } from '@/services/team';
 import { fetchTenantSettings } from '@/services/tenantSettings';
@@ -50,6 +52,10 @@ function rangeForPreset(
   }
   return { from: addDaysToISODate(today, -29), to: today };
 }
+
+const formatCountValue = (value: number) => Math.round(value).toLocaleString('pt-BR');
+const formatMinutesValue = (value: number) => formatDurationMinutes(Math.round(value));
+const formatCurrencyValue = (value: number) => formatCurrencyCents(Math.round(value));
 
 export const ReportsPage: React.FC = () => {
   const { user } = useAuth();
@@ -117,7 +123,7 @@ export const ReportsPage: React.FC = () => {
 
   return (
     <div>
-      <header className="mb-6">
+      <header className="animate-rise mb-6">
         <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">
           Gestão
         </p>
@@ -130,7 +136,10 @@ export const ReportsPage: React.FC = () => {
         </p>
       </header>
 
-      <section className="mb-5 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm">
+      <section
+        className="animate-rise mb-5 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm"
+        style={{ animationDelay: '70ms' }}
+      >
         <div className="flex flex-wrap gap-2">
           {PRESETS.map((option) => (
             <button
@@ -234,30 +243,54 @@ export const ReportsPage: React.FC = () => {
             <MetricCard
               icon={<CircleCheck className="size-5" />}
               label="Atendimentos concluídos"
-              value={report.totals.completedCount.toLocaleString('pt-BR')}
+              value={
+                <AnimatedNumber
+                  value={report.totals.completedCount}
+                  format={formatCountValue}
+                />
+              }
               hint="status concluído"
+              index={0}
             />
             <MetricCard
               icon={<Clock3 className="size-5" />}
               label="Horas trabalhadas"
-              value={formatDurationMinutes(report.totals.completedMinutes)}
+              value={
+                <AnimatedNumber
+                  value={report.totals.completedMinutes}
+                  format={formatMinutesValue}
+                />
+              }
               hint="duração dos serviços"
+              index={1}
             />
             <MetricCard
               icon={<CircleDollarSign className="size-5" />}
               label="Valor produzido"
-              value={formatCurrencyCents(report.totals.producedValueCents)}
+              value={
+                <AnimatedNumber
+                  value={report.totals.producedValueCents}
+                  format={formatCurrencyValue}
+                />
+              }
               hint="soma dos preços"
+              index={2}
             />
             <MetricCard
               icon={<ReceiptText className="size-5" />}
               label="Ticket médio"
-              value={formatCurrencyCents(report.totals.averageTicketCents)}
+              value={
+                <AnimatedNumber
+                  value={report.totals.averageTicketCents}
+                  format={formatCurrencyValue}
+                />
+              }
               hint="por atendimento"
+              index={3}
             />
           </div>
 
-          <p className="mb-5 flex items-start gap-2 rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-sm leading-relaxed text-zinc-600">
+          <p className="animate-rise mb-5 flex items-start gap-2 rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-sm leading-relaxed text-zinc-600">
             <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-500" />
             <span>
               Só atendimentos com status <strong>CONCLUIDO</strong> entram nas horas e no
@@ -272,6 +305,7 @@ export const ReportsPage: React.FC = () => {
             </p>
           )}
 
+          <Reveal>
           <section className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -316,8 +350,10 @@ export const ReportsPage: React.FC = () => {
               </div>
             )}
           </section>
+          </Reveal>
 
           {report.daily.length > 0 && (
+            <Reveal>
             <section className="mt-5 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -332,8 +368,10 @@ export const ReportsPage: React.FC = () => {
               </div>
               <DailyChart rows={report.daily} />
             </section>
+            </Reveal>
           )}
 
+          <Reveal>
           <section className="mt-5 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -359,7 +397,9 @@ export const ReportsPage: React.FC = () => {
               </div>
             )}
           </section>
+          </Reveal>
 
+          <Reveal>
           <section className="mt-5 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
             <h2 className="text-lg font-semibold text-zinc-900">Status no período</h2>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -377,6 +417,7 @@ export const ReportsPage: React.FC = () => {
               Total de agendamentos no período: {report.statusCounts.total.toLocaleString('pt-BR')}
             </p>
           </section>
+          </Reveal>
         </>
       ) : null}
     </div>
@@ -386,10 +427,14 @@ export const ReportsPage: React.FC = () => {
 const MetricCard: React.FC<{
   icon: React.ReactNode;
   label: string;
-  value: string;
+  value: React.ReactNode;
   hint: string;
-}> = ({ icon, label, value, hint }) => (
-  <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm md:p-5">
+  index: number;
+}> = ({ icon, label, value, hint, index }) => (
+  <div
+    className="animate-rise rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm md:p-5"
+    style={{ animationDelay: `${Math.min(index, 5) * 55}ms` }}
+  >
     <span className="flex size-10 items-center justify-center rounded-xl bg-zinc-100 text-zinc-600">
       {icon}
     </span>
@@ -439,7 +484,7 @@ const ProfessionalRow: React.FC<{
         title={`${formatDurationMinutes(row.completedMinutes)} trabalhadas`}
       >
         <div
-          className={`h-full rounded-full transition-all duration-500 ${
+          className={`animate-bar-x h-full origin-left rounded-full transition-all duration-500 ${
             isUnassigned ? 'bg-amber-500' : 'bg-emerald-500'
           }`}
           style={{ width: `${width}%` }}
@@ -469,7 +514,7 @@ const DailyChart: React.FC<{ rows: ReportDailyRow[] }> = ({ rows }) => {
   return (
     <div className="mt-5 overflow-x-auto pb-1">
       <div className="flex min-w-max items-end gap-2">
-        {rows.map((row) => {
+        {rows.map((row, index) => {
           const [year, month, day] = row.date.split('-');
           const height =
             row.producedValueCents > 0
@@ -486,8 +531,11 @@ const DailyChart: React.FC<{ rows: ReportDailyRow[] }> = ({ rows }) => {
                   role="img"
                   aria-label={label}
                   title={label}
-                  className="w-8 rounded-t-lg bg-emerald-500"
-                  style={{ height: `${height}px` }}
+                  className="animate-bar-y w-8 rounded-t-lg bg-emerald-500"
+                  style={{
+                    height: `${height}px`,
+                    animationDelay: `${Math.min(index, 12) * 40}ms`,
+                  }}
                 />
               </div>
               <span className="text-xs text-zinc-500">
@@ -524,25 +572,25 @@ const StatusCountChip: React.FC<{
 };
 
 const ReportSkeleton: React.FC = () => (
-  <div aria-label="Carregando relatório" role="status" className="animate-pulse space-y-5">
+  <div aria-label="Carregando relatório" role="status" className="space-y-5">
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {[0, 1, 2, 3].map((item) => (
         <div key={item} className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm">
-          <div className="h-10 w-10 rounded-xl bg-zinc-100" />
-          <div className="mt-3 h-4 w-28 rounded bg-zinc-100" />
-          <div className="mt-2 h-8 w-20 rounded bg-zinc-100" />
-          <div className="mt-2 h-4 w-24 rounded bg-zinc-100" />
+          <div className="animate-shimmer h-10 w-10 rounded-xl" />
+          <div className="animate-shimmer mt-3 h-4 w-28 rounded" />
+          <div className="animate-shimmer mt-2 h-8 w-20 rounded" />
+          <div className="animate-shimmer mt-2 h-4 w-24 rounded" />
         </div>
       ))}
     </div>
     <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
-      <div className="h-5 w-40 rounded bg-zinc-100" />
+      <div className="animate-shimmer h-5 w-40 rounded" />
       <div className="mt-5 space-y-5">
         {[0, 1, 2].map((item) => (
           <div key={item}>
-            <div className="h-4 w-32 rounded bg-zinc-100" />
-            <div className="mt-2 h-4 w-44 rounded bg-zinc-100" />
-            <div className="mt-2 h-2 w-full rounded-full bg-zinc-100" />
+            <div className="animate-shimmer h-4 w-32 rounded" />
+            <div className="animate-shimmer mt-2 h-4 w-44 rounded" />
+            <div className="animate-shimmer mt-2 h-2 w-full rounded-full" />
           </div>
         ))}
       </div>

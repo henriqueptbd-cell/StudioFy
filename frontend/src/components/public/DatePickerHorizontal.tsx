@@ -102,7 +102,7 @@ export const DatePickerHorizontal: React.FC<DatePickerHorizontalProps> = ({
 
       {days.length > 0 ? (
         <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hidden">
-          {days.map((day) => {
+          {days.map((day, index) => {
             const isSelected = selectedDate === day.iso;
             return (
               <button
@@ -112,19 +112,20 @@ export const DatePickerHorizontal: React.FC<DatePickerHorizontalProps> = ({
                 aria-label={`${day.label}, ${day.dayNum} de ${day.weekday}`}
                 aria-pressed={isSelected}
                 className={cn(
-                  'flex min-w-[68px] flex-col items-center rounded-2xl border p-3.5 text-center transition active:scale-[0.97]',
+                  'animate-rise flex min-w-[68px] flex-col items-center rounded-2xl border p-3.5 text-center transition active:scale-[0.97]',
                   isSelected
                     ? 'text-on-primary'
                     : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300',
                 )}
-                style={
-                  isSelected
+                style={{
+                  animationDelay: `${Math.min(index, 5) * 35}ms`,
+                  ...(isSelected
                     ? {
                         backgroundColor: tenantColor || 'var(--primary-color)',
                         borderColor: tenantColor || 'var(--primary-color)',
                       }
-                    : undefined
-                }
+                    : {}),
+                }}
               >
                 <span className="text-xs font-semibold uppercase">{day.label}</span>
                 <strong className="mt-1.5 block text-xl leading-none">{day.dayNum}</strong>

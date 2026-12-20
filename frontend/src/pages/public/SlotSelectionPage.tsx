@@ -76,7 +76,7 @@ export const SlotSelectionPage: React.FC = () => {
       <div className="mx-auto w-full max-w-[520px] px-5 py-6">
         <PublicHeader tenant={tenant} />
 
-        <div className="mt-7">
+        <div className="animate-rise mt-7">
           <BookingSteps
             steps={['Serviço', 'Profissional', 'Horário', 'Dados', 'Confirmar']}
             activeIndex={2}
@@ -90,7 +90,7 @@ export const SlotSelectionPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="mt-4">
+        <div className="animate-rise mt-4" style={{ animationDelay: '90ms' }}>
           <DatePickerHorizontal
             selectedDate={effectiveDate}
             tenantColor={tenant.primaryColor}
@@ -103,7 +103,7 @@ export const SlotSelectionPage: React.FC = () => {
           />
         </div>
 
-        <div className="mt-5">
+        <div className="animate-rise mt-5" style={{ animationDelay: '150ms' }}>
           <p className="mb-2 text-sm font-semibold text-zinc-700">Horários disponíveis</p>
           <SlotGrid
             slots={slots}
@@ -124,7 +124,7 @@ export const SlotSelectionPage: React.FC = () => {
           {time ? (
             <Link
               to={`/${slug}/agendar/dados`}
-              className="inline-flex h-12 items-center gap-2 rounded-2xl px-5 text-base font-semibold text-on-primary shadow-sm transition hover:opacity-90 active:scale-[0.98]"
+              className="animate-pop inline-flex h-12 items-center gap-2 rounded-2xl px-5 text-base font-semibold text-on-primary shadow-sm transition hover:opacity-90 active:scale-[0.98]"
               style={{
                 backgroundColor: tenant.primaryColor || 'var(--primary-color)',
               }}

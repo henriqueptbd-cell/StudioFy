@@ -5,6 +5,7 @@ import { useBooking } from '@/contexts/BookingContext';
 import { Button } from '@/components/ui/Button';
 import { PublicHeader } from '@/components/public/PublicHeader';
 import { PublicFooter } from '@/components/public/PublicFooter';
+import { AmbientBackground } from '@/components/motion/AmbientBackground';
 
 export const LandingPage: React.FC = () => {
     const { tenant, slug, reset } = useBooking();
@@ -18,11 +19,15 @@ export const LandingPage: React.FC = () => {
     if (!tenant) return null;
 
     return (
-        <div className="min-h-screen bg-zinc-50">
+        <div className="relative isolate min-h-screen overflow-hidden bg-zinc-50">
+            <AmbientBackground />
             <div className="mx-auto w-full max-w-[520px] px-5 py-6">
                 <PublicHeader tenant={tenant} />
 
-                <section className="mt-10 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-zinc-100">
+                <section
+                    className="animate-rise mt-10 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-zinc-100"
+                    style={{ animationDelay: '80ms' }}
+                >
                     <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-bold uppercase tracking-widest text-zinc-600">
                         Bem-vindo(a)
                     </span>
@@ -52,9 +57,15 @@ export const LandingPage: React.FC = () => {
                 </section>
 
                 <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                    <InfoCard icon={<Clock className="size-4" />} title="Rápido" text="Menos de 1 minuto" />
-                    <InfoCard icon={<CalendarCheck2 className="size-4" />} title="Sem cadastro" text="Só nome e WhatsApp" />
-                    <InfoCard icon={<MapPin className="size-4" />} title="Confirmação" text="Direto no WhatsApp" />
+                    <div className="animate-rise" style={{ animationDelay: '140ms' }}>
+                        <InfoCard icon={<Clock className="size-4" />} title="Rápido" text="Menos de 1 minuto" />
+                    </div>
+                    <div className="animate-rise" style={{ animationDelay: '200ms' }}>
+                        <InfoCard icon={<CalendarCheck2 className="size-4" />} title="Sem cadastro" text="Só nome e WhatsApp" />
+                    </div>
+                    <div className="animate-rise" style={{ animationDelay: '260ms' }}>
+                        <InfoCard icon={<MapPin className="size-4" />} title="Confirmação" text="Direto no WhatsApp" />
+                    </div>
                 </div>
 
                 <PublicFooter />

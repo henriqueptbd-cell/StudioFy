@@ -5,6 +5,27 @@
 > permite que uma nova sessão entenda o que foi pedido, o que foi decidido e por quê,
 > sem depender do histórico do chat.
 
+## 2026-12-20 — Estudo de favicon multi-segmento (sem implementação)
+
+- **Status:** Em andamento. Estudo e prancha de conceitos criados; nenhum código da aplicação foi alterado; nada foi commitado/push nesta etapa.
+- **Pedido:** Resolver a ausência de favicon considerando que a identidade pode variar conforme o ramo da estética (cabelo, unhas, sobrancelhas, estética etc.) e sugerir uma abordagem.
+- **Contexto:** O frontend não tem `<link rel="icon">` nem pasta `public/`. O `BrandMark` atual usa tesoura, símbolo que remete a barbearia/cabelo e não representa todos os segmentos. Os tenants já têm `name`, `logoUrl` e `primaryColor` disponíveis na API pública.
+- **Decisão:** Recomendar duas camadas sem migration: (1) fallback neutro do StudioFy com monograma "S" (conceito A; "S + brilho" como alternativa C) em vez de tesoura; (2) favicon dinâmico nas páginas `/{slug}` usando o logo do estabelecimento quando existir e, sem logo, um monograma com iniciais e a cor primária, com contraste calculado. Ícones literais por segmento (tesoura, esmalte, pinça etc.) exigiriam novo campo no tenant + migration e ficam para fase futura. Avaliar depois alinhar o `BrandMark` ao símbolo neutro.
+- **Mudanças:** `docs/prototipos/favicon-conceitos.png`; esta entrada.
+- **Validação:** Prancha revisada em 1500×1040 com conceitos de fallback, exemplos de cinco segmentos e simulação em 16px/32px. Não há validação de app porque nenhum código foi alterado.
+- **Observação posterior:** Durante o estudo surgiram em paralelo no workspace `frontend/public/favicon.svg` (tesoura) e o `<link rel="icon">` em `frontend/index.html`, ainda não versionados. Não fazem parte desta entrega e não foram alterados aqui; a recomendação é justamente revisar esse símbolo para um fallback neutro e depois aplicar o favicon dinâmico por tenant.
+- **Pendências:** Aprovar o conceito do fallback (A, B ou C) e se o favicon do tenant deve usar logo/monograma; depois implementar `index.html`, `public/`, util de favicon e `PublicScope`, e validar typecheck/lint/build/E2E.
+
+## 2026-12-20 — Sistema de movimento aplicado na branch feat/motion-ui
+
+- **Status:** Concluído no código; branch `feat/motion-ui` publicada para teste. `main` intacta.
+- **Pedido:** Montar no app as animações aprovadas no plano/protótipo, em uma branch separada, para o usuário testar antes de subir para a `main`.
+- **Contexto:** O protótipo e o plano foram aprovados. A implementação escolheu CSS-first, sem dependência nova, com tokens globais, componentes reutilizáveis e `prefers-reduced-motion` também nos efeitos em JS.
+- **Decisão:** Aplicar a Fase 0 e as prioridades P0/P1: fluxo público, dashboard, relatórios e agendamentos. Manter as telas secundárias (Equipe, Serviços, Clientes, Configurações, Ajuda e console) para a Fase 3, sem quebrar o fade de página e os modais já existentes.
+- **Mudanças:** `frontend/src/index.css` (tokens, keyframes, utilitários e reduced-motion com delays); novos `useReducedMotion`, `AnimatedNumber`, `Reveal`, `AmbientBackground` e `ConfettiBurst`; landing, seleção de serviço/profissional/horário/dados, confirmação, `BookingSteps`, `DatePickerHorizontal` e `SlotGrid`; login; dashboard; relatórios; agendamentos e calendário; favicon e `index.html`; `DESIGN_GUIDELINES.md` e `PLANO_ANIMACOES.md`.
+- **Validação:** `typecheck`, `lint` (0 erros; 2 avisos preexistentes), `build` (592,35 kB / 170,63 kB gzip; aumento de ~1,7 kB gzip, sem dependência nova), suíte backend com 18 arquivos/122 testes e E2E com 3 cenários. No Chrome/Playwright: fluxo público completo, confete/check, dashboard com contadores, relatórios com reveal e barras, agendamentos em sequência, troca de cor e `prefers-reduced-motion`; zero erros de console e sem overflow horizontal em 390×844 nas telas validadas.
+- **Pendências:** Usuário testar a branch e dar feedback sobre intensidade, confete, ambiente e ritmo; depois decidir a Fase 3 (demais telas) e o merge na `main`.
+
 ## 2026-12-20 — Plano de animações e protótipo interativo
 
 - **Status:** Em andamento. Plano e protótipo criados; nenhum código do app foi alterado, e nada foi commitado/push nesta etapa.

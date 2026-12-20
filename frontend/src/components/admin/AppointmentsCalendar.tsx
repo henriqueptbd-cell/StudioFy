@@ -74,7 +74,10 @@ export const AppointmentsCalendar: React.FC<AppointmentsCalendarProps> = ({
   const cells = buildCells(month);
 
   return (
-    <section className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm md:p-5">
+    <section
+      key={month}
+      className="animate-rise rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm md:p-5"
+    >
       <div className="flex items-center justify-between gap-2">
         <button
           type="button"

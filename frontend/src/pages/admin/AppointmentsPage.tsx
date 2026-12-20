@@ -158,10 +158,11 @@ export const AppointmentsPage: React.FC = () => {
       )}, ${formatDateBR(effectiveSelectedDate)}`
     : null;
 
-  const renderAppointmentCard = (appointment: AdminAppointment) => (
+  const renderAppointmentCard = (appointment: AdminAppointment, index: number) => (
     <AppointmentCard
       key={appointment.id}
       appointment={appointment}
+      index={index}
       timeZone={timeZone}
       actions={TRANSITIONS[appointment.status] ?? []}
       onAction={(status) => mutation.mutate({ id: appointment.id, status })}
@@ -193,7 +194,7 @@ export const AppointmentsPage: React.FC = () => {
 
   return (
     <div>
-      <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <header className="animate-rise mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">Agenda</p>
           <h1 className="mt-1 text-3xl font-bold leading-tight tracking-tight text-zinc-950">
@@ -220,7 +221,7 @@ export const AppointmentsPage: React.FC = () => {
         />
       )}
 
-      <div className="mb-4 flex w-full rounded-2xl bg-white p-1 shadow-sm ring-1 ring-zinc-200 sm:inline-flex sm:w-auto">
+      <div className="animate-rise mb-4 flex w-full rounded-2xl bg-white p-1 shadow-sm ring-1 ring-zinc-200 sm:inline-flex sm:w-auto">
         <button
           type="button"
           aria-pressed={viewMode === 'list'}
@@ -266,7 +267,10 @@ export const AppointmentsPage: React.FC = () => {
         ))}
       </div>
 
-      <div className="mb-5 flex flex-wrap items-end gap-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm">
+      <div
+        className="animate-rise mb-5 flex flex-wrap items-end gap-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm"
+        style={{ animationDelay: '80ms' }}
+      >
         {viewMode === 'list' && (
           <>
             <label className="flex flex-col gap-1.5 text-sm font-medium text-zinc-600">
@@ -322,6 +326,7 @@ export const AppointmentsPage: React.FC = () => {
         )}
       </div>
 
+      <div key={viewMode} className="animate-rise">
       {viewMode === 'list' ? (
         isLoading ? (
           <p className="py-10 text-center text-base text-zinc-500">Carregando agendamentos...</p>
@@ -387,12 +392,14 @@ export const AppointmentsPage: React.FC = () => {
           ) : null}
         </>
       )}
+      </div>
     </div>
   );
 };
 
 const AppointmentCard: React.FC<{
   appointment: AdminAppointment;
+  index: number;
   timeZone: string;
   actions: AllowedAction[];
   onAction: (status: AppointmentStatus) => void;
@@ -402,6 +409,7 @@ const AppointmentCard: React.FC<{
   isAssigning?: boolean;
 }> = ({
   appointment,
+  index,
   timeZone,
   actions,
   onAction,
@@ -418,7 +426,10 @@ const AppointmentCard: React.FC<{
   });
 
   return (
-    <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
+    <div
+      className="animate-rise rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm"
+      style={{ animationDelay: `${Math.min(index, 8) * 55}ms` }}
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-zinc-900 text-base font-bold text-white">

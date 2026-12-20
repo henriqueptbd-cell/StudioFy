@@ -110,7 +110,7 @@ export const CustomerDataPage: React.FC = () => {
       <div className="mx-auto w-full max-w-[520px] px-5 py-6">
         <PublicHeader tenant={tenant} />
 
-        <div className="mt-7">
+        <div className="animate-rise mt-7">
           <BookingSteps
             steps={['Serviço', 'Profissional', 'Horário', 'Dados', 'Confirmar']}
             activeIndex={3}
@@ -124,16 +124,27 @@ export const CustomerDataPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="mt-5 divide-y divide-zinc-100 rounded-2xl border border-zinc-200 bg-white">
-          {summaryRows.map((row) => (
-            <div key={row.label} className="flex justify-between gap-3 px-4 py-3.5">
+        <div
+          className="animate-rise mt-5 divide-y divide-zinc-100 rounded-2xl border border-zinc-200 bg-white"
+          style={{ animationDelay: '80ms' }}
+        >
+          {summaryRows.map((row, index) => (
+            <div
+              key={row.label}
+              className="animate-rise flex justify-between gap-3 px-4 py-3.5"
+              style={{ animationDelay: `${Math.min(index, 5) * 40}ms` }}
+            >
               <span className="text-sm text-zinc-600">{row.label}</span>
               <strong className="text-right text-sm text-zinc-900">{row.value}</strong>
             </div>
           ))}
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+        <form
+          onSubmit={handleSubmit}
+          className="animate-rise mt-5 space-y-4"
+          style={{ animationDelay: '160ms' }}
+        >
           <Input
             label="Nome completo"
             required

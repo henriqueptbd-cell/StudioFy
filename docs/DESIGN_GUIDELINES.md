@@ -52,24 +52,46 @@ como neon deixa texto branco ilegível, então o contraste é calculado em códi
 
 ## 4. Movimento
 
+O sistema de movimento foi evoluído em 2026-12-20. A referência completa está em
+[PLANO_ANIMACOES.md](./PLANO_ANIMACOES.md) e no protótipo
+[protótipos/animacoes-studiofy.html](./prototipos/animacoes-studiofy.html). Os tokens
+de duração e easing ficam em `frontend/src/index.css`.
+
 - Trocas de tela: fade de 220ms na entrada (`.animate-page`), com o wrapper
   re-montado por `location.pathname`.
+- Entradas: `.animate-rise` (fade + subida de 14px) com atraso em sequência para
+  listas e cards; `Reveal` para seções longas entrarem ao rolar.
 - Modais: fundo com fade (180ms) e painel com fade + leve subida (220ms). A saída
   usa 150ms e passa pelo hook `useAnimatedClose` antes de desmontar.
 - Gaveta mobile: deslize de 240ms.
-- Botões: `active:scale-[0.98]` com transição de 150ms; feedback tátil discreto.
+- Botões: `active:scale-[0.98]` com transição de 150ms; `.animate-pop` quando um
+  controle aparece ou troca de estado.
 - Popovers: `.animate-pop-in`.
+- Dados: `AnimatedNumber` para contadores; barras com `.animate-bar-x` e
+  `.animate-bar-y`; carregamento com `.animate-shimmer`.
+- Confirmação: `.animate-check-pop`, `.motion-ring` e `ConfettiBurst`, uma única vez
+  e somente na confirmação.
+- Ambiente: `AmbientBackground` lento apenas no hero/login; desligado em telas com
+  menos de 720px e em `prefers-reduced-motion`. Nada de loop em controles.
 - Modais de formulário não fecham ao clicar/tocar fora da janela: fecham pelo
   "X", por "Cancelar" ou pelo Esc, evitando perda acidental do que foi digitado.
-- `prefers-reduced-motion` desliga animações e transições globalmente.
-- Regra: nada de bounce, loop ou animação que atrase a ação do usuário.
+- `prefers-reduced-motion` desliga animações, transições e atrasos globalmente; os
+  componentes em JS também consultam `useReducedMotion`.
+- Regra: nada de bounce/loop em controles, scroll hijacking ou animação que atrase a
+  ação; celebração é pontual e decorativa.
+
+Tokens iniciais: `--motion-instant` (100ms), `--motion-fast` (150ms),
+`--motion-base` (220ms), `--motion-slow` (350ms), `--motion-celebrate` (700ms),
+`--ease-out`, `--ease-spring`, `--ease-standard` e `--motion-stagger` (60ms).
 
 ## 5. Onde isso está aplicado
 
-- Público: landing, seleção de serviço, data/horário, dados, confirmação, passo a
-  passo e cabeçalho.
-- Painel: layout mobile, dashboard com números reais, agendamentos, serviços,
-  equipe, clientes, configurações e os dois modais de agendamento.
+- Público: landing com fundo ambiente; serviço, profissional, data/horário e dados
+  com entrada escalonada; confirmação com check, anel e confete.
+- Painel: dashboard com contadores e cards em sequência; relatórios com contadores,
+  barras e reveal; agendamentos com cartões em sequência e transição lista/calendário.
+- Demais telas do painel e a console: mantêm o fade de página e os modais existentes;
+  animações específicas ficam para a Fase 3 do plano.
 - Console da plataforma: tipografia e contraste herdados; modal com animação de
   entrada.
 
@@ -86,7 +108,9 @@ como neon deixa texto branco ilegível, então o contraste é calculado em códi
 
 ## 7. Próximos passos sugeridos
 
+- Aplicar o sistema às telas restantes do painel (Equipe, Serviços, Clientes,
+  Configurações) e à console — Fase 3 do plano.
+- Revisar com o usuário a intensidade, o confete, o ambiente e a adoção de `motion`
+  na branch `feat/motion-ui`.
 - Animar a saída dos modais da console da plataforma e do provisionamento.
-- Criar componentes de esqueleto de carregamento compartilhados.
-- Revisar estados vazios com ilustrações simples e texto orientado à ação.
-- Aplicar o mesmo padrão visual às telas de Relatórios quando forem criadas.
+- Criar componentes de esqueleto compartilhados e revisar estados vazios.

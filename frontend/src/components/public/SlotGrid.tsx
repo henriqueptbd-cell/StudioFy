@@ -17,7 +17,18 @@ export const SlotGrid: React.FC<SlotGridProps> = ({
   tenantColor,
 }) => {
   if (loading) {
-    return <p className="col-span-3 text-sm text-zinc-500">Verificando horários livres...</p>;
+    return (
+      <div className="grid grid-cols-3 gap-2.5" role="status" aria-label="Verificando horários livres">
+        <span className="sr-only">Verificando horários livres...</span>
+        {Array.from({ length: 6 }, (_, index) => (
+          <span
+            key={index}
+            className="animate-shimmer min-h-12 rounded-xl"
+            style={{ animationDelay: `${index * 70}ms` }}
+          />
+        ))}
+      </div>
+    );
   }
 
   if (slots.length === 0) {
@@ -30,7 +41,7 @@ export const SlotGrid: React.FC<SlotGridProps> = ({
 
   return (
     <div className="grid grid-cols-3 gap-2.5">
-      {slots.map((time) => {
+      {slots.map((time, index) => {
         const isSelected = selectedTime === time;
         return (
           <button
@@ -38,24 +49,20 @@ export const SlotGrid: React.FC<SlotGridProps> = ({
             type="button"
             onClick={() => onSelect(time)}
             className={cn(
-              'min-h-12 rounded-xl border py-3 text-base font-bold transition active:scale-[0.97]',
+              'animate-rise min-h-12 rounded-xl border py-3 text-base font-bold transition active:scale-[0.97]',
               isSelected
                 ? 'text-on-primary'
                 : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300',
             )}
-            style={
-              isSelected && tenantColor
+            style={{
+              animationDelay: `${Math.min(index, 5) * 35}ms`,
+              ...(isSelected
                 ? {
-                    backgroundColor: tenantColor,
-                    borderColor: tenantColor,
+                    backgroundColor: tenantColor || 'var(--primary-color)',
+                    borderColor: tenantColor || 'var(--primary-color)',
                   }
-                : isSelected
-                  ? {
-                      backgroundColor: 'var(--primary-color)',
-                      borderColor: 'var(--primary-color)',
-                    }
-                  : undefined
-            }
+                : {}),
+            }}
           >
             {time}
           </button>

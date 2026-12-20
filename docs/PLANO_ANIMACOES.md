@@ -1,7 +1,9 @@
 # Plano de movimento e animações — StudioFy
 
 **Data:** 2026-12-20
-**Status:** proposta para aprovação; nenhum código do app foi alterado.
+**Status:** aprovado; primeira implementação na branch `feat/motion-ui` (fundação,
+fluxo público, dashboard, relatórios e agendamentos). O protótipo continua como
+referência visual.
 **Protótipo:** [docs/prototipos/animacoes-studiofy.html](./prototipos/animacoes-studiofy.html)
 
 ## 1. Objetivo
@@ -283,3 +285,19 @@ anima itens além dos 6 primeiros.
 Com o protótipo aprovado, a Fase 0 vira uma PR pequena e isolada: tokens,
 componentes reutilizáveis, documentação e testes. Só depois entramos nas telas, uma
 fase por vez, com screenshots e validação em mobile.
+
+## 15. Implementação atual (branch `feat/motion-ui`)
+
+- **Fase 0 concluída:** tokens em `frontend/src/index.css`; `useReducedMotion`,
+  `AnimatedNumber`, `Reveal`, `AmbientBackground`, `ConfettiBurst`; documentação
+  atualizada em `DESIGN_GUIDELINES.md`.
+- **P0 concluído:** fluxo público com entradas em sequência, passos animados,
+  seleção com feedback, success com check/anel/confete e fundo ambiente na landing;
+  dashboard com contadores, cards em sequência e destaque no topo.
+- **P1 concluído:** relatórios com contadores, barras animadas, gráfico diário e
+  seções com reveal; agendamentos com cartões em sequência e transição
+  lista/calendário.
+- **Ainda não aplicado:** animações específicas em Equipe, Serviços, Clientes,
+  Configurações, Ajuda e console da plataforma (Fase 3).
+- **Dependência nova:** nenhuma. A implementação usa CSS e componentes React; a
+  adoção de `motion` continua opcional para uma etapa futura.

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '@/contexts/AuthContext';
+import { AnimatedNumber } from '@/components/motion/AnimatedNumber';
 import { listAdminAppointments } from '@/services/appointments';
 import { fetchAdminCustomers } from '@/services/customers';
 import { fetchTenantSettings } from '@/services/tenantSettings';
@@ -92,7 +93,11 @@ export const DashboardPage: React.FC = () => {
 
     return (
         <div>
-            <section className="mb-6 overflow-hidden rounded-3xl bg-zinc-900 p-5 text-white shadow-sm md:p-6">
+            <section className="animate-rise relative mb-6 overflow-hidden rounded-3xl bg-zinc-900 p-5 text-white shadow-sm md:p-6">
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-20 -top-24 size-72 rounded-full bg-[var(--primary-color)] opacity-20 blur-3xl"
+                />
                 <p className="text-xs font-semibold uppercase tracking-widest text-zinc-300">
                     Painel da loja
                 </p>
@@ -118,7 +123,9 @@ export const DashboardPage: React.FC = () => {
                         aria-label={
                             copied ? 'Convite copiado' : 'Copiar convite com nome e link da loja'
                         }
-                        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-zinc-900 transition hover:bg-zinc-100 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                        className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-zinc-900 transition hover:bg-zinc-100 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto ${
+                            copied ? 'animate-pop' : ''
+                        }`}
                     >
                         {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
                         {copied ? 'Copiado!' : 'Copiar convite'}
@@ -139,6 +146,7 @@ export const DashboardPage: React.FC = () => {
                     }
                     loading={todayAppointmentsQuery.isLoading}
                     error={todayAppointmentsQuery.isError}
+                    index={0}
                 />
                 <StatCard
                     to="/admin/agendamentos"
@@ -148,6 +156,7 @@ export const DashboardPage: React.FC = () => {
                     hint="aguardando confirmação"
                     loading={pendingAppointmentsQuery.isLoading}
                     error={pendingAppointmentsQuery.isError}
+                    index={1}
                 />
                 <StatCard
                     to="/admin/clientes"
@@ -157,6 +166,7 @@ export const DashboardPage: React.FC = () => {
                     hint="cadastrados na agenda"
                     loading={customersQuery.isLoading}
                     error={customersQuery.isError}
+                    index={2}
                 />
                 <StatCard
                     to="/admin/servicos"
@@ -166,6 +176,7 @@ export const DashboardPage: React.FC = () => {
                     hint="ativos para agendamento"
                     loading={servicesQuery.isLoading}
                     error={servicesQuery.isError}
+                    index={3}
                 />
             </div>
 
@@ -175,18 +186,21 @@ export const DashboardPage: React.FC = () => {
                     icon={<CalendarDays className="size-6" />}
                     title="Ver agendamentos"
                     description="Acompanhe, confirme e gerencie as solicitações do dia."
+                    index={0}
                 />
                 <QuickAction
                     to="/admin/servicos"
                     icon={<Scissors className="size-6" />}
                     title="Gerenciar serviços"
                     description="Cadastre novos serviços e preços do estabelecimento."
+                    index={1}
                 />
                 <QuickAction
                     to="/admin/relatorios"
                     icon={<ChartColumn className="size-6" />}
                     title="Ver relatórios"
                     description="Acompanhe horas e valor produzido por profissional."
+                    index={2}
                 />
             </div>
         </div>
@@ -198,13 +212,15 @@ const StatCard: React.FC<{
     icon: React.ReactNode;
     label: string;
     value: number;
-    hint: string;
-    loading?: boolean;
-    error?: boolean;
-}> = ({ to, icon, label, value, hint, loading, error }) => (
+  hint: string;
+  loading?: boolean;
+  error?: boolean;
+  index: number;
+}> = ({ to, icon, label, value, hint, loading, error, index }) => (
     <Link
-        to={to}
-        className="group rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm transition hover:border-zinc-300 hover:shadow-md active:scale-[0.99] md:p-5"
+      to={to}
+      className="animate-rise group rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm transition hover:border-zinc-300 hover:shadow-md active:scale-[0.99] md:p-5"
+      style={{ animationDelay: `${Math.min(index, 5) * 55}ms` }}
     >
         <div className="flex items-start justify-between gap-2">
             <span className="flex size-10 items-center justify-center rounded-xl bg-zinc-100 text-zinc-600">
@@ -216,9 +232,9 @@ const StatCard: React.FC<{
         {loading ? (
             <span className="mt-1 block h-9 w-14 animate-pulse rounded-lg bg-zinc-100" />
         ) : (
-            <p className="text-3xl font-bold leading-tight text-zinc-900">
-                {error ? '—' : value}
-            </p>
+          <p className="text-3xl font-bold leading-tight text-zinc-900">
+            {error ? '—' : <AnimatedNumber value={value} />}
+          </p>
         )}
         <p className="mt-1 text-sm text-zinc-500">{error ? 'Tente novamente' : hint}</p>
     </Link>
@@ -226,13 +242,15 @@ const StatCard: React.FC<{
 
 const QuickAction: React.FC<{
     to: string;
-    icon: React.ReactNode;
-    title: string;
-    description: string;
-}> = ({ to, icon, title, description }) => (
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+  index: number;
+}> = ({ to, icon, title, description, index }) => (
     <Link
-        to={to}
-        className="group flex items-start gap-4 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm transition hover:border-zinc-300 hover:shadow-md active:scale-[0.99]"
+      to={to}
+      className="animate-rise group flex items-start gap-4 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm transition hover:border-zinc-300 hover:shadow-md active:scale-[0.99]"
+      style={{ animationDelay: `${220 + Math.min(index, 5) * 55}ms` }}
     >
         <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-zinc-900 text-white">
             {icon}

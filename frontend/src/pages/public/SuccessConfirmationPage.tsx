@@ -6,6 +6,7 @@ import { usePublicContact } from '@/hooks/useTenant';
 import { PublicFooter } from '@/components/public/PublicFooter';
 import { Button } from '@/components/ui/Button';
 import { BrandMark } from '@/components/ui/BrandMark';
+import { ConfettiBurst } from '@/components/motion/ConfettiBurst';
 import { buildWhatsAppLink } from '@/utils/format';
 
 export const SuccessConfirmationPage: React.FC = () => {
@@ -70,14 +71,24 @@ export const SuccessConfirmationPage: React.FC = () => {
                     </button>
                 </header>
 
-                <section className="my-auto mt-10 rounded-3xl border border-zinc-200 bg-white p-6 text-center shadow-sm">
-                    <div
-                        className="mx-auto mb-5 flex size-16 items-center justify-center rounded-full text-on-primary"
-                        style={{
-                            backgroundColor: tenant.primaryColor || 'var(--primary-color)',
-                        }}
-                    >
-                        <Check className="size-8" />
+                <section className="relative my-auto mt-10 overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 text-center shadow-sm">
+                    <ConfettiBurst />
+                    <div className="relative mx-auto mb-5 flex size-16 items-center justify-center">
+                        <span
+                            aria-hidden="true"
+                            className="motion-ring absolute inset-0 rounded-full"
+                            style={{
+                                borderColor: tenant.primaryColor || 'var(--primary-color)',
+                            }}
+                        />
+                        <div
+                            className="animate-check-pop flex size-16 items-center justify-center rounded-full text-on-primary"
+                            style={{
+                                backgroundColor: tenant.primaryColor || 'var(--primary-color)',
+                            }}
+                        >
+                            <Check className="size-8" />
+                        </div>
                     </div>
                     <span className="inline-flex rounded-full bg-amber-50 px-3 py-1 text-xs font-bold tracking-widest text-amber-700">
                         {confirmation.status}
@@ -90,7 +101,10 @@ export const SuccessConfirmationPage: React.FC = () => {
                         horário.
                     </p>
 
-                    <div className="mt-6 divide-y divide-zinc-100 rounded-2xl bg-zinc-50 text-left">
+                    <div
+                        className="animate-rise mt-6 divide-y divide-zinc-100 rounded-2xl bg-zinc-50 text-left"
+                        style={{ animationDelay: '120ms' }}
+                    >
                         <DetailRow label="Serviço" value={confirmation.serviceName} />
                         {confirmation.professionalName && (
                             <DetailRow label="Profissional" value={confirmation.professionalName} />
@@ -103,9 +117,10 @@ export const SuccessConfirmationPage: React.FC = () => {
                         href={waHref}
                         target="_blank"
                         rel="noreferrer"
-                        className="mt-6 flex h-14 items-center justify-center gap-2 rounded-2xl text-base font-semibold text-on-primary shadow-sm transition hover:opacity-90 active:scale-[0.98]"
+                        className="animate-rise mt-6 flex h-14 items-center justify-center gap-2 rounded-2xl text-base font-semibold text-on-primary shadow-sm transition hover:opacity-90 active:scale-[0.98]"
                         style={{
                             backgroundColor: tenant.primaryColor || 'var(--primary-color)',
+                            animationDelay: '220ms',
                         }}
                     >
                         <Send className="size-4" /> {contactLabel}

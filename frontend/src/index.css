@@ -7,6 +7,15 @@
     --primary-contrast: #ffffff;
     --primary-accessible: #15803d;
     --secondary-color: #1e293b;
+    --motion-instant: 100ms;
+    --motion-fast: 150ms;
+    --motion-base: 220ms;
+    --motion-slow: 350ms;
+    --motion-celebrate: 700ms;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+    --motion-stagger: 60ms;
 }
 
 html {
@@ -54,6 +63,57 @@ html {
     }
     .animate-pop-in {
         animation: pop-in 180ms ease-out both;
+    }
+    .animate-pop {
+        animation: pop-in 240ms var(--ease-spring) both;
+    }
+    .animate-rise {
+        animation: rise-in var(--motion-slow) var(--ease-out) both;
+    }
+    .animate-check-pop {
+        animation: check-pop var(--motion-celebrate) var(--ease-spring) both;
+    }
+    .motion-ring {
+        border: 2px solid var(--primary-color);
+        border-radius: 9999px;
+        animation: ring-pulse 1100ms ease-out 160ms both;
+    }
+    .animate-bar-x {
+        transform-origin: left;
+        animation: bar-grow-x 700ms var(--ease-out) both;
+    }
+    .animate-bar-y {
+        transform-origin: bottom;
+        animation: bar-grow-y 700ms var(--ease-out) both;
+    }
+    .animate-ambient {
+        animation: ambient-float 20s ease-in-out infinite alternate;
+    }
+    .animate-shimmer {
+        background: linear-gradient(90deg, #f4f4f5 20%, #e4e4e7 40%, #f4f4f5 60%);
+        background-size: 200% 100%;
+        animation: shimmer 1.4s linear infinite;
+    }
+    .confetti-piece {
+        position: absolute;
+        top: 38%;
+        width: 7px;
+        height: 11px;
+        border-radius: 2px;
+        background: var(--confetti-color);
+        animation: confetti-fall 900ms var(--ease-out) forwards;
+    }
+    .motion-reveal {
+        opacity: 0;
+        transform: translateY(16px);
+        transition:
+            opacity 600ms var(--ease-out),
+            transform 600ms var(--ease-out);
+        transition-delay: calc(var(--motion-index, 0) * var(--motion-stagger));
+    }
+    .motion-reveal.in-view {
+        opacity: 1;
+        transform: none;
     }
     /* Texto legível sobre a cor do estabelecimento e texto da marca sobre fundo claro. */
     .text-on-primary {
@@ -133,13 +193,112 @@ html {
     }
 }
 
+@keyframes rise-in {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes check-pop {
+    0% {
+        opacity: 0;
+        transform: scale(0.55) rotate(-8deg);
+    }
+    65% {
+        opacity: 1;
+        transform: scale(1.07) rotate(2deg);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) rotate(0);
+    }
+}
+
+@keyframes ring-pulse {
+    0% {
+        opacity: 0.7;
+        transform: scale(0.72);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(1.35);
+    }
+}
+
+@keyframes bar-grow-x {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+
+@keyframes bar-grow-y {
+    from {
+        transform: scaleY(0);
+    }
+    to {
+        transform: scaleY(1);
+    }
+}
+
+@keyframes ambient-float {
+    from {
+        transform: translate3d(-2%, -2%, 0) scale(1);
+    }
+    to {
+        transform: translate3d(3%, 4%, 0) scale(1.08);
+    }
+}
+
+@keyframes shimmer {
+    from {
+        background-position: 200% 0;
+    }
+    to {
+        background-position: -200% 0;
+    }
+}
+
+@keyframes confetti-fall {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) rotate(0deg) scale(0.7);
+    }
+    15% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: translate(
+                calc(-50% + var(--confetti-x)),
+                calc(-50% + var(--confetti-y))
+            )
+            rotate(var(--confetti-rotate)) scale(1);
+    }
+}
+
+@media (max-width: 720px) {
+    .animate-ambient {
+        animation: none;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
     *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
+        animation-delay: 0ms !important;
         transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
         scroll-behavior: auto !important;
     }
 }
