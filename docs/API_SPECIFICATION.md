@@ -676,12 +676,19 @@ Atualiza nome, papel, status ou senha de um membro.
 
 ### 3.10 `GET /api/v1/admin/customers`
 
-Lista os clientes vinculados ao tenant autenticado, deduplicados por telefone.
+Lista os clientes vinculados ao tenant autenticado, deduplicados por telefone e com
+resumo do histórico de atendimento.
 
 - **Acesso:** `ADMIN` e `PROFESSIONAL` (somente leitura).
 - **Query Params:** `search` (opcional; casa por nome ou por telefone).
 - **Regra de deduplicação:** quando o mesmo telefone possui mais de um registro de
   cliente, retorna o registro mais recente.
+- **Histórico:** `lastVisitAt` é o início do atendimento `CONCLUIDO` mais recente;
+  `visitCount` conta todos os atendimentos `CONCLUIDO`; `nextAppointmentAt` é o
+  próximo atendimento `PENDENTE`/`CONFIRMADO` com início a partir de agora. O
+  histórico é agregado por telefone, então registros duplicados do mesmo contato
+  compartilham as métricas. Os nomes de serviço e profissional vêm do respectivo
+  atendimento.
 - **Response (200 OK):**
 
 ```json
@@ -692,7 +699,14 @@ Lista os clientes vinculados ao tenant autenticado, deduplicados por telefone.
       "id": "uuid-v4",
       "name": "Ana Souza",
       "phone": "11988887777",
-      "createdAt": "2026-10-18T12:00:00Z"
+      "createdAt": "2026-10-18T12:00:00Z",
+      "lastVisitAt": "2026-12-01T17:00:00Z",
+      "lastServiceName": "Corte",
+      "lastProfessionalName": "Ana Profissional",
+      "visitCount": 2,
+      "nextAppointmentAt": "2026-12-21T17:00:00Z",
+      "nextServiceName": "Corte",
+      "nextProfessionalName": "Ana Profissional"
     }
   ]
 }

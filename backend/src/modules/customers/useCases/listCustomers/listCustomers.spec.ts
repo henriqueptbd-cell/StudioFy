@@ -4,7 +4,7 @@ import express from 'express';
 import { errorHandler } from '../../../../shared/middlewares/errorHandler.js';
 import { AuthProvider } from '../../../../shared/providers/AuthProvider.js';
 import { db, withTenant } from '../../../../db/client.js';
-import { customers, tenants, users } from '../../../../db/schema.js';
+import { appointments, customers, services, tenants, users } from '../../../../db/schema.js';
 import { routes } from '../../../../routes/index.js';
 
 const app = express();
@@ -13,8 +13,11 @@ app.use(routes);
 app.use(errorHandler);
 
 describe('GET /api/v1/admin/customers', () => {
-    let adminToken = '';
-    let professionalToken = '';
+  let adminToken = '';
+  let professionalToken = '';
+  let professionalId = '';
+  let expectedLastVisitAt: Date;
+  let expectedNextAppointmentAt: Date;
 
     beforeAll(async () => {
         const slug = `studio-customers-${Date.now()}`;
@@ -39,11 +42,58 @@ describe('GET /api/v1/admin/customers', () => {
                 .returning();
             if (!professional) throw new Error('Profissional não foi criado');
             professionalToken = AuthProvider.generateToken({ sub: professional.id, tenantId: tenant.id, role: 'PROFESSIONAL' });
+            professionalId = professional.id;
 
-            await tx.insert(customers).values([
+            const customerRows = await tx
+                .insert(customers)
+                .values([
                 { tenantId: tenant.id, name: 'Ana Souza', phone: '11988887777' },
                 { tenantId: tenant.id, name: 'Ana S.', phone: '11988887777' },
                 { tenantId: tenant.id, name: 'Bruno Lima', phone: '11977776666' },
+                ])
+                .returning();
+            const bruno = customerRows.find((customer) => customer.phone === '11977776666');
+            if (!bruno) throw new Error('Cliente Bruno não foi criado');
+
+            const [service] = await tx
+                .insert(services)
+                .values({
+                    tenantId: tenant.id,
+                    name: 'Corte',
+                    durationMinutes: 30,
+                    price: '45.00',
+                    active: true,
+                })
+                .returning();
+            if (!service) throw new Error('Serviço não foi criado');
+
+            const now = Date.now();
+            const fortyDaysAgo = new Date(now - 40 * 86_400_000);
+            const tenDaysAgo = new Date(now - 10 * 86_400_000);
+            expectedLastVisitAt = tenDaysAgo;
+            expectedNextAppointmentAt = new Date(now + 86_400_000);
+
+            const makeAppointment = (
+                startTime: Date,
+                status: 'CONCLUIDO' | 'PENDENTE' | 'CONFIRMADO',
+            ) => ({
+                tenantId: tenant.id,
+                customerId: bruno.id,
+                serviceId: service.id,
+                professionalId,
+                startTime,
+                endTime: new Date(startTime.getTime() + 30 * 60_000),
+                servicePrice: '45.00',
+                serviceDurationMinutes: 30,
+                status,
+                completedAt: status === 'CONCLUIDO' ? new Date(startTime.getTime() + 30 * 60_000) : null,
+            });
+
+            await tx.insert(appointments).values([
+                makeAppointment(fortyDaysAgo, 'CONCLUIDO'),
+                makeAppointment(tenDaysAgo, 'CONCLUIDO'),
+                makeAppointment(expectedNextAppointmentAt, 'PENDENTE'),
+                makeAppointment(new Date(now + 7 * 86_400_000), 'CONFIRMADO'),
             ]);
         });
 
@@ -119,5 +169,26 @@ describe('GET /api/v1/admin/customers', () => {
 
         expect(response.status).toBe(200);
         expect(response.body.success).toBe(true);
+    });
+
+    it('retorna última visita, total de visitas e próximo agendamento', async () => {
+        const response = await request(app)
+            .get('/api/v1/admin/customers')
+            .set('Authorization', `Bearer ${adminToken}`);
+
+        expect(response.status).toBe(200);
+        const bruno = response.body.data.find(
+            (customer: { phone: string }) => customer.phone === '11977776666',
+        );
+        expect(bruno).toMatchObject({
+            name: 'Bruno Lima',
+            visitCount: 2,
+            lastServiceName: 'Corte',
+            lastProfessionalName: 'Profissional Customers',
+            nextServiceName: 'Corte',
+            nextProfessionalName: 'Profissional Customers',
+        });
+        expect(bruno.lastVisitAt).toBe(expectedLastVisitAt.toISOString());
+        expect(bruno.nextAppointmentAt).toBe(expectedNextAppointmentAt.toISOString());
     });
 });

@@ -60,6 +60,16 @@ export function maskPhone(value: string): string {
   return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
 }
 
+/** Exibe o telefone com máscara, removendo o prefixo 55 de números completos. */
+export function formatPhoneDisplay(value: string): string {
+  const digits = onlyDigits(value);
+  const normalized =
+    (digits.length === 12 || digits.length === 13) && digits.startsWith('55')
+      ? digits.slice(2)
+      : digits;
+  return maskPhone(normalized);
+}
+
 // ===== Data ISO local =====
 
 /** Retorna a data de hoje no fuso local como 'YYYY-MM-DD'. */

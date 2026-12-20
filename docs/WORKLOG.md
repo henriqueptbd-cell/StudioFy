@@ -5,6 +5,26 @@
 > permite que uma nova sessão entenda o que foi pedido, o que foi decidido e por quê,
 > sem depender do histórico do chat.
 
+## 2026-12-20 — Fase 1 do mini-CRM de Clientes
+
+- **Status:** Concluído na branch `feat/clientes-crm`; `main` intacta. Sem migration.
+- **Pedido:** Iniciar o plano da ideia `IDEIA_CLIENTES_CRM.md`.
+- **Contexto:** A listagem de clientes deduplicava por telefone, mas não mostrava histórico nem ação de contato. `appointments` já guarda status, serviço, profissional, início e `completed_at`, então a última visita, visitas e próximo agendamento podem ser derivados sem nova coluna.
+- **Decisão:** Enriquecer `GET /api/v1/admin/customers` no backend, agregando por telefone: última visita = início do `CONCLUIDO` mais recente; `visitCount` = total de `CONCLUIDO`; próximo agendamento = `PENDENTE`/`CONFIRMADO` mais próximo a partir de agora. No frontend, manter a busca existente, adicionar filtros de retorno 30/60/90, com agendamento e sem visita, e um diálogo de WhatsApp com modelos fixos (retorno, lembrete, convite, pós-atendimento), texto editável e link `wa.me`. Permissões atuais mantidas (ADMIN e PROFESSIONAL leem todos); sem modelos persistidos, opt-in ou campanha em massa nesta fase.
+- **Mudanças:** `ListCustomersController.ts` e `listCustomers.spec.ts`; `frontend/src/types/index.ts`, `utils/format.ts` (`formatPhoneDisplay`), `components/admin/CustomerWhatsAppDialog.tsx` e `pages/admin/CustomersPage.tsx`; docs `API_SPECIFICATION.md`, `ROADMAP.md`, `IDEIA_CLIENTES_CRM.md`, `TESTING.md`; prints `docs/screenshots/clientes-crm.png`, `...-whatsapp.png` e `...-mobile.png`; esta entrada.
+- **Validação:** Backend com 19 arquivos/126 testes; E2E com 3 cenários; `typecheck`, `lint` (0 erros; 2 avisos preexistentes) e `build` (610,23 kB / 175,71 kB gzip). No Chrome/Playwright: 6 filtros, contagem, blocos de histórico, diálogo com modelos, mensagem editável, link `https://wa.me/5511976543210?text=...`, fechamento por Esc, cliente sem visita apenas com Convite, mobile sem overflow e zero erros de console.
+- **Pendências:** Usuário testar a branch; depois decidir permissão do PROFESSIONAL (todos os clientes ou só os atendidos), modelos persistidos/opt-in, campanhas em massa via API oficial e automações.
+
+## 2026-12-20 — Motion integrada à main e branches antigas removidas
+
+- **Status:** Concluído. `feat/motion-ui` integrada à `main` e publicada; branches obsoletas removidas.
+- **Pedido:** Levar a branch de animações/logos para a `main` e excluir branches sem utilidade.
+- **Contexto:** A branch já tinha sido testada pelo usuário. As features antigas de agenda e relatórios já estavam na `main`; `test/e2e-booking-flow` só continha uma nota antiga de WORKLOG, não mesclada.
+- **Decisão:** Fazer merge fast-forward de `feat/motion-ui` na `main` e push; apagar branches locais/remotas já mescladas e a branch de teste antiga.
+- **Mudanças:** `main` de `4be196c` para `acde6f9`; removidas local e remotamente `feat/agenda-por-profissional`, `feat/relatorios`, `feat/motion-ui` e `test/e2e-booking-flow`.
+- **Validação:** `main` e `origin/main` em `acde6f9`; `git branch -a` mostrou apenas `main`; push confirmado.
+- **Pendências:** Nenhuma.
+
 ## 2026-12-20 — Refinamentos finais do movimento: console e Ajuda
 
 - **Status:** Concluído na branch `feat/motion-ui`; `main` intacta.

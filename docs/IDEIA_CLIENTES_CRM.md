@@ -1,7 +1,7 @@
 # Ideia — página de Clientes como mini-CRM
 
 **Data:** 2026-12-20
-**Status:** ideia registrada; nada implementado.
+**Status:** Fase 1 implementada na branch `feat/clientes-crm`; fases 2+ pendentes.
 
 ## Pedido
 
@@ -23,6 +23,26 @@ informação da última visita e filtros para saber quem não volta há algum te
   oficial configurada.
 - O profissional pode atender vários clientes da loja, mas o cliente é do
   estabelecimento; não há vínculo automático “cliente deste profissional”.
+
+## Fase 1 implementada (branch `feat/clientes-crm`)
+
+- `GET /api/v1/admin/customers` agora devolve última visita, último
+  serviço/profissional, total de visitas e próximo agendamento, agregados por
+  telefone.
+- `/admin/clientes` mostra o histórico em quatro blocos por cliente e filtros de
+  retorno de 30/60/90 dias, com agendamento e sem visita.
+- O botão **WhatsApp** abre um diálogo com as mensagens prontas (retorno, lembrete,
+  convite e pós-atendimento), permite editar o texto e abre o `wa.me` com a mensagem.
+- Permissões mantidas: `ADMIN` e `PROFESSIONAL` leem a lista; restringir o
+  profissional aos próprios clientes segue como decisão pendente.
+- Sem migration. Modelos persistidos por estabelecimento, opt-in/out e campanhas em
+  massa ficaram para as próximas fases.
+
+![Clientes com histórico e filtros](./screenshots/clientes-crm.png)
+
+![Diálogo de WhatsApp com mensagens prontas](./screenshots/clientes-crm-whatsapp.png)
+
+![Diálogo de WhatsApp no mobile](./screenshots/clientes-crm-mobile.png)
 
 ## Primeira versão (sem migration)
 
@@ -102,7 +122,8 @@ Possíveis necessidades futuras:
 
 ## Fases sugeridas
 
-1. **Lista enriquecida + WhatsApp individual** com mensagens prontas (sem migration).
+1. **Lista enriquecida + WhatsApp individual (implementada na branch
+   `feat/clientes-crm`)** com mensagens prontas (sem migration).
 2. **Filtros de retorno + modelos editáveis + opt-in** (migration).
 3. **Campanhas em massa** via API oficial, consentimento, opt-out e métricas.
 4. **Automações** (lembrete pós-atendimento, retorno após X dias, aniversário) com
@@ -110,12 +131,13 @@ Possíveis necessidades futuras:
 
 ## Decisões pendentes
 
-1. O `PROFESSIONAL` vê todos os clientes ou apenas os que já atendeu?
-2. A mensagem sai pelo número do profissional ou da loja?
-3. “Transmissão” é individual (links) ou campanha em massa via API oficial?
-4. Como registrar e exibir o opt-in para mensagens promocionais?
-5. Quais filtros e modelos de mensagem entram primeiro?
-6. Aniversário é uma prioridade? Neste caso, precisamos de `birth_date` ou outra
+1. O `PROFESSIONAL` vê todos os clientes ou apenas os que já atendeu? (Na Fase 1,
+   ambos leem todos.)
+2. Queremos modelos de mensagem persistidos por estabelecimento/profissional? (A
+   Fase 1 usa modelos fixos no frontend.)
+3. “Transmissão” em massa: API oficial, opt-in/out, limite de frequência e auditoria.
+4. Como registrar e exibir o opt-in/opt-out para mensagens promocionais?
+5. Aniversário é uma prioridade? Neste caso, precisamos de `birth_date` ou outra
    fonte de data.
 
 ## Recomendação

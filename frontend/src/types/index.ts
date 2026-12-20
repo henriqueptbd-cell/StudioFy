@@ -140,6 +140,13 @@ export interface AdminCustomer {
   name: string;
   phone: string;
   createdAt: string;
+  lastVisitAt?: string | null;
+  lastServiceName?: string | null;
+  lastProfessionalName?: string | null;
+  visitCount: number;
+  nextAppointmentAt?: string | null;
+  nextServiceName?: string | null;
+  nextProfessionalName?: string | null;
 }
 
 export interface AppointmentProfessional {
