@@ -5,6 +5,16 @@
 > permite que uma nova sessão entenda o que foi pedido, o que foi decidido e por quê,
 > sem depender do histórico do chat.
 
+## 2026-12-20 — Simplificação da lista de Clientes
+
+- **Status:** Concluído na branch `feat/clientes-crm`; `main` intacta. Sem mudança de backend.
+- **Pedido:** Depois de testar a Fase 1, deixar a tela de Clientes menos carregada: mostrar menos informação por cliente, revelar tudo ao clicar e simplificar os filtros.
+- **Contexto:** A primeira versão mostrava quatro blocos de histórico por cliente e seis filtros, o que deixava a lista densa. O usuário pediu uma entrada mais leve mantendo os filtros e o WhatsApp.
+- **Decisão:** Cada cartão exibe avatar, nome, telefone, uma linha de resumo e o botão WhatsApp; clicar no cliente abre `CustomerDetailsDialog` com os quatro blocos completos. Filtros reduzidos a Todos, Retorno 30+, Com agendamento e Sem visita. O diálogo de WhatsApp com modelos permanece. A API e os dados não mudaram.
+- **Mudanças:** `CustomersPage.tsx`; novos `CustomerDetailsDialog.tsx`, `CustomerHistory.tsx` e `utils/customerCrm.ts`; docs `IDEIA_CLIENTES_CRM.md`, `ROADMAP.md`, `TESTING.md`; prints `docs/screenshots/clientes-crm.png`, `...-detalhes.png`, `...-mobile-detalhes.png`; esta entrada.
+- **Validação:** `typecheck` e `lint` (0 erros; 2 avisos preexistentes), `build` (613,22 kB / 176,25 kB gzip) e E2E com 3 cenários. No Chrome/Playwright: 4 filtros, lista sem os blocos de detalhe, clique abrindo os detalhes, “Chamar no WhatsApp” abrindo o diálogo de mensagens, Esc fechando, mobile sem overflow e zero erros de console.
+- **Pendências:** Usuário testar a branch atualizada; depois merge na `main`. As fases 2+ do CRM (permissão do profissional, modelos persistidos/opt-in, campanhas e automações) seguem no backlog.
+
 ## 2026-12-20 — Fase 1 do mini-CRM de Clientes
 
 - **Status:** Concluído na branch `feat/clientes-crm`; `main` intacta. Sem migration.

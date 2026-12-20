@@ -29,8 +29,10 @@ informação da última visita e filtros para saber quem não volta há algum te
 - `GET /api/v1/admin/customers` agora devolve última visita, último
   serviço/profissional, total de visitas e próximo agendamento, agregados por
   telefone.
-- `/admin/clientes` mostra o histórico em quatro blocos por cliente e filtros de
-  retorno de 30/60/90 dias, com agendamento e sem visita.
+- `/admin/clientes` usa cartões enxutos (avatar, nome, telefone, um resumo curto e o
+  botão de WhatsApp). Clicar no cliente abre os detalhes completos com o histórico em
+  quatro blocos: última visita, último atendimento, próximo agendamento e visitas.
+- Filtros da lista: **Todos**, **Retorno 30+**, **Com agendamento** e **Sem visita**.
 - O botão **WhatsApp** abre um diálogo com as mensagens prontas (retorno, lembrete,
   convite e pós-atendimento), permite editar o texto e abre o `wa.me` com a mensagem.
 - Permissões mantidas: `ADMIN` e `PROFESSIONAL` leem a lista; restringir o
@@ -38,11 +40,15 @@ informação da última visita e filtros para saber quem não volta há algum te
 - Sem migration. Modelos persistidos por estabelecimento, opt-in/out e campanhas em
   massa ficaram para as próximas fases.
 
-![Clientes com histórico e filtros](./screenshots/clientes-crm.png)
+![Clientes em lista enxuta com filtros](./screenshots/clientes-crm.png)
+
+![Detalhes do cliente](./screenshots/clientes-crm-detalhes.png)
 
 ![Diálogo de WhatsApp com mensagens prontas](./screenshots/clientes-crm-whatsapp.png)
 
 ![Diálogo de WhatsApp no mobile](./screenshots/clientes-crm-mobile.png)
+
+![Detalhes do cliente no mobile](./screenshots/clientes-crm-mobile-detalhes.png)
 
 ## Primeira versão (sem migration)
 
@@ -53,8 +59,7 @@ Enriquecer a listagem com informações derivadas do histórico:
 - total de atendimentos concluídos;
 - próximo agendamento (`PENDENTE` ou `CONFIRMADO`);
 - dias desde a última visita;
-- filtros rápidos: “não vem há 30/60/90 dias”, “tem agendamento futuro” e, se o
-  profissional tiver permissão, “clientes que este profissional já atendeu”.
+- filtros rápidos: “não vem há 30 dias”, “tem agendamento futuro” e “sem visita”.
 
 Ação principal por cliente:
 

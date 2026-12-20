@@ -252,9 +252,10 @@ valores malformados e remocao com `null`/ausente.
 O teste `backend/src/modules/customers/useCases/listCustomers/listCustomers.spec.ts`
 cobre deduplicação por telefone, busca por nome e telefone, isolamento entre tenants,
 leitura por `PROFESSIONAL` e a nova resposta com última visita, total de visitas e
-próximo agendamento. A validação no navegador cobriu os filtros de retorno (30/60/90
-dias), com agendamento e sem visita, o diálogo de WhatsApp com mensagens prontas,
-edição do texto, link `wa.me` correto, fechamento por Esc e mobile sem overflow.
+próximo agendamento. A validação no navegador cobriu os filtros de retorno 30+, com
+agendamento e sem visita, a lista enxuta com detalhes sob clique, o diálogo de
+WhatsApp com mensagens prontas, edição do texto, link `wa.me` correto, fechamento por
+Esc e mobile sem overflow.
 
 ### Frontend e operacao
 

@@ -339,8 +339,9 @@ Console da Plataforma (apos piloto controlado)
 ##### 👥 Clientes como mini-CRM (Fase 1 implementada na branch `feat/clientes-crm`)
 
 - [x] Enriquecer a lista com última visita, último serviço/profissional, total de visitas e próximo agendamento.
+- [x] Exibir a listagem em cartões enxutos, com o histórico completo ao clicar no cliente.
 - [x] Adicionar botão individual de WhatsApp com mensagem pré-definida (retorno, lembrete, convite e pós-atendimento).
-- [x] Aplicar filtros de retorno (30/60/90 dias), com agendamento e sem visita.
+- [x] Aplicar filtros de retorno 30+, com agendamento e sem visita.
 - [ ] Persistir modelos de mensagem por estabelecimento e registrar opt-in/opt-out.
 - [ ] Transmissão em massa somente depois de API oficial, opt-in/opt-out e consentimento.
 - Detalhes, fases e decisões em [IDEIA_CLIENTES_CRM.md](./IDEIA_CLIENTES_CRM.md).
