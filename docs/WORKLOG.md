@@ -5,6 +5,16 @@
 > permite que uma nova sessão entenda o que foi pedido, o que foi decidido e por quê,
 > sem depender do histórico do chat.
 
+## 2026-12-20 — CRM de Clientes integrado à main
+
+- **Status:** Concluído. `feat/clientes-crm` integrada à `main` e publicada; branch mesclada removida.
+- **Pedido:** Subir o CRM de Clientes para a `main` após a aprovação do usuário.
+- **Contexto:** A Fase 1 e a simplificação da lista já tinham sido validadas na branch; o usuário aprovou o resultado e vai direcionar o foco para vendas/feedback.
+- **Decisão:** Fazer merge fast-forward e push na `main`; apagar a branch local/remota já mesclada.
+- **Mudanças:** `main` de `acde6f9` para `64172a9`; branch `feat/clientes-crm` removida local e remotamente.
+- **Validação:** `main` e `origin/main` em `64172a9`; suíte backend 19 arquivos/126 testes, E2E 3 cenários e build já aprovados na branch. `git branch -a` mostra apenas `main`.
+- **Pendências:** Próximas fases do CRM (permissão do profissional, modelos persistidos/opt-in, campanhas em massa e automações) seguem no backlog.
+
 ## 2026-12-20 — Simplificação da lista de Clientes
 
 - **Status:** Concluído na branch `feat/clientes-crm`; `main` intacta. Sem mudança de backend.
