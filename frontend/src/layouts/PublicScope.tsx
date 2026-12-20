@@ -3,6 +3,7 @@ import { useParams, Outlet, useLocation } from 'react-router-dom';
 import { useTenantBySlug } from '@/hooks/useTenant';
 import { BookingProvider } from '@/contexts/BookingContext';
 import { getAccessibleColorOnLight, getReadableTextColor } from '@/utils/color';
+import { applyTenantFavicon } from '@/utils/favicon';
 import { PublicHelpWidget } from '@/components/public/PublicHelpWidget';
 
 export const PublicScope: React.FC = () => {
@@ -18,6 +19,12 @@ export const PublicScope: React.FC = () => {
     const root = document.documentElement;
     root.style.setProperty('--primary-color', tenant.primaryColor || '#15803d');
     root.style.setProperty('--secondary-color', '#1e293b');
+  }, [tenant]);
+
+  // O favicon das páginas públicas acompanha a identidade do estabelecimento.
+  useEffect(() => {
+    if (!tenant) return;
+    return applyTenantFavicon(tenant);
   }, [tenant]);
 
   useEffect(() => {

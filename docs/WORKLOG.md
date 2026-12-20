@@ -5,6 +5,16 @@
 > permite que uma nova sessão entenda o que foi pedido, o que foi decidido e por quê,
 > sem depender do histórico do chat.
 
+## 2026-12-20 — Favicon neutro (brilho) e favicon dinâmico por estabelecimento
+
+- **Status:** Concluído. Implementação validada e enviada diretamente para `origin/main` a pedido explícito do usuário. Nenhuma alteração de animação da branch `feat/motion-ui` foi incluída.
+- **Pedido:** Resolver a ausência de favicon considerando que a identidade pode variar conforme o ramo da estética (cabelo, unhas, sobrancelhas, estética etc.). Depois de comparar os conceitos, o usuário escolheu o brilho de 4 pontas (opção B) e pediu para publicar na `main`.
+- **Contexto:** O app não tinha `<link rel="icon">` nem assets em `frontend/public/`. O `BrandMark` atual usa tesoura, símbolo associado a barbearia/cabelo, enquanto os tenants já expõem `name`, `logoUrl` e `primaryColor` na API pública. A branch `feat/motion-ui` tem alterações de animação em andamento, então o trabalho foi isolado em um worktree criado a partir da `main` para não misturar escopos.
+- **Decisão:** Usar um brilho branco de 4 pontas sobre o verde da plataforma (`#15803d`) como fallback neutro do StudioFy, sem tesoura. Nas páginas públicas `/{slug}`, aplicar um favicon dinâmico: o logo do estabelecimento quando existir e, sem logo ou em caso de falha no carregamento, um monograma SVG com até duas iniciais sobre a cor primária, escolhendo texto branco ou escuro pelo contraste. A troca é feita no `<link rel="icon">` e o favicon padrão é restaurado ao sair da página pública. Não foi necessária migration nem mudança no backend.
+- **Mudanças:** `frontend/public/favicon.svg`, `frontend/public/favicon.ico`, `frontend/public/apple-touch-icon.png`, `frontend/index.html`, `frontend/src/utils/favicon.ts`, `frontend/src/layouts/PublicScope.tsx`, `docs/prototipos/favicon-conceitos.png` e esta entrada.
+- **Validação:** `npm run typecheck --prefix frontend`, `npm run lint --prefix frontend` (0 erros; 2 avisos preexistentes de Fast Refresh), `npm run build --prefix frontend` e Prettier nos arquivos alterados. Smoke test em navegador real (Playwright + Chrome, API mockada) cobrindo favicon padrão, monograma escuro (`Studio Bella` → `SB`), monograma claro (`Doce Estética` → `DE` com texto escuro), logo sobrescrevendo o monograma, restauração do padrão ao sair da página pública e HTTP 200 em `/favicon.svg`, `/favicon.ico` e `/apple-touch-icon.png`. Nenhum arquivo de backend foi alterado, então a suíte de backend não foi executada.
+- **Pendências:** Avaliar o alinhamento do `BrandMark` (ainda com tesoura) ao símbolo neutro; o favicon dinâmico cobre as páginas públicas, enquanto login, admin e superadmin mantêm o fallback do StudioFy. Acompanhar o CI/deploy da `main` e confirmar visualmente o novo ícone na aba do navegador em produção.
+
 ## 2026-12-19 — Migration 0006 aplicada e relatórios por profissional integrados à main
 
 - **Status:** Concluído. Migration `0006_report_snapshots` aplicada no Neon via `db:apply:checked`; branch `feat/relatorios` integrada à `main` e publicada para o deploy automático.
