@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { TenantLogo } from '@/components/ui/TenantLogo';
 import { extractErrorMessage } from '@/services/api';
 import {
   archivePlatformTenant,
@@ -124,7 +125,7 @@ export const PlatformDashboardPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div className="animate-rise flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <p className="text-xs font-bold uppercase tracking-[.19em] text-indigo-700">
             Visão geral
@@ -143,7 +144,8 @@ export const PlatformDashboardPage: React.FC = () => {
 
       <section
         aria-label="Resumo dos estabelecimentos exibidos"
-        className="grid grid-cols-2 gap-3 xl:grid-cols-5"
+        className="animate-rise grid grid-cols-2 gap-3 xl:grid-cols-5"
+        style={{ animationDelay: '70ms' }}
       >
         <SummaryCard
           label="Contas encontradas"
@@ -206,12 +208,15 @@ export const PlatformDashboardPage: React.FC = () => {
           accent="text-sky-700 bg-sky-50"
         />
       </section>
-      <p className="-mt-4 text-xs text-zinc-500">
+      <p className="animate-rise -mt-4 text-xs text-zinc-500">
         Os indicadores de clientes e agendamentos são totais agregados apenas dos estabelecimentos
         nesta página. Nenhum dado individual de cliente ou agendamento é exibido.
       </p>
 
-      <section className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
+      <section
+        className="animate-rise overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm"
+        style={{ animationDelay: '130ms' }}
+      >
         <div className="flex flex-col gap-3 border-b border-zinc-100 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div>
             <h2 className="text-sm font-bold text-zinc-900">Contas da plataforma</h2>
@@ -411,17 +416,12 @@ const SummaryCard: React.FC<{
 
 const TenantIdentity: React.FC<{ tenant: PlatformTenant }> = ({ tenant }) => (
   <div className="flex min-w-0 items-center gap-3">
-    {tenant.logoUrl ? (
-      <img
-        src={tenant.logoUrl}
-        alt=""
-        className="size-10 shrink-0 rounded-xl border border-zinc-100 bg-white object-cover"
-      />
-    ) : (
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-sm font-bold text-indigo-800">
-        {tenant.name.trim().charAt(0).toUpperCase() || 'E'}
-      </span>
-    )}
+    <TenantLogo
+      logoUrl={tenant.logoUrl}
+      name={tenant.name}
+      color={tenant.primaryColor}
+      size="sm"
+    />
     <div className="min-w-0">
       <p className="truncate text-sm font-semibold text-zinc-900">{tenant.name}</p>
       <p className="truncate text-xs text-zinc-500">/{tenant.slug}</p>
@@ -574,10 +574,11 @@ const TenantManagementDialog: React.FC<TenantManagementDialogProps> = ({
                 />
                 <Input
                   label="URL do logo"
-                  type="url"
+                  type="text"
+                  inputMode="url"
                   value={logoUrl}
                   onChange={(event) => setLogoUrl(event.target.value)}
-                  placeholder="https://…"
+                  placeholder="https://… ou studiofy:logo:…"
                 />
                 <label className="block">
                   <span className="mb-1.5 block text-xs font-semibold text-zinc-600">

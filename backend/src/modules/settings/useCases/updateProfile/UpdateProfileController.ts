@@ -4,11 +4,12 @@ import { eq } from 'drizzle-orm';
 import { withTenant } from '../../../../db/client.js';
 import { tenants } from '../../../../db/schema.js';
 import { AppError } from '../../../../shared/errors/AppError.js';
+import { logoUrlSchema } from '../../../../shared/utils/logo.js';
 
 const updateProfileSchema = z.object({
     name: z.string().min(2, 'Informe o nome do estabelecimento').optional(),
     phone: z.string().min(8, 'Informe um telefone válido').optional(),
-    logoUrl: z.string().url('Logo URL inválida').nullable().optional(),
+    logoUrl: logoUrlSchema,
     primaryColor: z
         .string()
         .regex(/^#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})$/, 'Cor inválida')

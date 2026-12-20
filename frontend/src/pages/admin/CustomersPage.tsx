@@ -36,7 +36,7 @@ export const CustomersPage: React.FC = () => {
 
   return (
     <div className="max-w-2xl">
-      <header className="mb-6">
+      <header className="animate-rise mb-6">
         <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">
           Contatos
         </p>
@@ -48,7 +48,11 @@ export const CustomersPage: React.FC = () => {
         </p>
       </header>
 
-      <form onSubmit={handleSubmit} className="mb-5 flex items-end gap-2">
+      <form
+        onSubmit={handleSubmit}
+        className="animate-rise mb-5 flex items-end gap-2"
+        style={{ animationDelay: '70ms' }}
+      >
         <div className="flex-1">
           <Input
             label="Buscar"
@@ -77,10 +81,11 @@ export const CustomersPage: React.FC = () => {
         </div>
       ) : (
         <div className="space-y-3">
-          {customers.map((customer) => (
+          {customers.map((customer, index) => (
             <div
               key={customer.id}
-              className="flex items-center gap-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm"
+              className="animate-rise flex items-center gap-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm"
+              style={{ animationDelay: `${Math.min(index, 6) * 55}ms` }}
             >
               <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-zinc-900 text-base font-bold text-white">
                 {customer.name.charAt(0).toUpperCase()}

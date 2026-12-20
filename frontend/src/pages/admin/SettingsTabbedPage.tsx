@@ -13,8 +13,9 @@ import {
 import { ScheduleDay } from '@/types';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
-import { BrandMark } from '@/components/ui/BrandMark';
+import { TenantLogo } from '@/components/ui/TenantLogo';
 import { cn } from '@/utils/cn';
+import { LOGO_PRESETS, isPresetLogoValue, presetLogoValue } from '@/utils/logoPresets';
 import { extractErrorMessage } from '@/services/api';
 import { addDaysToISODate } from '@/utils/format';
 import { DEFAULT_TZ, todayInTimeZone } from '@/utils/timezone';
@@ -49,7 +50,7 @@ export const SettingsTabbedPage: React.FC = () => {
 
   return (
     <div>
-      <header className="mb-6">
+      <header className="animate-rise mb-6">
         <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">
           Preferências
         </p>
@@ -69,7 +70,7 @@ export const SettingsTabbedPage: React.FC = () => {
         </div>
       )}
 
-      <div className="mb-6 flex gap-2 overflow-x-auto">
+      <div className="animate-rise mb-6 flex gap-2 overflow-x-auto">
         {TABS.map(({ key, label, icon: Icon }) => (
           <button
             key={key}
@@ -97,7 +98,7 @@ export const SettingsTabbedPage: React.FC = () => {
           </Button>
         </div>
       ) : (
-        <>
+        <div key={active} className="animate-rise">
           {active === 'perfil' && <ProfileTab initial={data.tenant} isAdmin={isAdmin} />}
           {active === 'estetica' && <ThemeTab initial={data.tenant} isAdmin={isAdmin} />}
           {active === 'horarios' && <ScheduleTab initial={data.schedule} isAdmin={isAdmin} />}
@@ -107,7 +108,7 @@ export const SettingsTabbedPage: React.FC = () => {
               timezone={data.tenant.timezone}
             />
           )}
-        </>
+        </div>
       )}
     </div>
   );
@@ -313,7 +314,7 @@ const ThemeTab: React.FC<{
         className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm"
       >
         <div className="mb-4 flex items-center gap-3 rounded-2xl border border-zinc-100 bg-zinc-50 p-4">
-          <BrandMark color={primaryColor} small={false} />
+          <TenantLogo logoUrl={logoUrl} name={initial.name} color={primaryColor} />
           <div>
             <p className="text-sm font-semibold text-zinc-800">{initial.name || 'Sua loja'}</p>
             <p className="text-xs text-zinc-500">Pré-visualização da marca no link público</p>
@@ -352,14 +353,56 @@ const ThemeTab: React.FC<{
           ))}
         </div>
 
-        <div>
+        <div className="mt-5">
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <p className="text-xs font-semibold text-zinc-600">Logo do estabelecimento</p>
+            {logoUrl && (
+              <button
+                type="button"
+                disabled={!isAdmin}
+                onClick={() => setLogoUrl('')}
+                className="text-xs font-semibold text-zinc-500 underline underline-offset-2 transition hover:text-zinc-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Usar marca padrão
+              </button>
+            )}
+          </div>
           <Input
             label="URL do logo (opcional)"
             disabled={!isAdmin}
             placeholder="https://.../logo.png"
-            value={logoUrl}
+            value={isPresetLogoValue(logoUrl) ? '' : logoUrl}
             onChange={(e) => setLogoUrl(e.target.value)}
           />
+          <p className="mt-1.5 text-xs leading-relaxed text-zinc-500">
+            {isPresetLogoValue(logoUrl)
+              ? 'Logo pré-definido selecionado. Para usar uma imagem própria, cole o link acima.'
+              : 'Cole o link de uma imagem ou escolha abaixo um logo pronto.'}
+          </p>
+          <div className="mt-3 grid grid-cols-4 gap-2">
+            {LOGO_PRESETS.map((preset) => {
+              const value = presetLogoValue(preset.id);
+              const selected = logoUrl === value;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  disabled={!isAdmin}
+                  onClick={() => setLogoUrl(value)}
+                  aria-pressed={selected}
+                  className={cn(
+                    'flex flex-col items-center gap-2 rounded-2xl border p-3 transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-60',
+                    selected
+                      ? 'border-zinc-900 bg-zinc-50 shadow-sm ring-2 ring-zinc-900/10'
+                      : 'border-zinc-200 bg-white hover:border-zinc-300 hover:bg-zinc-50',
+                  )}
+                >
+                  <TenantLogo logoUrl={value} color={primaryColor} size="sm" />
+                  <span className="text-xs font-semibold text-zinc-700">{preset.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="mt-5 flex items-center justify-end">

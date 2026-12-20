@@ -108,7 +108,7 @@ export const ServicesManagementPage: React.FC = () => {
 
   return (
     <div className="max-w-2xl">
-      <header className="mb-6">
+      <header className="animate-rise mb-6">
         <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">Catálogo</p>
         <h1 className="mt-1 text-3xl font-bold leading-tight tracking-tight text-zinc-950">
           Serviços
@@ -126,7 +126,8 @@ export const ServicesManagementPage: React.FC = () => {
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm"
+        className="animate-rise rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm"
+        style={{ animationDelay: '70ms' }}
       >
         <Input
           label="Nome do serviço"
@@ -180,7 +181,7 @@ export const ServicesManagementPage: React.FC = () => {
       </form>
 
       <section className="mt-8">
-        <div className="mb-3 flex items-center justify-between">
+        <div className="animate-rise mb-3 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-zinc-900">Serviços cadastrados</h2>
           <span className="rounded-full bg-zinc-100 px-3 py-1 text-sm font-semibold text-zinc-600">
             {services.length}
@@ -201,10 +202,11 @@ export const ServicesManagementPage: React.FC = () => {
           </div>
         ) : (
           <ul className="space-y-3">
-            {services.map((service) => (
+            {services.map((service, index) => (
               <li
                 key={service.id}
-                className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm"
+                className="animate-rise rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm"
+                style={{ animationDelay: `${Math.min(index, 6) * 55}ms` }}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>

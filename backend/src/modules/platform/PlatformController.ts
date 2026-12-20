@@ -12,6 +12,7 @@ import {
   users,
 } from '../../db/schema.js';
 import { AppError } from '../../shared/errors/AppError.js';
+import { logoUrlSchema } from '../../shared/utils/logo.js';
 import { PlatformAuthProvider } from './PlatformAuthProvider.js';
 
 const MIN_REPORTABLE_COUNT = 5;
@@ -34,7 +35,7 @@ const updateProfileSchema = z
   .object({
     name: z.string().trim().min(2).max(120).optional(),
     phone: z.string().trim().min(10).max(20).optional(),
-    logoUrl: z.string().url().max(2048).nullable().optional(),
+    logoUrl: logoUrlSchema,
     primaryColor: z
       .string()
       .regex(/^#[0-9a-fA-F]{6}$/)

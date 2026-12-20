@@ -177,7 +177,7 @@ export const TeamManagementPage: React.FC = () => {
 
   return (
     <div className="max-w-3xl">
-      <header className="mb-6">
+      <header className="animate-rise mb-6">
         <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">
           Colaboradores
         </p>
@@ -202,7 +202,8 @@ export const TeamManagementPage: React.FC = () => {
       {isAdmin && (
         <form
           onSubmit={handleCreate}
-          className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm"
+          className="animate-rise rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm"
+          style={{ animationDelay: '70ms' }}
         >
           <h2 className="text-lg font-semibold text-zinc-900">Novo membro</h2>
           <p className="mt-1 text-sm text-zinc-600">
@@ -265,7 +266,7 @@ export const TeamManagementPage: React.FC = () => {
       )}
 
       <section className="mt-8">
-        <div className="mb-3 flex items-center justify-between">
+        <div className="animate-rise mb-3 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-zinc-900">Membros da equipe</h2>
           <span className="rounded-full bg-zinc-100 px-3 py-1 text-sm font-semibold text-zinc-600">
             {members.length}
@@ -286,14 +287,15 @@ export const TeamManagementPage: React.FC = () => {
           </div>
         ) : (
           <ul className="space-y-3">
-            {members.map((member) => {
+            {members.map((member, index) => {
               const isSelf = member.id === user?.id;
               const isEditing = editingId === member.id;
 
               return (
                 <li
                   key={member.id}
-                  className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm"
+                  className="animate-rise rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm"
+                  style={{ animationDelay: `${Math.min(index, 6) * 55}ms` }}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
